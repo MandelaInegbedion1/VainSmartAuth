@@ -18,38 +18,45 @@ export default function AdminDashboard() {
   const [isLoadingMerchants, setIsLoadingMerchants] = useState(true);
 
   useEffect(() => {
-    // Check if admin is logged in via localStorage
-    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
-    const adminLoginTime = localStorage.getItem("adminLoginTime");
-    
-    if (!adminLoggedIn || adminLoggedIn !== "true") {
-      toast({
-        title: "Access denied",
-        description: "Please sign in as admin to access this page.",
-        variant: "destructive",
-      });
-      navigate("/admin");
-      return;
-    }
-    
-    // Check if session is expired (24 hours)
-    if (adminLoginTime) {
-      const loginTime = new Date(adminLoginTime);
-      const now = new Date();
-      const hoursDiff = (now.getTime() - loginTime.getTime()) / (1000 * 60 * 60);
+    // Add a small delay to ensure localStorage is properly read
+    const checkAdminAccess = () => {
+      const adminLoggedIn = localStorage.getItem("adminLoggedIn");
+      const adminLoginTime = localStorage.getItem("adminLoginTime");
       
-      if (hoursDiff > 24) {
-        localStorage.removeItem("adminLoggedIn");
-        localStorage.removeItem("adminLoginTime");
+      console.log("Admin access check:", { adminLoggedIn, adminLoginTime });
+      
+      if (!adminLoggedIn || adminLoggedIn !== "true") {
         toast({
-          title: "Session expired",
-          description: "Your admin session has expired. Please sign in again.",
+          title: "Access denied",
+          description: "Please sign in as admin to access this page.",
           variant: "destructive",
         });
         navigate("/admin");
         return;
       }
-    }
+      
+      // Check if session is expired (24 hours)
+      if (adminLoginTime) {
+        const loginTime = new Date(adminLoginTime);
+        const now = new Date();
+        const hoursDiff = (now.getTime() - loginTime.getTime()) / (1000 * 60 * 60);
+        
+        if (hoursDiff > 24) {
+          localStorage.removeItem("adminLoggedIn");
+          localStorage.removeItem("adminLoginTime");
+          toast({
+            title: "Session expired",
+            description: "Your admin session has expired. Please sign in again.",
+            variant: "destructive",
+          });
+          navigate("/admin");
+          return;
+        }
+      }
+    };
+    
+    // Small delay to ensure localStorage is properly set
+    setTimeout(checkAdminAccess, 50);
   }, [navigate, toast]);
 
   useEffect(() => {

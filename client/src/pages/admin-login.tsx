@@ -37,7 +37,10 @@ export default function AdminLogin() {
         description: "Successfully logged in to admin panel.",
       });
       
-      setLocation("/admin/dashboard");
+      // Add a small delay to ensure localStorage is set before navigation
+      setTimeout(() => {
+        setLocation("/admin/dashboard");
+      }, 100);
     } else {
       toast({
         title: "Invalid Credentials",
