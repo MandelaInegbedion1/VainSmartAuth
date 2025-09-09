@@ -16,7 +16,7 @@ export interface RegionData {
 export const addressData: RegionData = {
   "Africa": {
     "North Africa": {
-      "Egypt": ["Cairo", "Alexandria", "Giza", "Luxor", "Aswan", "Suez", "Port Said", "Mansoura", "Tanta", "Asyut"],
+      "Egypt": ["Cairo", "Alexandria", "Giza", "Luxor", "Aswan", "Suez", "Port Said", "Mansoura", "Tanta", "Asyut", "Ismailia", "Faiyum", "Zagazig", "Damietta", "Minya", "Damanhur", "Beni Suef", "Hurghada", "Qena", "Sohag", "Shibin El Kom", "Banha", "Kafr El Sheikh", "Arish", "Mallawi", "Bilbays", "Marsa Matruh", "Idfu", "Mit Ghamr", "Girga", "Akhmim", "Matay", "Desouk", "Abu Kabir", "Kafr El Dawwar", "Qus", "Maghagha", "Nag Hammadi", "Tahta", "Kom Ombo"],
       "Libya": ["Tripoli", "Benghazi", "Misrata", "Bayda", "Sabha", "Zawiya", "Ajdabiya", "Tobruk", "Sirte", "Gharyan"],
       "Tunisia": ["Tunis", "Sfax", "Sousse", "Kairouan", "Bizerte", "Gabès", "Ariana", "Gafsa", "Monastir", "Ben Arous"],
       "Algeria": ["Algiers", "Oran", "Constantine", "Annaba", "Blida", "Batna", "Djelfa", "Sétif", "Sidi Bel Abbès", "Biskra"],
@@ -24,8 +24,8 @@ export const addressData: RegionData = {
       "Sudan": ["Khartoum", "Omdurman", "Port Sudan", "Kassala", "Obeid", "Nyala", "Gedaref", "Kosti", "Wad Madani", "Atbara"]
     },
     "West Africa": {
-      "Nigeria": ["Lagos", "Abuja", "Kano", "Ibadan", "Port Harcourt", "Benin City", "Maiduguri", "Zaria", "Aba", "Jos"],
-      "Ghana": ["Accra", "Kumasi", "Tamale", "Cape Coast", "Sekondi-Takoradi", "Tema", "Teshie", "Koforidua", "Sunyani", "Ho"],
+      "Nigeria": ["Lagos", "Abuja", "Kano", "Ibadan", "Port Harcourt", "Benin City", "Maiduguri", "Zaria", "Aba", "Jos", "Ilorin", "Oyo", "Enugu", "Abeokuta", "Kaduna", "Ogbomoso", "Osogbo", "Ilesha", "Okene", "Calabar", "Uyo", "Onitsha", "Owerri", "Abakaliki", "Bauchi", "Akure", "Ikorodu", "Ikeja", "Warri", "Sapele", "Ondo", "Ife", "Iwo", "Offa", "Shagamu", "Auchi", "Lafia", "Makurdi", "Minna", "Yola", "Gombe", "Katsina", "Birnin Kebbi", "Sokoto", "Gashua", "Hadejia", "Azare", "Misau", "Potiskum", "Damaturu", "Mubi", "Yenagoa", "Lokoja", "Awka", "Nnewi", "Asaba", "Uromi", "Agbor", "Bida", "Kontagora", "Suleja", "Gboko", "Otukpo", "Jalingo", "Wukari", "Gusau", "Anka", "Funtua", "Malumfashi", "Kankia", "Daura", "Dutse", "Kazaure", "Hadejia", "Gumel", "Ringim", "Jahun"],
+      "Ghana": ["Accra", "Kumasi", "Tamale", "Cape Coast", "Sekondi-Takoradi", "Tema", "Teshie", "Koforidua", "Sunyani", "Ho", "Ashaiman", "Madina", "Kasoa", "Obuasi", "Techiman", "Wa", "Bolgatanga", "Bawku", "Hohoe", "Kintampo", "Yendi", "Salaga", "Navrongo", "Kpandae", "Prestea", "Tarkwa", "Axim", "Aflao", "Elmina", "Winneba", "Ejura", "Mampong", "Berekum", "Goaso", "Sampa", "Wenchi", "Nkawkaw", "Mpraeso", "Jasikan", "Kpandu", "Anloga"],
       "Senegal": ["Dakar", "Touba", "Thiès", "Kaolack", "Saint-Louis", "Mbour", "Rufisque", "Ziguinchor", "Diourbel", "Louga"],
       "Mali": ["Bamako", "Sikasso", "Mopti", "Koutiala", "Kayes", "Ségou", "Gao", "Kati", "Tombouctou", "Markala"],
       "Burkina Faso": ["Ouagadougou", "Bobo-Dioulasso", "Koudougou", "Banfora", "Ouahigouya", "Pouytenga", "Kaya", "Tenkodogo", "Fada N'gourma", "Dori"],
@@ -42,7 +42,7 @@ export const addressData: RegionData = {
       "Cape Verde": ["Praia", "Mindelo", "Santa Maria", "Assomada", "Porto Novo", "Espargos", "Ribeira Grande", "São Filipe", "Tarrafal", "Pedra Badejo"]
     },
     "East Africa": {
-      "Kenya": ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Kehancha", "Malindi", "Kitale", "Garissa", "Kakamega"],
+      "Kenya": ["Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Kehancha", "Malindi", "Kitale", "Garissa", "Kakamega", "Thika", "Kiambu", "Machakos", "Nyeri", "Meru", "Kericho", "Naivasha", "Kitui", "Lamu", "Isiolo", "Marsabit", "Lodwar", "Kapenguria", "Homa Bay", "Migori", "Kisii", "Nyamira", "Bomet", "Sotik", "Bungoma", "Webuye", "Busia", "Siaya", "Vihiga", "Embu", "Mwingi", "Wajir", "Mandera", "Moyale", "Maralal"],
       "Tanzania": ["Dar es Salaam", "Dodoma", "Mwanza", "Arusha", "Mbeya", "Morogoro", "Tanga", "Kahama", "Tabora", "Kigoma"],
       "Ethiopia": ["Addis Ababa", "Dire Dawa", "Mekelle", "Gondar", "Hawassa", "Bahir Dar", "Dessie", "Jimma", "Jijiga", "Shashamane"],
       "Uganda": ["Kampala", "Gulu", "Lira", "Mbarara", "Jinja", "Bwizibwera", "Mbale", "Mukono", "Kasese", "Masaka"],
@@ -68,7 +68,7 @@ export const addressData: RegionData = {
       "São Tomé and Príncipe": ["São Tomé", "Príncipe", "Trindade", "Neves", "Santa Catarina", "Santana", "Guadalupe", "Ribeira Afonso", "Porto Alegre", "Lobata"]
     },
     "Southern Africa": {
-      "South Africa": ["Cape Town", "Johannesburg", "Durban", "Pretoria", "Port Elizabeth", "Bloemfontein", "East London", "Nelspruit", "Polokwane", "Kimberley"],
+      "South Africa": ["Cape Town", "Johannesburg", "Durban", "Pretoria", "Port Elizabeth", "Bloemfontein", "East London", "Nelspruit", "Polokwane", "Kimberley", "Pietermaritzburg", "Benoni", "Tembisa", "Vereeniging", "Wonderboom South", "Roodepoort", "Boksburg", "Klerksdorp", "Welkom", "Newcastle", "Krugersdorp", "Diepsloot", "Botshabelo", "Brakpan", "Witbank", "Oberholzer", "Germiston", "Springs", "Alberton", "Randfontein", "Westonaria", "Middelburg", "Vanderbijlpark", "Centurion", "Uitenhage", "Rustenburg", "Potchefstroom", "Carletonville", "Standerton", "Lichtenburg"],
       "Zimbabwe": ["Harare", "Bulawayo", "Chitungwiza", "Mutare", "Gweru", "Kwekwe", "Kadoma", "Masvingo", "Chinhoyi", "Norton"],
       "Botswana": ["Gaborone", "Francistown", "Molepolole", "Maun", "Serowe", "Selibe Phikwe", "Kanye", "Mochudi", "Mahalapye", "Palapye"],
       "Namibia": ["Windhoek", "Rundu", "Walvis Bay", "Oshakati", "Swakopmund", "Katima Mulilo", "Grootfontein", "Rehoboth", "Otjiwarongo", "Okahandja"],
@@ -95,7 +95,7 @@ export const addressData: RegionData = {
       "Timor-Leste": ["Dili", "Dare", "Baucau", "Maliana", "Suai", "Same", "Ainaro", "Maubisse", "Liquiça", "Aileu"]
     },
     "South Asia": {
-      "India": ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Surat"],
+      "India": ["Mumbai", "Delhi", "Bangalore", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad", "Jaipur", "Surat", "Lucknow", "Kanpur", "Nagpur", "Indore", "Thane", "Bhopal", "Visakhapatnam", "Patna", "Vadodara", "Ghaziabad", "Ludhiana", "Agra", "Nashik", "Faridabad", "Meerut", "Rajkot", "Kalyan-Dombivli", "Vasai-Virar", "Varanasi", "Srinagar", "Aurangabad", "Dhanbad", "Amritsar", "Navi Mumbai", "Allahabad", "Howrah", "Ranchi", "Gwalior", "Jabalpur", "Coimbatore", "Vijayawada", "Jodhpur", "Madurai", "Raipur", "Kota", "Chandigarh", "Guwahati", "Solapur", "Hubli-Dharwad", "Mysore"],
       "Pakistan": ["Karachi", "Lahore", "Faisalabad", "Rawalpindi", "Gujranwala", "Peshawar", "Multan", "Hyderabad", "Islamabad", "Quetta"],
       "Bangladesh": ["Dhaka", "Chittagong", "Sylhet", "Rajshahi", "Khulna", "Barisal", "Rangpur", "Comilla", "Narayanganj", "Gazipur"],
       "Sri Lanka": ["Colombo", "Kandy", "Galle", "Jaffna", "Negombo", "Anuradhapura", "Trincomalee", "Batticaloa", "Matara", "Badulla"],
@@ -105,7 +105,7 @@ export const addressData: RegionData = {
       "Afghanistan": ["Kabul", "Kandahar", "Herat", "Mazar-i-Sharif", "Kunduz", "Jalalabad", "Lashkar Gah", "Taloqan", "Puli Khumri", "Ghazni"]
     },
     "East Asia": {
-      "China": ["Beijing", "Shanghai", "Guangzhou", "Shenzhen", "Tianjin", "Wuhan", "Dongguan", "Chengdu", "Nanjing", "Chongqing"],
+      "China": ["Beijing", "Shanghai", "Guangzhou", "Shenzhen", "Tianjin", "Wuhan", "Dongguan", "Chengdu", "Nanjing", "Chongqing", "Shenyang", "Hangzhou", "Xi'an", "Harbin", "Suzhou", "Qingdao", "Dalian", "Zhengzhou", "Jinan", "Kunming", "Changchun", "Taiyuan", "Hefei", "Shijiazhuang", "Urumqi", "Foshan", "Changsha", "Nanchang", "Guiyang", "Ningbo", "Lanzhou", "Tangshan", "Zibo", "Weifang", "Baotou", "Xuzhou", "Yantai", "Huai'an", "Wenzhou", "Zhenjiang", "Liuzhou", "Luoyang", "Datong", "Handan", "Jining", "Wuxi", "Anshan", "Fushun", "Zhuhai", "Yinchuan"],
       "Japan": ["Tokyo", "Osaka", "Kyoto", "Yokohama", "Kobe", "Nagoya", "Sapporo", "Fukuoka", "Kawasaki", "Hiroshima"],
       "South Korea": ["Seoul", "Busan", "Incheon", "Daegu", "Daejeon", "Gwangju", "Suwon", "Ulsan", "Changwon", "Goyang"],
       "North Korea": ["Pyongyang", "Hamhung", "Chongjin", "Nampo", "Wonsan", "Sinuiju", "Tanchon", "Kaechon", "Kaesong", "Sariwon"],
@@ -144,9 +144,9 @@ export const addressData: RegionData = {
   },
   "Europe": {
     "Western Europe": {
-      "United Kingdom": ["London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Sheffield", "Bristol", "Glasgow", "Leicester", "Edinburgh"],
-      "France": ["Paris", "Lyon", "Marseille", "Toulouse", "Nice", "Nantes", "Strasbourg", "Montpellier", "Bordeaux", "Lille"],
-      "Germany": ["Berlin", "Munich", "Hamburg", "Cologne", "Frankfurt", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig"],
+      "United Kingdom": ["London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Sheffield", "Bristol", "Glasgow", "Leicester", "Edinburgh", "Bradford", "Cardiff", "Belfast", "Stoke-on-Trent", "Wolverhampton", "Plymouth", "Derby", "Southampton", "Swansea", "Salford", "Aberdeen", "Westminster", "Portsmouth", "York", "Peterborough", "Dundee", "Lancaster", "Oxford", "Newport", "Preston", "St Albans", "Norwich", "Chester", "Cambridge", "Salisbury", "Exeter", "Gloucester", "Lisburn", "Chichester", "Winchester", "Londonderry", "Carlisle", "Worcester", "Bath", "Durham", "Lincoln", "Hereford", "Armagh", "Bangor", "Truro"],
+      "France": ["Paris", "Lyon", "Marseille", "Toulouse", "Nice", "Nantes", "Strasbourg", "Montpellier", "Bordeaux", "Lille", "Rennes", "Reims", "Le Havre", "Saint-Étienne", "Toulon", "Grenoble", "Dijon", "Angers", "Nimes", "Villeurbanne", "Saint-Denis", "Le Mans", "Aix-en-Provence", "Clermont-Ferrand", "Brest", "Limoges", "Tours", "Amiens", "Perpignan", "Metz", "Besançon", "Boulogne-Billancourt", "Orléans", "Mulhouse", "Rouen", "Saint-Denis", "Argenteuil", "Caen", "Nancy", "Tourcoing", "Roubaix", "Nanterre", "Avignon", "Vitry-sur-Seine", "Créteil", "Dunkirk", "Poitiers", "Asnières-sur-Seine", "Versailles", "Courbevoie"],
+      "Germany": ["Berlin", "Munich", "Hamburg", "Cologne", "Frankfurt", "Stuttgart", "Düsseldorf", "Dortmund", "Essen", "Leipzig", "Bremen", "Dresden", "Hanover", "Nuremberg", "Duisburg", "Bochum", "Wuppertal", "Bonn", "Bielefeld", "Halle", "Mannheim", "Karlsruhe", "Münster", "Wiesbaden", "Augsburg", "Aachen", "Mönchengladbach", "Gelsenkirchen", "Braunschweig", "Chemnitz", "Kiel", "Krefeld", "Magdeburg", "Freiburg", "Oberhausen", "Mainz", "Lübeck", "Erfurt", "Rostock", "Kassel", "Hagen", "Potsdam", "Saarbrücken", "Hamm", "Mülheim", "Ludwigshafen", "Leverkusen", "Oldenburg", "Osnabrück", "Solingen"],
       "Spain": ["Madrid", "Barcelona", "Valencia", "Seville", "Zaragoza", "Málaga", "Murcia", "Palma", "Las Palmas", "Bilbao"],
       "Italy": ["Rome", "Milan", "Naples", "Turin", "Palermo", "Genoa", "Bologna", "Florence", "Bari", "Catania"],
       "Netherlands": ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "Tilburg", "Groningen", "Almere", "Breda", "Nijmegen"],
@@ -200,7 +200,7 @@ export const addressData: RegionData = {
   },
   "North America": {
     "United States": {
-      "United States": ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose"]
+      "United States": ["New York", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego", "Dallas", "San Jose", "Austin", "Jacksonville", "Fort Worth", "Columbus", "Charlotte", "San Francisco", "Indianapolis", "Seattle", "Denver", "Washington", "Boston", "El Paso", "Nashville", "Detroit", "Oklahoma City", "Portland", "Las Vegas", "Memphis", "Louisville", "Baltimore", "Milwaukee", "Albuquerque", "Tucson", "Fresno", "Sacramento", "Kansas City", "Mesa", "Atlanta", "Omaha", "Colorado Springs", "Raleigh", "Miami", "Long Beach", "Virginia Beach", "Minneapolis", "Tampa", "Oakland", "Tulsa", "Arlington", "New Orleans"]
     },
     "Canada": {
       "Canada": ["Toronto", "Montreal", "Vancouver", "Calgary", "Ottawa", "Edmonton", "Mississauga", "Winnipeg", "Quebec City", "Hamilton"]
@@ -230,7 +230,7 @@ export const addressData: RegionData = {
   },
   "South America": {
     "Brazil": {
-      "Brazil": ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte", "Manaus", "Curitiba", "Recife", "Goiânia"]
+      "Brazil": ["São Paulo", "Rio de Janeiro", "Brasília", "Salvador", "Fortaleza", "Belo Horizonte", "Manaus", "Curitiba", "Recife", "Goiânia", "Belém", "Porto Alegre", "Guarulhos", "Campinas", "São Luís", "São Gonçalo", "Maceió", "Duque de Caxias", "Natal", "Teresina", "Campo Grande", "Nova Iguaçu", "São Bernardo do Campo", "João Pessoa", "Santo André", "Osasco", "Jaboatão dos Guararapes", "São José dos Campos", "Ribeirão Preto", "Uberlândia", "Contagem", "Sorocaba", "Aracaju", "Feira de Santana", "Cuiabá", "Joinville", "Aparecida de Goiânia", "Londrina", "Ananindeua", "Serra", "Niterói", "Vila Velha", "Caxias do Sul", "Florianópolis", "Santos", "Mauá", "Carapicuíba", "São José do Rio Preto", "Mogi das Cruzes", "Betim"]
     },
     "Argentina": {
       "Argentina": ["Buenos Aires", "Córdoba", "Rosario", "Mendoza", "La Plata", "Tucumán", "Mar del Plata", "Salta", "Santa Fe", "San Juan"]
