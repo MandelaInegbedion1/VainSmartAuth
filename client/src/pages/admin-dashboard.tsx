@@ -68,14 +68,31 @@ export default function AdminDashboard() {
   const loadMerchants = async () => {
     setIsLoadingMerchants(true);
     try {
+      console.log("🔍 Loading merchants...");
+      
       const [pending, all] = await Promise.all([
         getPendingMerchants(),
         getAllMerchants()
       ]);
+      
+      console.log("📊 Merchant data loaded:");
+      console.log("- All merchants:", all.length, all);
+      console.log("- Pending merchants:", pending.length, pending);
+      
+      // Debug each merchant status
+      all.forEach((merchant, index) => {
+        console.log(`Merchant ${index + 1}:`, {
+          businessName: merchant.businessName,
+          approved: merchant.approved,
+          rejectedAt: merchant.rejectedAt,
+          isPending: !merchant.approved && !merchant.rejectedAt
+        });
+      });
+      
       setPendingMerchants(pending);
       setAllMerchants(all);
     } catch (error) {
-      console.error("Error loading merchants:", error);
+      console.error("❌ Error loading merchants:", error);
       toast({
         title: "Error loading data",
         description: "There was an error loading merchant data. Please refresh the page.",

@@ -96,6 +96,8 @@ export const getMerchantByUid = async (uid: string): Promise<Merchant | null> =>
 
 export const getPendingMerchants = async (): Promise<Merchant[]> => {
   try {
+    console.log("🔍 Querying pending merchants...");
+    
     const q = query(
       collection(db, MERCHANTS_COLLECTION),
       where("approved", "==", false),
@@ -103,14 +105,23 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
     );
     
     const querySnapshot = await getDocs(q);
+    console.log("📋 Query returned", querySnapshot.docs.length, "non-approved merchants");
+    
+    const allNonApproved = querySnapshot.docs.map(doc => ({ 
+      id: doc.id, 
+      ...doc.data() 
+    } as Merchant));
+    
+    console.log("📝 Non-approved merchants:", allNonApproved);
     
     // Filter out rejected applications in memory
-    return querySnapshot.docs
-      .map(doc => ({ id: doc.id, ...doc.data() } as Merchant))
-      .filter(merchant => !merchant.rejectedAt);
+    const pending = allNonApproved.filter(merchant => !merchant.rejectedAt);
+    console.log("✅ Filtered pending merchants:", pending);
+    
+    return pending;
       
   } catch (error) {
-    console.log('📝 No pending merchants found (collection may not exist yet)');
+    console.log('❌ Error getting pending merchants:', error);
     return [];
   }
 };
