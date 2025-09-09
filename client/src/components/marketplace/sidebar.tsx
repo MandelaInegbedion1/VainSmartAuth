@@ -44,7 +44,7 @@ export default function Sidebar({
       
       {/* Sidebar */}
       <aside className={cn(
-        "fixed left-0 top-16 z-50 h-[calc(100vh-4rem)] w-64 transform bg-background transition-transform duration-300 ease-in-out md:relative md:top-0 md:z-auto md:h-auto md:translate-x-0",
+        "fixed left-0 top-16 z-50 h-[calc(100vh-4rem)] w-64 transform bg-background transition-transform duration-300 ease-in-out md:relative md:top-0 md:z-auto md:h-auto md:translate-x-0 md:mt-4",
         isOpen ? "translate-x-0" : "-translate-x-full",
         className
       )}>
