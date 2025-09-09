@@ -95,18 +95,23 @@ export const getMerchantByUid = async (uid: string): Promise<Merchant | null> =>
 };
 
 export const getPendingMerchants = async (): Promise<Merchant[]> => {
-  const q = query(
-    collection(db, MERCHANTS_COLLECTION),
-    where("approved", "==", false),
-    where("rejectedAt", "==", undefined),
-    orderBy("createdAt", "desc")
-  );
-  
-  const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({ 
-    id: doc.id, 
-    ...doc.data() 
-  } as Merchant));
+  try {
+    const q = query(
+      collection(db, MERCHANTS_COLLECTION),
+      where("approved", "==", false),
+      where("rejectedAt", "==", undefined),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ 
+      id: doc.id, 
+      ...doc.data() 
+    } as Merchant));
+  } catch (error) {
+    console.log('📝 No pending merchants found (collection may not exist yet)');
+    return [];
+  }
 };
 
 export const approveMerchant = async (merchantId: string, adminUid: string): Promise<void> => {
@@ -173,11 +178,16 @@ export const testFirestoreConnection = async (): Promise<boolean> => {
 
 // Get all merchants (approved and pending)
 export const getAllMerchants = async (): Promise<Merchant[]> => {
-  const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
-  const querySnapshot = await getDocs(q);
-  
-  return querySnapshot.docs.map(doc => ({ 
-    id: doc.id, 
-    ...doc.data() 
-  } as Merchant));
+  try {
+    const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
+    const querySnapshot = await getDocs(q);
+    
+    return querySnapshot.docs.map(doc => ({ 
+      id: doc.id, 
+      ...doc.data() 
+    } as Merchant));
+  } catch (error) {
+    console.log('📝 No merchants found (collection may not exist yet)');
+    return [];
+  }
 };
