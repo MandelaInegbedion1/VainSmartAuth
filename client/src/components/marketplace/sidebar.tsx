@@ -32,7 +32,7 @@ export default function Sidebar({
   onClose, 
   className 
 }: SidebarProps) {
-  const { categories, isLoading, userCountry, isSeeding, seedCategories } = useCategories();
+  const { categories, isLoading, userCountry, isSeeding, isUsingFallback, seedCategories } = useCategories();
 
   return (
     <>
@@ -86,19 +86,20 @@ export default function Sidebar({
                 </div>
               )}
 
-              {/* No categories found - show seed button */}
-              {!isLoading && categories.length === 0 && (
-                <div className="text-center py-4">
-                  <p className="text-sm text-muted-foreground mb-3">
-                    No categories found for {userCountry}
+              {/* Show seed button only if using fallback categories */}
+              {!isLoading && isUsingFallback && (
+                <div className="text-center py-2 mb-2">
+                  <p className="text-xs text-muted-foreground mb-2">
+                    Using local categories
                   </p>
                   <Button 
                     size="sm" 
+                    variant="outline"
                     onClick={seedCategories}
                     disabled={isSeeding}
-                    className="w-full"
+                    className="w-full text-xs h-7"
                   >
-                    {isSeeding ? "Setting up..." : "Setup Categories"}
+                    {isSeeding ? "Setting up..." : "Setup Database"}
                   </Button>
                 </div>
               )}

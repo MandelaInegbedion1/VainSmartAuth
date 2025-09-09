@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getCategoriesByCountry, seedCategories } from "@/lib/firestore-products";
 import { useAuth } from "@/hooks/use-auth";
+import { categories as staticCategories } from "@shared/schema";
 import type { Category } from "@shared/schema";
 
 export function useCategories() {
@@ -12,7 +13,7 @@ export function useCategories() {
   const userCountry = userProfile?.address?.country || "Nigeria";
 
   const {
-    data: categories = [],
+    data: firestoreCategories = [],
     isLoading,
     error,
     refetch
@@ -20,7 +21,18 @@ export function useCategories() {
     queryKey: ['categories', userCountry],
     queryFn: () => getCategoriesByCountry(userCountry),
     enabled: !!userCountry,
+    retry: 1, // Don't retry too many times if Firestore isn't set up
   });
+
+  // Use Firestore categories if available, otherwise fall back to static categories
+  const categories = firestoreCategories.length > 0 ? firestoreCategories : 
+    staticCategories.map((name, index) => ({
+      id: `static-${index}`,
+      name,
+      country: userCountry,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    } as Category));
 
   // Function to seed categories for user's country
   const handleSeedCategories = async () => {
@@ -43,6 +55,7 @@ export function useCategories() {
     error,
     userCountry,
     isSeeding,
+    isUsingFallback: firestoreCategories.length === 0,
     seedCategories: handleSeedCategories,
     refetch
   };
