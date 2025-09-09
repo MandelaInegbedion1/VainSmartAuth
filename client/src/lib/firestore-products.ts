@@ -16,14 +16,16 @@ import {
   writeBatch
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview } from "@shared/schema";
+import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview, Category, InsertCategory, categories } from "@shared/schema";
 
 const PRODUCTS_COLLECTION = "products";
+const CATEGORIES_COLLECTION = "categories";
 const CART_ITEMS_COLLECTION = "cart_items";
 const WISHLIST_COLLECTION = "wishlist";
 const REVIEWS_COLLECTION = "reviews";
 
-// Products
+// ============ PRODUCTS ============
+
 export const createProduct = async (product: InsertProduct): Promise<string> => {
   const docRef = await addDoc(collection(db, PRODUCTS_COLLECTION), {
     ...product,
@@ -31,6 +33,15 @@ export const createProduct = async (product: InsertProduct): Promise<string> => 
     updatedAt: new Date().toISOString(),
   });
   return docRef.id;
+};
+
+/**
+ * Seed categories for multiple countries
+ */
+export const seedCategoriesForCountries = async (countries: string[]): Promise<void> => {
+  for (const country of countries) {
+    await seedCategories(country);
+  }
 };
 
 export const getProduct = async (productId: string): Promise<Product | null> => {
@@ -43,19 +54,77 @@ export const getProduct = async (productId: string): Promise<Product | null> => 
   return null;
 };
 
-export const getAllProducts = async (categoryFilter?: string, searchQuery?: string): Promise<Product[]> => {
+// ============ CATEGORIES ============
+
+/**
+ * Seed categories for a specific country
+ */
+export const seedCategories = async (country: string): Promise<void> => {
+  const batch = writeBatch(db);
+  const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+
+  // Check if categories already exist for this country
+  const existingQuery = query(categoriesRef, where("country", "==", country));
+  const existingDocs = await getDocs(existingQuery);
+  
+  if (existingDocs.size > 0) {
+    console.log(`Categories already exist for ${country}`);
+    return;
+  }
+
+  // Add all 10 categories for this country
+  for (const categoryName of categories) {
+    const categoryDoc = doc(categoriesRef);
+    batch.set(categoryDoc, {
+      name: categoryName,
+      country: country,
+      description: `${categoryName} products available in ${country}`,
+      isActive: true,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  await batch.commit();
+  console.log(`Seeded ${categories.length} categories for ${country}`);
+};
+
+/**
+ * Get categories for a specific country
+ */
+export const getCategoriesByCountry = async (country: string): Promise<Category[]> => {
+  const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+  const q = query(
+    categoriesRef,
+    where("country", "==", country),
+    where("isActive", "==", true),
+    orderBy("name")
+  );
+  
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Category));
+};
+
+/**
+ * Get all products by country (replaces getAllProducts)
+ */
+export const getProductsByCountry = async (country: string, categoryId?: string, searchQuery?: string): Promise<Product[]> => {
   let q = query(
     collection(db, PRODUCTS_COLLECTION),
-    where("isActive", "==", true),
+    where("country", "==", country),
+    where("status", "==", "active"),
     orderBy("isFeatured", "desc"),
     orderBy("createdAt", "desc")
   );
 
-  if (categoryFilter && categoryFilter !== "all") {
+  if (categoryId && categoryId !== "all") {
     q = query(
       collection(db, PRODUCTS_COLLECTION),
-      where("isActive", "==", true),
-      where("category", "==", categoryFilter),
+      where("country", "==", country),
+      where("status", "==", "active"),
+      where("categoryId", "==", categoryId),
       orderBy("isFeatured", "desc"),
       orderBy("createdAt", "desc")
     );
@@ -80,10 +149,21 @@ export const getAllProducts = async (categoryFilter?: string, searchQuery?: stri
   return products;
 };
 
-export const getFeaturedProducts = async (limitCount: number = 8): Promise<Product[]> => {
+// Legacy function for backward compatibility
+export const getAllProducts = async (categoryFilter?: string, searchQuery?: string): Promise<Product[]> => {
+  // Default to Nigeria for backward compatibility
+  const country = "Nigeria";
+  return getProductsByCountry(country, categoryFilter, searchQuery);
+};
+
+/**
+ * Get featured products by country
+ */
+export const getFeaturedProductsByCountry = async (country: string, limitCount: number = 8): Promise<Product[]> => {
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
-    where("isActive", "==", true),
+    where("country", "==", country),
+    where("status", "==", "active"),
     where("isFeatured", "==", true),
     orderBy("createdAt", "desc"),
     limit(limitCount)
@@ -96,11 +176,21 @@ export const getFeaturedProducts = async (limitCount: number = 8): Promise<Produ
   } as Product));
 };
 
-export const getProductsByCategory = async (category: string): Promise<Product[]> => {
+// Legacy function for backward compatibility
+export const getFeaturedProducts = async (limitCount: number = 8): Promise<Product[]> => {
+  const country = "Nigeria"; // Default to Nigeria for backward compatibility
+  return getFeaturedProductsByCountry(country, limitCount);
+};
+
+/**
+ * Get products by category and country
+ */
+export const getProductsByCategoryAndCountry = async (categoryId: string, country: string): Promise<Product[]> => {
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
-    where("isActive", "==", true),
-    where("category", "==", category),
+    where("categoryId", "==", categoryId),
+    where("country", "==", country),
+    where("status", "==", "active"),
     orderBy("createdAt", "desc")
   );
 
@@ -109,6 +199,12 @@ export const getProductsByCategory = async (category: string): Promise<Product[]
     id: doc.id,
     ...doc.data()
   } as Product));
+};
+
+// Legacy function for backward compatibility
+export const getProductsByCategory = async (category: string): Promise<Product[]> => {
+  const country = "Nigeria"; // Default to Nigeria for backward compatibility
+  return getProductsByCountry(country, undefined, undefined);
 };
 
 // Cart items
