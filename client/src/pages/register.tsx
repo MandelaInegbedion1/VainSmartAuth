@@ -15,7 +15,7 @@ export default function Register() {
   }, [user, loading, initialized, setLocation]);
 
   const handleSuccess = () => {
-    setLocation("/");
+    setLocation("/login");
   };
 
   if (loading || !initialized) {
