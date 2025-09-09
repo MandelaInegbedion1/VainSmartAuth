@@ -149,11 +149,9 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                       data-testid="input-password"
                       {...field}
                     />
-                    <Button
+                    <button
                       type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 bg-transparent border-0 cursor-pointer"
                       onClick={() => setShowPassword(!showPassword)}
                       data-testid="button-toggle-password"
                     >
@@ -162,7 +160,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                       ) : (
                         <Eye className="h-4 w-4 text-muted-foreground" />
                       )}
-                    </Button>
+                    </button>
                   </div>
                 </FormControl>
                 <FormMessage />
