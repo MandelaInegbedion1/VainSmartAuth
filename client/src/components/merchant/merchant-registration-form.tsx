@@ -30,9 +30,12 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
     defaultValues: {
       businessName: "",
       businessType: "individual",
-      contactPerson: "",
-      idNumber: "",
-      bankDetails: {
+      contactFirstName: "",
+      contactLastName: "",
+      email: "",
+      phone: "",
+      governmentId: "",
+      bankAccountDetails: {
         bankName: "",
         accountNumber: "",
         accountName: "",
@@ -152,34 +155,94 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="contactPerson"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contact Person</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Full name of primary contact"
-                        data-testid="input-contact-person"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="contactFirstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact First Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="First name of primary contact"
+                          data-testid="input-contact-first-name"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="contactLastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact Last Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Last name of primary contact"
+                          data-testid="input-contact-last-name"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="email"
+                          placeholder="contact@business.com"
+                          data-testid="input-email"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="tel"
+                          placeholder="+234 123 456 7890"
+                          data-testid="input-phone"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <FormField
                 control={form.control}
-                name="idNumber"
+                name="governmentId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ID / CAC Number</FormLabel>
+                    <FormLabel>Government ID</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Enter your ID or CAC registration number"
-                        data-testid="input-id-number"
+                        placeholder="Enter your government ID or CAC registration number"
+                        data-testid="input-government-id"
                         {...field}
                       />
                     </FormControl>
@@ -189,13 +252,13 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
               />
             </div>
 
-            {/* Bank Details */}
+            {/* Bank Account Details */}
             <div className="space-y-4">
-              <h4 className="text-lg font-medium text-foreground">Bank Details</h4>
+              <h4 className="text-lg font-medium text-foreground">Bank Account Details</h4>
               
               <FormField
                 control={form.control}
-                name="bankDetails.bankName"
+                name="bankAccountDetails.bankName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Bank Name</FormLabel>
@@ -214,7 +277,7 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="bankDetails.accountNumber"
+                  name="bankAccountDetails.accountNumber"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Account Number</FormLabel>
@@ -232,7 +295,7 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
 
                 <FormField
                   control={form.control}
-                  name="bankDetails.accountName"
+                  name="bankAccountDetails.accountName"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Account Name</FormLabel>
@@ -251,7 +314,7 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
 
               <FormField
                 control={form.control}
-                name="bankDetails.routingNumber"
+                name="bankAccountDetails.routingNumber"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Routing Number (Optional)</FormLabel>
