@@ -20,25 +20,10 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Check if user is already logged in and is admin
+  // Always show admin login form - don't auto-redirect
   useEffect(() => {
-    if (user && userProfile) {
-      if (userProfile.role === "admin") {
-        toast({
-          title: "Welcome back, Admin!",
-          description: "You're already logged in as admin.",
-        });
-        setLocation("/admin/dashboard");
-      } else {
-        toast({
-          title: "Access Denied",
-          description: "You don't have admin privileges.",
-          variant: "destructive",
-        });
-        setLocation("/");
-      }
-    }
-  }, [user, userProfile, setLocation, toast]);
+    console.log("Admin login page loaded");
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,6 +64,15 @@ export default function AdminLogin() {
     }
   };
 
+  // Show loading if checking auth state
+  if (!user && userProfile === undefined) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
   return (
     <AuthLayout
       title="Admin Access"
@@ -95,6 +89,13 @@ export default function AdminLogin() {
           <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
             Sign in with your Firebase account that has admin privileges.
           </p>
+          {user && userProfile?.role !== "admin" && (
+            <div className="mt-2 p-2 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-md">
+              <p className="text-xs text-blue-700 dark:text-blue-300">
+                Currently logged in as: {user.email} (Role: {userProfile?.role || "customer"})
+              </p>
+            </div>
+          )}
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-4">
