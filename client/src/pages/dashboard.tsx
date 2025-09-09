@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Users, TrendingUp, Clock, AlertTriangle, Plus, UserPlus, CheckCircle, Settings } from "lucide-react";
+import { Users, TrendingUp, Clock, AlertTriangle, Plus, UserPlus, CheckCircle, Settings, Store, Shield } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -7,9 +7,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { signOutUser } from "@/lib/auth";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { promoteToAdmin } from "@/lib/firestore";
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -26,6 +27,26 @@ export default function Dashboard() {
       toast({
         title: "Logout failed",
         description: "An error occurred while signing out.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handlePromoteToAdmin = async () => {
+    if (!user) return;
+    try {
+      await promoteToAdmin(user.uid);
+      toast({
+        title: "Promoted to admin",
+        description: "You now have admin privileges. Please refresh the page.",
+        variant: "default",
+      });
+      window.location.reload();
+    } catch (error) {
+      console.error("Error promoting to admin:", error);
+      toast({
+        title: "Promotion failed",
+        description: "There was an error promoting you to admin.",
         variant: "destructive",
       });
     }
@@ -259,6 +280,44 @@ export default function Dashboard() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
+                  {/* Role-based navigation */}
+                  {userProfile?.role !== "merchant" && userProfile?.role !== "admin" && (
+                    <Button 
+                      variant="ghost" 
+                      className="w-full justify-start hover-elevate" 
+                      onClick={() => setLocation("/merchant-register")}
+                      data-testid="button-become-merchant"
+                    >
+                      <Store className="mr-3 h-4 w-4" />
+                      Become a Merchant
+                    </Button>
+                  )}
+                  
+                  {userProfile?.role === "admin" && (
+                    <Button 
+                      variant="ghost" 
+                      className="w-full justify-start hover-elevate" 
+                      onClick={() => setLocation("/admin")}
+                      data-testid="button-admin-dashboard"
+                    >
+                      <Shield className="mr-3 h-4 w-4" />
+                      Admin Dashboard
+                    </Button>
+                  )}
+                  
+                  {/* Development: Promote to admin button (remove in production) */}
+                  {userProfile?.role !== "admin" && (
+                    <Button 
+                      variant="ghost" 
+                      className="w-full justify-start hover-elevate" 
+                      onClick={handlePromoteToAdmin}
+                      data-testid="button-promote-admin"
+                    >
+                      <Shield className="mr-3 h-4 w-4" />
+                      Promote to Admin (Dev)
+                    </Button>
+                  )}
+
                   <Button variant="ghost" className="w-full justify-start hover-elevate" data-testid="button-account-settings">
                     <Settings className="mr-3 h-4 w-4" />
                     Account Settings
