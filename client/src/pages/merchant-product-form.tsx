@@ -61,7 +61,7 @@ export default function MerchantProductForm() {
         description: "You need to be an approved merchant to access this page.",
         variant: "destructive",
       });
-      navigate("/dashboard");
+      navigate("/");
     }
   }, [loading, user, userProfile, navigate, toast]);
 

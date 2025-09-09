@@ -11,7 +11,6 @@ import Homepage from "@/pages/homepage";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
-import Dashboard from "@/pages/dashboard";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -39,11 +38,6 @@ function Router() {
       <Route path="/admin">
         <ProtectedRoute>
           <AdminDashboard />
-        </ProtectedRoute>
-      </Route>
-      <Route path="/dashboard">
-        <ProtectedRoute>
-          <Dashboard />
         </ProtectedRoute>
       </Route>
       <Route path="/" component={Homepage} />

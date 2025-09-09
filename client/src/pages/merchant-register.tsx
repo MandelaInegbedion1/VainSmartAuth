@@ -14,7 +14,7 @@ export default function MerchantRegister() {
   }, [loading, user, navigate]);
 
   const handleSuccess = () => {
-    navigate("/dashboard");
+    navigate("/");
   };
 
   if (loading) {

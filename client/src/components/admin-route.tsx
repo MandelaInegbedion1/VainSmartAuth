@@ -20,7 +20,7 @@ export default function AdminRoute({ children }: AdminRouteProps) {
           description: "You don't have admin privileges to access this page.",
           variant: "destructive",
         });
-        navigate("/dashboard");
+        navigate("/");
       }
     } else if (!loading && !user) {
       navigate("/login");

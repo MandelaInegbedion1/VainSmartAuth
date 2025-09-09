@@ -25,7 +25,7 @@ export default function MerchantDashboard() {
         description: "You need to be an approved merchant to access this dashboard.",
         variant: "destructive",
       });
-      navigate("/dashboard");
+      navigate("/");
     }
   }, [loading, user, userProfile, navigate, toast]);
 
@@ -85,7 +85,7 @@ export default function MerchantDashboard() {
               <Badge variant={merchant.approved ? "default" : "secondary"}>
                 {merchant.approved ? "Approved Merchant" : "Pending Approval"}
               </Badge>
-              <Button onClick={() => navigate("/dashboard")} variant="outline">
+              <Button onClick={() => navigate("/")} variant="outline">
                 Back to Dashboard
               </Button>
             </div>

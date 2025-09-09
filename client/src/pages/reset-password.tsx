@@ -10,7 +10,7 @@ export default function ResetPassword() {
 
   useEffect(() => {
     if (initialized && !loading && user) {
-      setLocation("/dashboard");
+      setLocation("/");
     }
   }, [user, loading, initialized, setLocation]);
 

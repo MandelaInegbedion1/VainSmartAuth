@@ -24,7 +24,7 @@ export default function AdminDashboard() {
         description: "You don't have admin privileges to access this page.",
         variant: "destructive",
       });
-      navigate("/dashboard");
+      navigate("/");
     }
   }, [loading, user, userProfile, navigate, toast]);
 
@@ -83,7 +83,7 @@ export default function AdminDashboard() {
                 <p className="text-muted-foreground">Manage merchant applications and approvals</p>
               </div>
             </div>
-            <Button onClick={() => navigate("/dashboard")} variant="outline">
+            <Button onClick={() => navigate("/")} variant="outline">
               Back to Dashboard
             </Button>
           </div>
