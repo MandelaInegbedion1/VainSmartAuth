@@ -411,7 +411,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 p-0 hover:bg-transparent"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
                       onClick={() => setShowPassword(!showPassword)}
                       data-testid="button-toggle-password"
                     >
@@ -451,7 +451,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 p-0 hover:bg-transparent"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0 hover:bg-transparent"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       data-testid="button-toggle-confirm-password"
                     >

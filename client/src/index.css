@@ -205,6 +205,33 @@
     padding-right: 3.5rem !important;
   }
   
+  /* Ensure password toggle buttons are properly sized and positioned */
+  .password-toggle-btn {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 10 !important;
+    background: transparent !important;
+    border: none !important;
+    padding: 4px !important;
+    cursor: pointer !important;
+  }
+  
+  /* Fix icon positioning within password fields */
+  .password-field-container {
+    position: relative !important;
+  }
+  
+  .password-field-container .lock-icon {
+    position: absolute !important;
+    left: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 5 !important;
+    pointer-events: none !important;
+  }
+  
   /* Special padding for inputs with left icons */
   .pl-10 {
     padding-left: 3.5rem !important; /* 56px to make room for icons */
