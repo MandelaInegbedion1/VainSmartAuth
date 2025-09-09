@@ -85,3 +85,102 @@ export const bankDetailsSchema = z.object({
   accountName: z.string().min(1, "Account name is required"),
   routingNumber: z.string().optional(),
 });
+
+// Products schema for marketplace (Firestore)
+export const productSchema = z.object({
+  id: z.string(), // Firestore document ID
+  name: z.string().min(1, "Product name is required"),
+  description: z.string().min(1, "Product description is required"),
+  price: z.number().positive("Price must be positive"),
+  originalPrice: z.number().positive().optional(),
+  category: z.string().min(1, "Category is required"),
+  subcategory: z.string().optional(),
+  imageUrl: z.string().url("Must be a valid image URL"),
+  imageUrls: z.array(z.string().url()).optional(),
+  merchantId: z.string().min(1, "Merchant ID is required"),
+  stock: z.number().int().min(0, "Stock cannot be negative").default(0),
+  rating: z.number().min(0).max(5).default(0),
+  reviewCount: z.number().int().min(0).default(0),
+  tags: z.array(z.string()).optional(),
+  isActive: z.boolean().default(true),
+  isFeatured: z.boolean().default(false),
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string(), // ISO date string
+});
+
+// Cart items schema (Firestore)
+export const cartItemSchema = z.object({
+  id: z.string(), // Firestore document ID
+  userId: z.string().min(1, "User ID is required"),
+  productId: z.string().min(1, "Product ID is required"),
+  quantity: z.number().int().min(1, "Quantity must be at least 1").default(1),
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string(), // ISO date string
+});
+
+// Wishlist schema (Firestore)
+export const wishlistSchema = z.object({
+  id: z.string(), // Firestore document ID
+  userId: z.string().min(1, "User ID is required"),
+  productId: z.string().min(1, "Product ID is required"),
+  createdAt: z.string(), // ISO date string
+});
+
+// Product reviews schema (Firestore)
+export const reviewSchema = z.object({
+  id: z.string(), // Firestore document ID
+  productId: z.string().min(1, "Product ID is required"),
+  userId: z.string().min(1, "User ID is required"),
+  userName: z.string().min(1, "User name is required"),
+  rating: z.number().int().min(1).max(5, "Rating must be between 1 and 5"),
+  comment: z.string().optional(),
+  createdAt: z.string(), // ISO date string
+});
+
+// Product categories
+export const categories = [
+  "Electronics",
+  "Fashion", 
+  "Home & Garden",
+  "Sports",
+  "Books",
+  "Beauty",
+  "Automotive",
+  "Food",
+  "Health",
+  "Services"
+] as const;
+
+// Product insert schemas for forms
+export const insertProductSchema = productSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCartItemSchema = cartItemSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertWishlistSchema = wishlistSchema.omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertReviewSchema = reviewSchema.omit({
+  id: true,
+  createdAt: true,
+});
+
+// Types
+export type Product = z.infer<typeof productSchema>;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type CartItem = z.infer<typeof cartItemSchema>;
+export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
+export type WishlistItem = z.infer<typeof wishlistSchema>;
+export type InsertWishlistItem = z.infer<typeof insertWishlistSchema>;
+export type Review = z.infer<typeof reviewSchema>;
+export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type ProductCategory = typeof categories[number];
