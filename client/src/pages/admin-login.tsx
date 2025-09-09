@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Shield, Eye, EyeOff } from "lucide-react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { getUserProfile } from "@/lib/firestore";
+import { getUserProfile, createAdminProfile } from "@/lib/firestore";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
@@ -35,7 +35,18 @@ export default function AdminLogin() {
       const user = userCredential.user;
 
       // Get user profile to check admin role
-      const profile = await getUserProfile(user.uid);
+      let profile = await getUserProfile(user.uid);
+      
+      // If no profile exists and this is the admin email, create admin profile
+      if (!profile && email === "admin@vainsmart.com") {
+        console.log("Creating admin profile...");
+        await createAdminProfile(user.uid, email);
+        profile = await getUserProfile(user.uid);
+        toast({
+          title: "Admin Profile Created",
+          description: "Your admin profile has been set up successfully.",
+        });
+      }
       
       if (profile?.role === "admin") {
         toast({

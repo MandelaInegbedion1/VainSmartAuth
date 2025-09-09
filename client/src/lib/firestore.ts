@@ -188,6 +188,36 @@ export const testFirestoreConnection = async (): Promise<boolean> => {
   }
 };
 
+// Create admin user profile manually
+export const createAdminProfile = async (uid: string, email: string): Promise<void> => {
+  try {
+    const now = new Date().toISOString();
+    const adminProfile: UserProfile = {
+      uid,
+      firstName: "Admin",
+      lastName: "User",
+      email,
+      phone: "+1234567890",
+      dob: "1990-01-01",
+      address: {
+        continent: "Africa", 
+        region: "West Africa",
+        country: "Nigeria",
+        city: "Lagos"
+      },
+      role: "admin",
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    await setDoc(doc(db, USERS_COLLECTION, uid), adminProfile);
+    console.log('✅ Admin profile created successfully!');
+  } catch (error) {
+    console.error('❌ Error creating admin profile:', error);
+    throw error;
+  }
+};
+
 // Get all merchants (approved and pending)
 export const getAllMerchants = async (): Promise<Merchant[]> => {
   try {
