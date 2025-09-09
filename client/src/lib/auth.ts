@@ -76,7 +76,9 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
       address,
     };
     
+    console.log('🚀 About to create user profile in Firestore...');
     await createUserProfile(result.user.uid, userProfile);
+    console.log('🎉 User profile created successfully!');
     
     return result.user;
   } catch (error: any) {

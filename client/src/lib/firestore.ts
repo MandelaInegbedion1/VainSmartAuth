@@ -26,17 +26,28 @@ const MERCHANTS_COLLECTION = "merchants";
 
 // User Profile Operations
 export const createUserProfile = async (uid: string, data: InsertUserProfile): Promise<UserProfile> => {
-  const now = new Date().toISOString();
-  const userProfile: UserProfile = {
-    uid,
-    ...data,
-    role: "customer", // Default role for new users
-    createdAt: now,
-    updatedAt: now,
-  };
-  
-  await setDoc(doc(db, USERS_COLLECTION, uid), userProfile);
-  return userProfile;
+  try {
+    console.log('🔥 Creating user profile for UID:', uid);
+    console.log('📝 Profile data:', data);
+    
+    const now = new Date().toISOString();
+    const userProfile: UserProfile = {
+      uid,
+      ...data,
+      role: "customer", // Default role for new users
+      createdAt: now,
+      updatedAt: now,
+    };
+    
+    console.log('💾 Saving to Firestore:', userProfile);
+    await setDoc(doc(db, USERS_COLLECTION, uid), userProfile);
+    console.log('✅ User profile created successfully!');
+    
+    return userProfile;
+  } catch (error) {
+    console.error('❌ Error creating user profile:', error);
+    throw error;
+  }
 };
 
 export const getUserProfile = async (uid: string): Promise<UserProfile | null> => {
