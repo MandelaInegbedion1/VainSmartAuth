@@ -122,8 +122,7 @@ export default function Footer() {
               <div className="flex items-start space-x-2">
                 <span className="text-gray-300">📍</span>
                 <div className="text-gray-300">
-                  <div>Lagos, Nigeria</div>
-                  <div className="text-xs">Serving across Africa</div>
+                  <div>Abuja, Nigeria</div>
                 </div>
               </div>
             </div>
