@@ -14,7 +14,7 @@ export default function HeroBanner({ onShopNow }: HeroBannerProps) {
         <img 
           src={cartImage} 
           alt="Shopping Cart" 
-          className="w-64 h-64 md:w-80 md:h-80 object-contain"
+          className="w-96 h-96 md:w-[500px] md:h-[500px] object-contain"
         />
       </div>
       
