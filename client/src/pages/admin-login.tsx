@@ -33,31 +33,44 @@ export default function AdminLogin() {
       // Sign in with Firebase Auth
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
+      console.log("🔥 Firebase Auth successful! User:", { uid: user.uid, email: user.email });
 
       // Get user profile to check admin role
+      console.log("🔍 Checking for user profile in Firestore...");
       let profile = await getUserProfile(user.uid);
+      console.log("📄 User profile found:", profile);
       
       // If no profile exists and this is the admin email, create admin profile
       if (!profile && email === "admin@vainsmart.com") {
-        console.log("Creating admin profile...");
-        await createAdminProfile(user.uid, email);
-        profile = await getUserProfile(user.uid);
-        toast({
-          title: "Admin Profile Created",
-          description: "Your admin profile has been set up successfully.",
-        });
+        console.log("🚀 Creating admin profile for:", email);
+        try {
+          await createAdminProfile(user.uid, email);
+          console.log("✅ Admin profile created successfully!");
+          profile = await getUserProfile(user.uid);
+          console.log("📄 New profile retrieved:", profile);
+          toast({
+            title: "Admin Profile Created",
+            description: "Your admin profile has been set up successfully.",
+          });
+        } catch (error) {
+          console.error("❌ Error creating admin profile:", error);
+          throw error;
+        }
       }
       
+      console.log("🔐 Checking admin access... Role:", profile?.role);
       if (profile?.role === "admin") {
+        console.log("✅ Admin access granted!");
         toast({
           title: "Welcome back, Admin!",
           description: "Successfully signed in as administrator.",
         });
         setLocation("/admin/dashboard");
       } else {
+        console.log("❌ Admin access denied. Profile:", profile);
         toast({
           title: "Access Denied",
-          description: "You don't have admin privileges to access this area.",
+          description: `You don't have admin privileges. Current role: ${profile?.role || "none"}`,
           variant: "destructive",
         });
         // Sign out if not admin
