@@ -8,23 +8,23 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ onShopNow }: HeroBannerProps) {
   return (
-    <section className="relative overflow-hidden bg-gray-300 py-16 md:py-24">
+    <section className="relative overflow-hidden bg-gray-300 py-8 md:py-12">
       <div className="container relative mx-auto px-4">
         <div className="mx-auto max-w-4xl text-center text-gray-700">
           {/* Main heading with shopping cart image */}
-          <div className="mb-6">
+          <div className="mb-4">
             <img 
               src={cartImage} 
               alt="Shopping Cart" 
-              className="w-32 h-32 md:w-48 md:h-48 mx-auto object-contain"
+              className="w-24 h-24 md:w-32 md:h-32 mx-auto object-contain"
             />
           </div>
           
-          <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-6xl lg:text-7xl text-white">
-            Welcome to ShopAll
+          <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl text-white">
+            Welcome to VainSmart
           </h1>
           
-          <p className="mb-8 text-lg md:text-xl text-white max-w-2xl mx-auto">
+          <p className="mb-6 text-base md:text-lg text-white max-w-2xl mx-auto">
             Discover amazing product here
           </p>
 

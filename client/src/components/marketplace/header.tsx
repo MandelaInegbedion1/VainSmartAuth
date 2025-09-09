@@ -46,7 +46,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Mobile menu button */}
@@ -68,7 +68,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                   <span className="text-white font-bold text-lg">📦</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold text-blue-600">ShopAll</span>
+                  <span className="text-xl font-bold text-blue-600">VainSmart</span>
                   <span className="text-xs text-gray-500 leading-none">Africa's Marketplace</span>
                 </div>
               </div>
@@ -100,42 +100,6 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
 
           {/* Right side icons */}
           <div className="flex items-center space-x-2">
-            {/* Wishlist */}
-            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-wishlist">
-              <Link href="/wishlist">
-                <div className="relative">
-                  <Heart className="h-5 w-5" />
-                  {wishlistCount > 0 && (
-                    <Badge 
-                      variant="destructive" 
-                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
-                    >
-                      {wishlistCount}
-                    </Badge>
-                  )}
-                </div>
-                <span className="text-sm">Wishlist</span>
-              </Link>
-            </Button>
-
-            {/* Cart */}
-            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-cart">
-              <Link href="/cart">
-                <div className="relative">
-                  <ShoppingCart className="h-5 w-5" />
-                  {cartCount > 0 && (
-                    <Badge 
-                      variant="destructive" 
-                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
-                    >
-                      {cartCount}
-                    </Badge>
-                  )}
-                </div>
-                <span className="text-sm">Cart</span>
-              </Link>
-            </Button>
-
             {/* User Account */}
             {user ? (
               <DropdownMenu>
@@ -199,6 +163,42 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
+
+            {/* Wishlist */}
+            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-wishlist">
+              <Link href="/wishlist">
+                <div className="relative">
+                  <Heart className="h-5 w-5" />
+                  {wishlistCount > 0 && (
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                    >
+                      {wishlistCount}
+                    </Badge>
+                  )}
+                </div>
+                <span className="text-sm">Wishlist</span>
+              </Link>
+            </Button>
+
+            {/* Cart */}
+            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-cart">
+              <Link href="/cart">
+                <div className="relative">
+                  <ShoppingCart className="h-5 w-5" />
+                  {cartCount > 0 && (
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-2 -right-2 h-5 w-5 p-0 flex items-center justify-center text-xs"
+                    >
+                      {cartCount}
+                    </Badge>
+                  )}
+                </div>
+                <span className="text-sm">Cart</span>
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
