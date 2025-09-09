@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "wouter";
-import { Eye, EyeOff, User, Mail, Phone, Calendar } from "lucide-react";
+import { Eye, EyeOff, User, Mail, Phone, Calendar, Lock } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -399,10 +399,11 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormLabel>Password</FormLabel>
                 <FormControl>
                   <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Create a strong password"
-                      className="pr-10"
+                      className="pl-10 pr-10"
                       data-testid="input-password"
                       {...field}
                     />
@@ -410,7 +411,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 hover:bg-transparent"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 p-0 hover:bg-transparent"
                       onClick={() => setShowPassword(!showPassword)}
                       data-testid="button-toggle-password"
                     >
@@ -438,10 +439,11 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormLabel>Confirm password</FormLabel>
                 <FormControl>
                   <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
                       placeholder="Confirm your password"
-                      className="pr-10"
+                      className="pl-10 pr-10"
                       data-testid="input-confirm-password"
                       {...field}
                     />
@@ -449,7 +451,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       type="button"
                       variant="ghost"
                       size="sm"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 hover:bg-transparent"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 h-4 w-4 p-0 hover:bg-transparent"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       data-testid="button-toggle-confirm-password"
                     >
