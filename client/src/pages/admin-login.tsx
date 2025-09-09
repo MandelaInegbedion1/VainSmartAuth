@@ -20,19 +20,14 @@ export default function AdminLogin() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Check if already logged in and redirect to dashboard
+  // Always show login form - clear any existing session when accessing /admin
   useEffect(() => {
-    // Clear any firebase auth state that might interfere
-    console.log("AdminLogin component loaded");
+    console.log("AdminLogin component loaded - clearing existing session");
     
-    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
-    console.log("AdminLogin check:", { adminLoggedIn });
-    
-    if (adminLoggedIn === "true") {
-      console.log("Already logged in, redirecting to dashboard");
-      setLocation("/admin/dashboard");
-    }
-  }, [setLocation]);
+    // Always clear admin session when coming to /admin route
+    localStorage.removeItem("adminLoggedIn");
+    localStorage.removeItem("adminLoginTime");
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
