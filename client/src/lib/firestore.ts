@@ -51,13 +51,33 @@ export const createUserProfile = async (uid: string, data: InsertUserProfile): P
 };
 
 export const getUserProfile = async (uid: string): Promise<UserProfile | null> => {
-  const docRef = doc(db, USERS_COLLECTION, uid);
-  const docSnap = await getDoc(docRef);
-  
-  if (docSnap.exists()) {
-    return docSnap.data() as UserProfile;
+  try {
+    console.log(`🔍 getUserProfile called with UID: "${uid}"`);
+    const docRef = doc(db, USERS_COLLECTION, uid);
+    console.log(`📄 Looking for document: users/${uid}`);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists()) {
+      const profile = docSnap.data() as UserProfile;
+      console.log(`✅ Profile found:`, profile);
+      return profile;
+    } else {
+      console.log(`❌ No user profile found for UID: "${uid}"`);
+      console.log(`🔍 Let me check what UIDs exist in the users collection...`);
+      
+      // Debug: List all users to see what's available
+      const usersRef = collection(db, USERS_COLLECTION);
+      const snapshot = await getDocs(usersRef);
+      snapshot.forEach(doc => {
+        console.log(`  - Available UID: "${doc.id}"`);
+      });
+      
+      return null;
+    }
+  } catch (error) {
+    console.error("❌ Error getting user profile:", error);
+    return null;
   }
-  return null;
 };
 
 export const updateUserProfile = async (uid: string, data: Partial<UserProfile>): Promise<void> => {
