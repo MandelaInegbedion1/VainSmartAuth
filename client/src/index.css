@@ -290,15 +290,26 @@
     background-color: #FFFFFF !important;
     border: 2px solid #E1E5E9 !important;
     border-radius: 12px !important;
-    box-shadow: 
-      0 0 0 50px #FFFFFF,
-      0 0 0 100px rgba(255, 255, 255, 0.9),
-      0 20px 50px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3) !important;
     max-height: 240px !important;
     overflow-y: auto !important;
     z-index: 10001 !important;
     padding: 8px !important;
     position: relative !important;
+    backdrop-filter: none !important;
+  }
+  
+  /* Add solid white backdrop for dropdowns */
+  [data-radix-select-content]::before {
+    content: '' !important;
+    position: absolute !important;
+    top: -1000px !important;
+    left: -1000px !important;
+    right: -1000px !important;
+    bottom: -1000px !important;
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    z-index: -1 !important;
+    pointer-events: none !important;
   }
   
   /* Create overlay backdrop when dropdown is open */
