@@ -1,5 +1,5 @@
 import { useLocation } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import AuthLayout from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,17 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  // Check if already logged in and redirect to dashboard
+  useEffect(() => {
+    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
+    console.log("AdminLogin check:", { adminLoggedIn });
+    
+    if (adminLoggedIn === "true") {
+      console.log("Already logged in, redirecting to dashboard");
+      setLocation("/admin/dashboard");
+    }
+  }, [setLocation]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
