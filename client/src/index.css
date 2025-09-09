@@ -23,18 +23,18 @@
   --sidebar: hsl(0, 0%, 100%);
   --sidebar-foreground: hsl(0, 0%, 20%);
   --sidebar-border: hsl(0, 0%, 90%);
-  --sidebar-primary: hsl(211, 100%, 50%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(0, 0%, 97%);
-  --sidebar-accent-foreground: hsl(0, 0%, 20%);
-  --sidebar-ring: hsl(211, 100%, 50%);
+  --sidebar-primary: #1E90FF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F8F9FA;
+  --sidebar-accent-foreground: #333333;
+  --sidebar-ring: #1E90FF;
   --popover: hsl(0, 0%, 100%);
   --popover-foreground: hsl(0, 0%, 20%);
   --popover-border: hsl(0, 0%, 90%);
-  --primary: hsl(211, 100%, 50%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(0, 0%, 97%);
-  --secondary-foreground: hsl(0, 0%, 20%);
+  --primary: #1E90FF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F8F9FA;
+  --secondary-foreground: #333333;
   --muted: hsl(0, 0%, 97%);
   --muted-foreground: hsl(0, 0%, 60%);
   --accent: hsl(0, 0%, 97%);
@@ -44,8 +44,8 @@
   --success: hsl(142, 71%, 45%);
   --success-foreground: hsl(0, 0%, 100%);
   --input: hsl(0, 0%, 100%);
-  --ring: hsl(211, 100%, 50%);
-  --chart-1: hsl(211, 100%, 50%);
+  --ring: #1E90FF;
+  --chart-1: #1E90FF;
   --chart-2: hsl(142, 71%, 45%);
   --chart-3: hsl(4, 90%, 58%);
   --chart-4: hsl(45, 100%, 50%);
@@ -120,18 +120,18 @@
   --sidebar: hsl(215, 25%, 12%);
   --sidebar-foreground: hsl(210, 20%, 95%);
   --sidebar-border: hsl(215, 25%, 20%);
-  --sidebar-primary: hsl(211, 100%, 50%);
-  --sidebar-primary-foreground: hsl(0, 0%, 100%);
-  --sidebar-accent: hsl(215, 25%, 18%);
-  --sidebar-accent-foreground: hsl(210, 20%, 95%);
-  --sidebar-ring: hsl(211, 100%, 50%);
+  --sidebar-primary: #1E90FF;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #2A2A2A;
+  --sidebar-accent-foreground: #F0F0F0;
+  --sidebar-ring: #1E90FF;
   --popover: hsl(215, 25%, 12%);
   --popover-foreground: hsl(210, 20%, 95%);
   --popover-border: hsl(215, 25%, 20%);
-  --primary: hsl(211, 100%, 50%);
-  --primary-foreground: hsl(0, 0%, 100%);
-  --secondary: hsl(215, 25%, 18%);
-  --secondary-foreground: hsl(210, 20%, 95%);
+  --primary: #1E90FF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #2A2A2A;
+  --secondary-foreground: #F0F0F0;
   --muted: hsl(215, 25%, 18%);
   --muted-foreground: hsl(215, 15%, 65%);
   --accent: hsl(215, 25%, 18%);
@@ -140,9 +140,9 @@
   --destructive-foreground: hsl(0, 0%, 100%);
   --success: hsl(142, 71%, 45%);
   --success-foreground: hsl(0, 0%, 100%);
-  --input: hsl(215, 25%, 20%);
-  --ring: hsl(211, 100%, 50%);
-  --chart-1: hsl(211, 100%, 50%);
+  --input: #2A2A2A;
+  --ring: #1E90FF;
+  --chart-1: #1E90FF;
   --chart-2: hsl(142, 71%, 45%);
   --chart-3: hsl(4, 90%, 58%);
   --chart-4: hsl(45, 100%, 50%);
@@ -190,9 +190,23 @@
     @apply bg-white shadow-md rounded-lg border border-gray-200;
   }
 
-  /* Enhanced button styling for hover effects */
-  .btn-primary:hover {
-    background-color: hsl(211, 100%, 45%);
+  /* Force bright blue color on buttons and links */
+  button[type="submit"], .bg-primary, [class*="bg-primary"] {
+    background-color: #1E90FF !important;
+    color: white !important;
+  }
+  
+  button[type="submit"]:hover, .bg-primary:hover {
+    background-color: #187CE6 !important;
+  }
+  
+  .text-primary, [class*="text-primary"] {
+    color: #1E90FF !important;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    color: #1E90FF !important;
+    font-weight: bold !important;
   }
 
   /* Improved form sections */
