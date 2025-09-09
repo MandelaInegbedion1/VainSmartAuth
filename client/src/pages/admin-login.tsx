@@ -22,6 +22,9 @@ export default function AdminLogin() {
 
   // Check if already logged in and redirect to dashboard
   useEffect(() => {
+    // Clear any firebase auth state that might interfere
+    console.log("AdminLogin component loaded");
+    
     const adminLoggedIn = localStorage.getItem("adminLoggedIn");
     console.log("AdminLogin check:", { adminLoggedIn });
     
