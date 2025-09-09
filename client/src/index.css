@@ -179,10 +179,13 @@
   input[type="tel"], 
   input[type="date"], 
   select, 
-  textarea {
+  textarea,
+  button[role="combobox"] {
     background-color: #F5F5F7 !important;
     border: 1px solid #E1E5E9 !important;
     border-radius: 8px !important;
+    padding: 12px 16px !important;
+    min-height: 48px !important;
   }
   
   input[type="text"]:focus, 
@@ -191,10 +194,61 @@
   input[type="tel"]:focus, 
   input[type="date"]:focus, 
   select:focus, 
-  textarea:focus {
+  textarea:focus,
+  button[role="combobox"]:focus {
     border-color: #1E90FF !important;
     box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1) !important;
     outline: none !important;
+  }
+
+  /* Fix dropdown positioning and styling */
+  [data-radix-popper-content-wrapper] {
+    z-index: 9999 !important;
+  }
+  
+  [data-radix-select-content] {
+    background-color: white !important;
+    border: 1px solid #E1E5E9 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+    max-height: 200px !important;
+    overflow-y: auto !important;
+    z-index: 9999 !important;
+  }
+  
+  [data-radix-select-item] {
+    padding: 12px 16px !important;
+    cursor: pointer !important;
+  }
+  
+  [data-radix-select-item]:hover {
+    background-color: #F5F5F7 !important;
+  }
+  
+  [data-radix-select-item][data-highlighted] {
+    background-color: #1E90FF !important;
+    color: white !important;
+  }
+
+  /* Address section styling */
+  .address-section {
+    background-color: #FAFBFC !important;
+    border: 1px solid #E8EBF0 !important;
+    border-radius: 12px !important;
+    padding: 24px !important;
+    margin: 20px 0 !important;
+  }
+  
+  /* Improved form spacing */
+  .form-field-spacing {
+    margin-bottom: 20px !important;
+  }
+  
+  /* Better button spacing */
+  .form-actions {
+    margin-top: 32px !important;
+    padding-top: 24px !important;
+    border-top: 1px solid #E8EBF0 !important;
   }
 
   /* Card and form styling - Enhanced shadows */

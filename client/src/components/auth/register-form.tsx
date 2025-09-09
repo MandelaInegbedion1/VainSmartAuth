@@ -232,8 +232,9 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
           />
 
           {/* Address Section */}
-          <div className="space-y-4">
-            <h4 className="text-lg font-medium text-foreground">Address Information</h4>
+          <div className="address-section">
+            <h4 className="text-lg font-medium text-primary mb-4">Address Information</h4>
+            <div className="space-y-4">
             
             <FormField
               control={form.control}
@@ -367,6 +368,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 </FormItem>
               )}
             />
+            </div>
           </div>
 
           <FormField
