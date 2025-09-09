@@ -2,7 +2,20 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { categories } from "@shared/schema";
-import { X } from "lucide-react";
+import { 
+  X, 
+  Grid3X3, 
+  Laptop, 
+  Shirt, 
+  Home, 
+  Trophy, 
+  Book, 
+  Sparkles, 
+  Car, 
+  Utensils, 
+  Heart, 
+  Settings 
+} from "lucide-react";
 
 interface SidebarProps {
   selectedCategory: string;
@@ -44,16 +57,19 @@ export default function Sidebar({
         </div>
 
         <ScrollArea className="h-full">
-          <div className="p-4">
-            <h3 className="mb-4 text-lg font-semibold hidden md:block">Categories</h3>
+          <div className="p-2">
+            <h3 className="mb-2 text-lg font-semibold hidden md:flex items-center">
+              <Grid3X3 className="w-5 h-5 mr-2" />
+              Categories
+            </h3>
             
-            <div className="space-y-1">
+            <div className="space-y-0">
               {/* All Categories */}
               <Button
                 variant="ghost"
-                className={`w-full justify-start ${
+                className={`w-full justify-start py-2 px-3 ${
                   selectedCategory === "all" 
-                    ? "bg-green-100 text-green-800 hover:bg-green-200" 
+                    ? "bg-green-100 text-green-800 hover:bg-green-200 border-l-4 border-green-500" 
                     : "hover:bg-gray-100"
                 }`}
                 onClick={() => {
@@ -62,28 +78,48 @@ export default function Sidebar({
                 }}
                 data-testid={`category-all`}
               >
+                <Grid3X3 className="w-4 h-4 mr-3" />
                 All Categories
               </Button>
 
               {/* Individual Categories */}
-              {categories.map((category) => (
-                <Button
-                  key={category}
-                  variant="ghost"
-                  className={`w-full justify-start ${
-                    selectedCategory === category 
-                      ? "bg-blue-100 text-blue-800 hover:bg-blue-200" 
-                      : "hover:bg-gray-100"
-                  }`}
-                  onClick={() => {
-                    onCategoryChange(category);
-                    onClose(); // Close mobile sidebar
-                  }}
-                  data-testid={`category-${category.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  {category}
-                </Button>
-              ))}
+              {categories.map((category) => {
+                const getCategoryIcon = (categoryName: string) => {
+                  switch(categoryName) {
+                    case "Electronics": return <Laptop className="w-4 h-4 mr-3" />;
+                    case "Fashion": return <Shirt className="w-4 h-4 mr-3" />;
+                    case "Home & Garden": return <Home className="w-4 h-4 mr-3" />;
+                    case "Sports": return <Trophy className="w-4 h-4 mr-3" />;
+                    case "Books": return <Book className="w-4 h-4 mr-3" />;
+                    case "Beauty": return <Sparkles className="w-4 h-4 mr-3" />;
+                    case "Automotive": return <Car className="w-4 h-4 mr-3" />;
+                    case "Food": return <Utensils className="w-4 h-4 mr-3" />;
+                    case "Health": return <Heart className="w-4 h-4 mr-3" />;
+                    case "Services": return <Settings className="w-4 h-4 mr-3" />;
+                    default: return <Grid3X3 className="w-4 h-4 mr-3" />;
+                  }
+                };
+                
+                return (
+                  <Button
+                    key={category}
+                    variant="ghost"
+                    className={`w-full justify-start py-2 px-3 ${
+                      selectedCategory === category 
+                        ? "bg-blue-100 text-blue-800 hover:bg-blue-200" 
+                        : "hover:bg-gray-100"
+                    }`}
+                    onClick={() => {
+                      onCategoryChange(category);
+                      onClose(); // Close mobile sidebar
+                    }}
+                    data-testid={`category-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {getCategoryIcon(category)}
+                    {category}
+                  </Button>
+                );
+              })}
             </div>
           </div>
         </ScrollArea>
