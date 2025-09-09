@@ -63,30 +63,45 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
           {/* Logo */}
           <Link href="/">
             <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
-              <span className="text-2xl">🛒</span>
-              <span className="text-xl font-bold text-primary">VainSmart</span>
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">📦</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xl font-bold text-blue-600">ShopAll</span>
+                  <span className="text-xs text-gray-500 leading-none">Africa's Marketplace</span>
+                </div>
+              </div>
             </div>
           </Link>
 
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex-1 max-w-md mx-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="text"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4"
-                data-testid="input-search"
-              />
+            <div className="flex items-center space-x-0">
+              <div className="relative flex-1">
+                <Input
+                  type="text"
+                  placeholder="Search products..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pr-4 rounded-r-none border-r-0"
+                  data-testid="input-search"
+                />
+              </div>
+              <Button 
+                type="submit" 
+                className="bg-orange-500 hover:bg-orange-600 text-white px-6 rounded-l-none"
+                data-testid="button-search"
+              >
+                Search
+              </Button>
             </div>
           </form>
 
           {/* Right side icons */}
           <div className="flex items-center space-x-2">
             {/* Wishlist */}
-            <Button variant="ghost" size="icon" asChild data-testid="button-wishlist">
+            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-wishlist">
               <Link href="/wishlist">
                 <div className="relative">
                   <Heart className="h-5 w-5" />
@@ -99,11 +114,12 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     </Badge>
                   )}
                 </div>
+                <span className="text-sm">Wishlist</span>
               </Link>
             </Button>
 
             {/* Cart */}
-            <Button variant="ghost" size="icon" asChild data-testid="button-cart">
+            <Button variant="ghost" className="flex items-center space-x-1" asChild data-testid="button-cart">
               <Link href="/cart">
                 <div className="relative">
                   <ShoppingCart className="h-5 w-5" />
@@ -116,6 +132,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     </Badge>
                   )}
                 </div>
+                <span className="text-sm">Cart</span>
               </Link>
             </Button>
 
@@ -123,8 +140,9 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" data-testid="button-account-menu">
+                  <Button variant="ghost" className="flex items-center space-x-1" data-testid="button-account-menu">
                     <User className="h-5 w-5" />
+                    <span className="text-sm">Account</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end">
@@ -154,14 +172,32 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center space-x-2">
-                <Button variant="ghost" size="sm" asChild data-testid="button-signin">
-                  <Link href="/login">Sign in</Link>
-                </Button>
-                <Button size="sm" asChild data-testid="button-register">
-                  <Link href="/register">Register</Link>
-                </Button>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center space-x-1" data-testid="button-account-menu">
+                    <User className="h-5 w-5" />
+                    <span className="text-sm">Account</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end">
+                  <DropdownMenuLabel>Sign In / Register</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
+                    <DropdownMenuItem asChild>
+                      <Link href="/login">
+                        <User className="mr-2 h-4 w-4" />
+                        Sign In
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/register">
+                        <User className="mr-2 h-4 w-4" />
+                        Register
+                      </Link>
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           </div>
         </div>
