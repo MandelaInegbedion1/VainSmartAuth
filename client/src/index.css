@@ -192,14 +192,36 @@
     appearance: none !important;
   }
   
+  /* Override padding for inputs with icons */
+  input[type="text"].pl-10,
+  input[type="email"].pl-10,
+  input[type="password"].pl-10,
+  input[type="tel"].pl-10,
+  input[type="date"].pl-10 {
+    padding-left: 3.5rem !important;
+  }
+  
+  input[type="password"].pr-10 {
+    padding-right: 3.5rem !important;
+  }
+  
   /* Special padding for inputs with left icons */
   .pl-10 {
-    padding-left: 3rem !important; /* 48px to make room for icons */
+    padding-left: 3.5rem !important; /* 56px to make room for icons */
   }
   
   /* Special padding for inputs with right icons (like password toggle) */
   .pr-10 {
-    padding-right: 3rem !important; /* 48px to make room for eye icon */
+    padding-right: 3.5rem !important; /* 56px to make room for eye icon */
+  }
+  
+  /* Override any default input padding */
+  input.pl-10 {
+    padding-left: 3.5rem !important;
+  }
+  
+  input.pr-10 {
+    padding-right: 3.5rem !important;
   }
   
   /* Remove browser default email icons */
