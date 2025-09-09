@@ -62,7 +62,7 @@ export default function Homepage() {
         />
 
         {/* Main Content */}
-        <main className="flex-1 md:ml-64 md:-ml-2 md:mt-1">
+        <main className="flex-1 md:ml-64 md:ml-2 md:mt-1">
           {/* Hero Banner - Show only on homepage without search */}
           {showHeroBanner && !searchQuery.trim() && (
             <HeroBanner onShopNow={handleShopNow} />
