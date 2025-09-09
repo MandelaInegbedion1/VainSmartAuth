@@ -13,6 +13,9 @@ import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
 import Dashboard from "@/pages/dashboard";
 import MerchantRegister from "@/pages/merchant-register";
+import MerchantDashboard from "@/pages/merchant-dashboard";
+import MerchantProducts from "@/pages/merchant-products";
+import MerchantProductForm from "@/pages/merchant-product-form";
 import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
@@ -27,6 +30,10 @@ function Router() {
           <MerchantRegister />
         </ProtectedRoute>
       </Route>
+      <Route path="/merchant" component={MerchantDashboard} />
+      <Route path="/merchant/products" component={MerchantProducts} />
+      <Route path="/merchant/products/new" component={MerchantProductForm} />
+      <Route path="/merchant/products/:id/edit" component={MerchantProductForm} />
       <Route path="/admin">
         <ProtectedRoute>
           <AdminDashboard />
