@@ -30,6 +30,7 @@ export const createUserProfile = async (uid: string, data: InsertUserProfile): P
   const userProfile: UserProfile = {
     uid,
     ...data,
+    role: "customer", // Default role for new users
     createdAt: now,
     updatedAt: now,
   };
@@ -48,7 +49,7 @@ export const getUserProfile = async (uid: string): Promise<UserProfile | null> =
   return null;
 };
 
-export const updateUserProfile = async (uid: string, data: Partial<InsertUserProfile>): Promise<void> => {
+export const updateUserProfile = async (uid: string, data: Partial<UserProfile>): Promise<void> => {
   const docRef = doc(db, USERS_COLLECTION, uid);
   await updateDoc(docRef, {
     ...data,
@@ -110,7 +111,11 @@ export const approveMerchant = async (merchantId: string, adminUid: string): Pro
   const merchantDoc = await getDoc(docRef);
   if (merchantDoc.exists()) {
     const merchantData = merchantDoc.data() as Merchant;
-    await updateUserProfile(merchantData.uid, { role: "merchant" });
+    const userDocRef = doc(db, USERS_COLLECTION, merchantData.uid);
+    await updateDoc(userDocRef, {
+      role: "merchant",
+      updatedAt: new Date().toISOString(),
+    });
   }
 };
 
@@ -125,7 +130,11 @@ export const rejectMerchant = async (merchantId: string, reason: string): Promis
 
 // Admin Operations
 export const promoteToAdmin = async (uid: string): Promise<void> => {
-  await updateUserProfile(uid, { role: "admin" });
+  const docRef = doc(db, USERS_COLLECTION, uid);
+  await updateDoc(docRef, {
+    role: "admin",
+    updatedAt: new Date().toISOString(),
+  });
 };
 
 // Check if user is admin

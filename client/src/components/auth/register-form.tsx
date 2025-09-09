@@ -8,14 +8,14 @@ import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { signUpWithEmail, signInWithGoogle, type AuthError } from "@/lib/auth";
+import { getContinents, getRegions, getCountries, getCities } from "@/data/address-data";
+import { insertUserProfileSchema } from "@shared/schema";
 
-const registerSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  email: z.string().email("Please enter a valid email address"),
+const registerSchema = insertUserProfileSchema.extend({
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
   termsAccepted: z.boolean().refine(val => val === true, {
@@ -39,12 +39,25 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { toast } = useToast();
 
+  // Address dropdown state
+  const [selectedContinent, setSelectedContinent] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState("");
+
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       firstName: "",
       lastName: "",
       email: "",
+      phone: "",
+      dob: "",
+      address: {
+        continent: "",
+        region: "",
+        country: "",
+        city: "",
+      },
       password: "",
       confirmPassword: "",
       termsAccepted: false,
@@ -59,6 +72,9 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         password: data.password,
         firstName: data.firstName,
         lastName: data.lastName,
+        phone: data.phone,
+        dob: data.dob,
+        address: data.address,
       });
       toast({
         title: "Account created successfully!",
@@ -185,6 +201,181 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               </FormItem>
             )}
           />
+
+          <FormField
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                  <Input
+                    type="tel"
+                    placeholder="+2348012345678"
+                    data-testid="input-phone"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="dob"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Date of Birth</FormLabel>
+                <FormControl>
+                  <Input
+                    type="date"
+                    data-testid="input-dob"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Address Section */}
+          <div className="space-y-4">
+            <h4 className="text-lg font-medium text-foreground">Address Information</h4>
+            
+            <FormField
+              control={form.control}
+              name="address.continent"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Continent</FormLabel>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedContinent(value);
+                      setSelectedRegion("");
+                      setSelectedCountry("");
+                      form.setValue("address.region", "");
+                      form.setValue("address.country", "");
+                      form.setValue("address.city", "");
+                    }} 
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-continent">
+                        <SelectValue placeholder="Select continent" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getContinents().map((continent) => (
+                        <SelectItem key={continent.value} value={continent.value}>
+                          {continent.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="address.region"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Region</FormLabel>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedRegion(value);
+                      setSelectedCountry("");
+                      form.setValue("address.country", "");
+                      form.setValue("address.city", "");
+                    }} 
+                    value={field.value}
+                    disabled={!selectedContinent}
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-region">
+                        <SelectValue placeholder="Select region" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getRegions(selectedContinent).map((region) => (
+                        <SelectItem key={region.value} value={region.value}>
+                          {region.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="address.country"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Country</FormLabel>
+                  <Select 
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      setSelectedCountry(value);
+                      form.setValue("address.city", "");
+                    }} 
+                    value={field.value}
+                    disabled={!selectedRegion}
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-country">
+                        <SelectValue placeholder="Select country" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getCountries(selectedContinent, selectedRegion).map((country) => (
+                        <SelectItem key={country.value} value={country.value}>
+                          {country.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="address.city"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>City</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value}
+                    disabled={!selectedCountry}
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-city">
+                        <SelectValue placeholder="Select city" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getCities(selectedContinent, selectedRegion, selectedCountry).map((city) => (
+                        <SelectItem key={city.value} value={city.value}>
+                          {city.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
           <FormField
             control={form.control}

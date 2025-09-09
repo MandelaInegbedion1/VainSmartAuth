@@ -14,7 +14,9 @@ export const userProfileSchema = z.object({
     country: z.string().min(1, "Country is required"),
     city: z.string().min(1, "City is required"),
   }),
+  role: z.enum(["customer", "merchant", "admin"]).default("customer"),
   createdAt: z.string(), // ISO date string
+  updatedAt: z.string().optional(), // ISO date string
 });
 
 // Merchant Registration Schema for Firestore
@@ -43,7 +45,9 @@ export const merchantSchema = z.object({
 // Insert schemas for forms
 export const insertUserProfileSchema = userProfileSchema.omit({
   uid: true,
+  role: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertMerchantSchema = merchantSchema.omit({

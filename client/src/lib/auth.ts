@@ -23,6 +23,14 @@ export interface SignUpData {
   password: string;
   firstName: string;
   lastName: string;
+  phone: string;
+  dob: string;
+  address: {
+    continent: string;
+    region: string;
+    country: string;
+    city: string;
+  };
 }
 
 export interface SignInData {
@@ -49,7 +57,7 @@ export const signInWithEmail = async ({ email, password }: SignInData): Promise<
 };
 
 // Sign up with email and password
-export const signUpWithEmail = async ({ email, password, firstName, lastName }: SignUpData): Promise<User> => {
+export const signUpWithEmail = async ({ email, password, firstName, lastName, phone, dob, address }: SignUpData): Promise<User> => {
   try {
     const result = await createUserWithEmailAndPassword(auth, email, password);
     
@@ -63,7 +71,9 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName }: 
       email: result.user.email!,
       firstName,
       lastName,
-      role: "customer",
+      phone,
+      dob,
+      address,
     };
     
     await createUserProfile(result.user.uid, userProfile);
@@ -100,13 +110,20 @@ export const handleRedirectResult = async (): Promise<User | null> => {
       const existingProfile = await getUserProfile(result.user.uid);
       
       if (!existingProfile) {
-        // Create profile for Google sign-in users
+        // Create basic profile for Google sign-in users (they'll need to complete later)
         const names = result.user.displayName?.split(" ") || ["", ""];
         const userProfile: InsertUserProfile = {
           email: result.user.email!,
           firstName: names[0] || "",
           lastName: names.slice(1).join(" ") || "",
-          role: "customer",
+          phone: "",
+          dob: "",
+          address: {
+            continent: "",
+            region: "",
+            country: "",
+            city: "",
+          },
         };
         
         await createUserProfile(result.user.uid, userProfile);
