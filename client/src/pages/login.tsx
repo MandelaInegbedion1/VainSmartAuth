@@ -10,12 +10,12 @@ export default function Login() {
 
   useEffect(() => {
     if (initialized && !loading && user) {
-      setLocation("/dashboard");
+      setLocation("/");
     }
   }, [user, loading, initialized, setLocation]);
 
   const handleSuccess = () => {
-    setLocation("/dashboard");
+    setLocation("/");
   };
 
   if (loading || !initialized) {
