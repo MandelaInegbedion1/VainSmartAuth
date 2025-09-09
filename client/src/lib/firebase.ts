@@ -12,13 +12,21 @@ const firebaseConfig = {
 
 // Debug logging for development
 if (import.meta.env.DEV) {
-  console.log('Firebase Config:', {
-    apiKey: firebaseConfig.apiKey ? '***configured***' : 'MISSING',
+  console.log('Firebase Config DEBUG:', {
+    apiKey: firebaseConfig.apiKey, // Temporarily show actual key for debugging
     authDomain: firebaseConfig.authDomain,
     projectId: firebaseConfig.projectId || 'MISSING',
     storageBucket: firebaseConfig.storageBucket,
     messagingSenderId: firebaseConfig.messagingSenderId || 'MISSING',
-    appId: firebaseConfig.appId ? '***configured***' : 'MISSING',
+    appId: firebaseConfig.appId, // Temporarily show actual appId for debugging
+  });
+  
+  // Check if any values are undefined
+  console.log('Environment variables check:', {
+    VITE_FIREBASE_API_KEY: import.meta.env.VITE_FIREBASE_API_KEY ? 'EXISTS' : 'MISSING',
+    VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID ? 'EXISTS' : 'MISSING', 
+    VITE_FIREBASE_PROJECT_ID: import.meta.env.VITE_FIREBASE_PROJECT_ID ? 'EXISTS' : 'MISSING',
+    VITE_FIREBASE_MESSAGING_SENDER_ID: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ? 'EXISTS' : 'MISSING',
   });
 }
 
