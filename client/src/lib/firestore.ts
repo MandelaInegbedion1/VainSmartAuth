@@ -1,0 +1,146 @@
+import { 
+  doc, 
+  setDoc, 
+  getDoc, 
+  updateDoc, 
+  collection, 
+  addDoc, 
+  query, 
+  where, 
+  getDocs,
+  orderBy,
+  serverTimestamp,
+  Timestamp 
+} from "firebase/firestore";
+import { db } from "./firebase";
+import type { 
+  UserProfile, 
+  InsertUserProfile, 
+  Merchant, 
+  InsertMerchant 
+} from "@shared/schema";
+
+// Collections
+const USERS_COLLECTION = "users";
+const MERCHANTS_COLLECTION = "merchants";
+
+// User Profile Operations
+export const createUserProfile = async (uid: string, data: InsertUserProfile): Promise<UserProfile> => {
+  const now = new Date().toISOString();
+  const userProfile: UserProfile = {
+    uid,
+    ...data,
+    createdAt: now,
+    updatedAt: now,
+  };
+  
+  await setDoc(doc(db, USERS_COLLECTION, uid), userProfile);
+  return userProfile;
+};
+
+export const getUserProfile = async (uid: string): Promise<UserProfile | null> => {
+  const docRef = doc(db, USERS_COLLECTION, uid);
+  const docSnap = await getDoc(docRef);
+  
+  if (docSnap.exists()) {
+    return docSnap.data() as UserProfile;
+  }
+  return null;
+};
+
+export const updateUserProfile = async (uid: string, data: Partial<InsertUserProfile>): Promise<void> => {
+  const docRef = doc(db, USERS_COLLECTION, uid);
+  await updateDoc(docRef, {
+    ...data,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Merchant Operations
+export const createMerchantApplication = async (uid: string, data: InsertMerchant): Promise<string> => {
+  const now = new Date().toISOString();
+  const merchant: Omit<Merchant, 'id'> = {
+    uid,
+    ...data,
+    approved: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  
+  const docRef = await addDoc(collection(db, MERCHANTS_COLLECTION), merchant);
+  return docRef.id;
+};
+
+export const getMerchantByUid = async (uid: string): Promise<Merchant | null> => {
+  const q = query(collection(db, MERCHANTS_COLLECTION), where("uid", "==", uid));
+  const querySnapshot = await getDocs(q);
+  
+  if (!querySnapshot.empty) {
+    const doc = querySnapshot.docs[0];
+    return { id: doc.id, ...doc.data() } as Merchant;
+  }
+  return null;
+};
+
+export const getPendingMerchants = async (): Promise<Merchant[]> => {
+  const q = query(
+    collection(db, MERCHANTS_COLLECTION),
+    where("approved", "==", false),
+    where("rejectedAt", "==", undefined),
+    orderBy("createdAt", "desc")
+  );
+  
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ 
+    id: doc.id, 
+    ...doc.data() 
+  } as Merchant));
+};
+
+export const approveMerchant = async (merchantId: string, adminUid: string): Promise<void> => {
+  const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
+  await updateDoc(docRef, {
+    approved: true,
+    approvedBy: adminUid,
+    approvedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+  
+  // Update user role to merchant
+  const merchantDoc = await getDoc(docRef);
+  if (merchantDoc.exists()) {
+    const merchantData = merchantDoc.data() as Merchant;
+    await updateUserProfile(merchantData.uid, { role: "merchant" });
+  }
+};
+
+export const rejectMerchant = async (merchantId: string, reason: string): Promise<void> => {
+  const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
+  await updateDoc(docRef, {
+    rejectedAt: new Date().toISOString(),
+    rejectionReason: reason,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Admin Operations
+export const promoteToAdmin = async (uid: string): Promise<void> => {
+  await updateUserProfile(uid, { role: "admin" });
+};
+
+// Check if user is admin
+export const isUserAdmin = async (uid: string): Promise<boolean> => {
+  const profile = await getUserProfile(uid);
+  return profile?.role === "admin";
+};
+
+// Get all merchants (approved and pending)
+export const getAllMerchants = async (): Promise<Merchant[]> => {
+  const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
+  const querySnapshot = await getDocs(q);
+  
+  return querySnapshot.docs.map(doc => ({ 
+    id: doc.id, 
+    ...doc.data() 
+  } as Merchant));
+};

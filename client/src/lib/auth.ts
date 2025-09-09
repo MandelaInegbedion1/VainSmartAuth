@@ -10,6 +10,8 @@ import {
   type User
 } from "firebase/auth";
 import { auth } from "./firebase";
+import { createUserProfile } from "./firestore";
+import type { InsertUserProfile } from "@shared/schema";
 
 export interface AuthError {
   code: string;
@@ -56,6 +58,16 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName }: 
       displayName: `${firstName} ${lastName}`
     });
     
+    // Create user profile in Firestore
+    const userProfile: InsertUserProfile = {
+      email: result.user.email!,
+      firstName,
+      lastName,
+      role: "customer",
+    };
+    
+    await createUserProfile(result.user.uid, userProfile);
+    
     return result.user;
   } catch (error: any) {
     throw {
@@ -81,6 +93,26 @@ export const signInWithGoogle = async (): Promise<void> => {
 export const handleRedirectResult = async (): Promise<User | null> => {
   try {
     const result = await getRedirectResult(auth);
+    
+    if (result?.user) {
+      // Check if user profile exists, create if not
+      const { getUserProfile } = await import("./firestore");
+      const existingProfile = await getUserProfile(result.user.uid);
+      
+      if (!existingProfile) {
+        // Create profile for Google sign-in users
+        const names = result.user.displayName?.split(" ") || ["", ""];
+        const userProfile: InsertUserProfile = {
+          email: result.user.email!,
+          firstName: names[0] || "",
+          lastName: names.slice(1).join(" ") || "",
+          role: "customer",
+        };
+        
+        await createUserProfile(result.user.uid, userProfile);
+      }
+    }
+    
     return result?.user || null;
   } catch (error: any) {
     throw {
