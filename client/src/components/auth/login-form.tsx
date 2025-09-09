@@ -67,15 +67,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
 
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
-    console.log('🟢 Google Sign-In button clicked on Login page');
     
     try {
-      console.log('🟢 Calling signInWithGoogle...');
       await signInWithGoogle();
-      console.log('🟢 signInWithGoogle call completed (redirect should happen now)');
       // Note: redirect will happen, success will be handled in redirect result
     } catch (error) {
-      console.error('🟢 Google sign-in failed:', error);
       const authError = error as AuthError;
       toast({
         title: "Google sign in failed",

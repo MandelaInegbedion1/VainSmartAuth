@@ -38,21 +38,16 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    console.log('🔄 Setting up auth state listener...');
-    
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      console.log('👤 Auth state changed:', user ? `User: ${user.email}` : 'No user');
       setUser(user);
       
       if (user) {
         // Load user profile from Firestore
         try {
-          console.log('📖 Loading user profile from Firestore...');
           const profile = await getUserProfile(user.uid);
           setUserProfile(profile);
-          console.log('✅ User profile loaded successfully');
         } catch (error) {
-          console.error("❌ Error loading user profile:", error);
+          console.error("Error loading user profile:", error);
           setUserProfile(null);
         }
       } else {
@@ -68,13 +63,9 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     // Handle redirect result on app load
     const handleRedirect = async () => {
       try {
-        console.log('🔄 Handling potential Google redirect...');
-        const redirectUser = await handleRedirectResult();
-        if (redirectUser) {
-          console.log('✅ Google redirect handled successfully');
-        }
+        await handleRedirectResult();
       } catch (error) {
-        console.error("❌ Error handling redirect result:", error);
+        console.error("Error handling redirect result:", error);
       }
     };
 

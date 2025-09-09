@@ -59,16 +59,12 @@ export const signInWithEmail = async ({ email, password }: SignInData): Promise<
 // Sign up with email and password
 export const signUpWithEmail = async ({ email, password, firstName, lastName, phone, dob, address }: SignUpData): Promise<User> => {
   try {
-    console.log('🔐 Creating Firebase Auth user...');
     const result = await createUserWithEmailAndPassword(auth, email, password);
-    console.log('✅ Firebase Auth user created:', result.user.uid);
     
     // Update the user's display name
-    console.log('👤 Updating display name...');
     await updateProfile(result.user, {
       displayName: `${firstName} ${lastName}`
     });
-    console.log('✅ Display name updated');
     
     // Create user profile in Firestore
     const userProfile: InsertUserProfile = {
@@ -80,13 +76,10 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
       address,
     };
     
-    console.log('🚀 About to create user profile in Firestore...');
     await createUserProfile(result.user.uid, userProfile);
-    console.log('🎉 User profile created successfully!');
     
     return result.user;
   } catch (error: any) {
-    console.error('❌ SignUpWithEmail error:', error);
     throw {
       code: error.code,
       message: getErrorMessage(error.code)
@@ -97,11 +90,8 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
 // Sign in with Google
 export const signInWithGoogle = async (): Promise<void> => {
   try {
-    console.log('🔍 Starting Google sign-in redirect...');
     await signInWithRedirect(auth, googleProvider);
-    console.log('✅ Google sign-in redirect initiated');
   } catch (error: any) {
-    console.error('❌ Google sign-in error:', error);
     throw {
       code: error.code,
       message: getErrorMessage(error.code)
@@ -112,19 +102,14 @@ export const signInWithGoogle = async (): Promise<void> => {
 // Handle redirect result
 export const handleRedirectResult = async (): Promise<User | null> => {
   try {
-    console.log('🔄 Checking for Google redirect result...');
     const result = await getRedirectResult(auth);
     
     if (result?.user) {
-      console.log('✅ Google sign-in successful! User:', result.user.email);
-      
       // Check if user profile exists, create if not
       const { getUserProfile } = await import("./firestore");
-      console.log('📖 Checking for existing user profile...');
       const existingProfile = await getUserProfile(result.user.uid);
       
       if (!existingProfile) {
-        console.log('🆕 Creating new user profile for Google user...');
         // Create basic profile for Google sign-in users (they'll need to complete later)
         const names = result.user.displayName?.split(" ") || ["", ""];
         const userProfile: InsertUserProfile = {
@@ -142,18 +127,13 @@ export const handleRedirectResult = async (): Promise<User | null> => {
         };
         
         await createUserProfile(result.user.uid, userProfile);
-        console.log('✅ Google user profile created successfully!');
-      } else {
-        console.log('✅ Existing user profile found');
       }
       
       return result.user;
-    } else {
-      console.log('ℹ️ No Google redirect result found');
-      return null;
     }
+    
+    return null;
   } catch (error: any) {
-    console.error('❌ Error handling Google redirect result:', error);
     throw {
       code: error.code,
       message: getErrorMessage(error.code)

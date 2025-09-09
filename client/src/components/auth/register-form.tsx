@@ -66,10 +66,8 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
-    console.log('🚀 Registration form submitted with data:', data);
     
     try {
-      console.log('📞 Calling signUpWithEmail...');
       await signUpWithEmail({
         email: data.email,
         password: data.password,
@@ -79,16 +77,14 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         dob: data.dob,
         address: data.address,
       });
-      console.log('✅ Registration successful!');
       
       toast({
         title: "Account created successfully!",
-        description: "Welcome to VainSmart! You are now signed in.",
+        description: "Welcome to 🛒 VainSmart! You are now signed in.",
         variant: "default",
       });
       onSuccess();
     } catch (error) {
-      console.error('❌ Registration error:', error);
       const authError = error as AuthError;
       toast({
         title: "Registration failed",
@@ -102,15 +98,11 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const handleGoogleSignUp = async () => {
     setIsGoogleLoading(true);
-    console.log('🔴 Google Sign-Up button clicked on Register page');
     
     try {
-      console.log('🔴 Calling signInWithGoogle...');
       await signInWithGoogle();
-      console.log('🔴 signInWithGoogle call completed (redirect should happen now)');
       // Note: redirect will happen, success will be handled in redirect result
     } catch (error) {
-      console.error('🔴 Google sign-up failed:', error);
       const authError = error as AuthError;
       toast({
         title: "Google sign up failed",
