@@ -8,36 +8,38 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ onShopNow }: HeroBannerProps) {
   return (
-    <section className="relative overflow-hidden bg-gray-300 py-2 md:py-3">
-      <div className="relative mx-auto px-0">
-        <div className="mx-auto max-w-4xl text-center text-gray-700">
-          {/* Main heading with shopping cart image */}
-          <div className="mb-2">
-            <img 
-              src={cartImage} 
-              alt="Shopping Cart" 
-              className="w-48 h-48 md:w-64 md:h-64 mx-auto object-contain"
-            />
+    <section className="relative overflow-hidden bg-gray-300 py-8 md:py-12">
+      {/* Background Shopping Cart Image */}
+      <div className="absolute left-0 bottom-0 w-1/2 h-full flex items-end justify-center opacity-80">
+        <img 
+          src={cartImage} 
+          alt="Shopping Cart" 
+          className="w-48 h-48 md:w-64 md:h-64 object-contain"
+        />
+      </div>
+      
+      {/* Content Overlay */}
+      <div className="relative mx-auto px-4">
+        <div className="flex items-center min-h-[300px]">
+          <div className="w-full text-center md:text-right md:w-1/2 md:ml-auto">
+            <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-5xl lg:text-6xl text-white">
+              Welcome to VainSmart
+            </h1>
+            
+            <p className="mb-6 text-base md:text-lg text-white max-w-xl mx-auto md:mx-0 md:ml-auto">
+              Discover amazing product here
+            </p>
+
+            {/* Shop Now button */}
+            <Button 
+              size="lg" 
+              onClick={onShopNow}
+              className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-8 py-3 text-lg rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
+              data-testid="button-shop-now"
+            >
+              Shop Now
+            </Button>
           </div>
-          
-          <h1 className="mb-2 text-2xl font-bold tracking-tight md:text-4xl lg:text-5xl text-white">
-            Welcome to VainSmart
-          </h1>
-          
-          <p className="mb-4 text-sm md:text-base text-white max-w-2xl mx-auto">
-            Discover amazing product here
-          </p>
-
-          {/* Shop Now button */}
-          <Button 
-            size="default" 
-            onClick={onShopNow}
-            className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-2 text-base rounded-lg shadow-lg hover:shadow-xl transition-all duration-200"
-            data-testid="button-shop-now"
-          >
-            Shop Now
-          </Button>
-
         </div>
       </div>
     </section>
