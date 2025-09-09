@@ -194,12 +194,12 @@
   
   /* Special padding for inputs with left icons */
   .pl-10 {
-    padding-left: 2.5rem !important; /* 40px to make room for icons */
+    padding-left: 3rem !important; /* 48px to make room for icons */
   }
   
   /* Special padding for inputs with right icons (like password toggle) */
   .pr-10 {
-    padding-right: 2.5rem !important; /* 40px to make room for eye icon */
+    padding-right: 3rem !important; /* 48px to make room for eye icon */
   }
   
   /* Remove browser default email icons */
