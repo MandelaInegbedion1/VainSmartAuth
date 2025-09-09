@@ -135,7 +135,14 @@ const getErrorMessage = (errorCode: string): string => {
       return 'Network error. Please check your connection.';
     case 'auth/invalid-credential':
       return 'Invalid email or password. Please try again.';
+    case 'auth/invalid-api-key':
+      return 'Firebase configuration error. Please check your API key.';
+    case 'auth/app-not-authorized':
+      return 'This app is not authorized to use Firebase Authentication.';
+    case 'auth/web-storage-unsupported':
+      return 'Web storage is not supported in this browser.';
     default:
-      return 'An error occurred. Please try again.';
+      console.error('Unhandled Firebase error:', errorCode);
+      return `Authentication error (${errorCode}). Please try again.`;
   }
 };

@@ -9,6 +9,17 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+// Debug logging for development
+if (import.meta.env.DEV) {
+  console.log('Firebase Config:', {
+    apiKey: firebaseConfig.apiKey ? '***configured***' : 'MISSING',
+    authDomain: firebaseConfig.authDomain,
+    projectId: firebaseConfig.projectId || 'MISSING',
+    storageBucket: firebaseConfig.storageBucket,
+    appId: firebaseConfig.appId ? '***configured***' : 'MISSING',
+  });
+}
+
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
