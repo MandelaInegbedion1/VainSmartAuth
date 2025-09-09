@@ -186,6 +186,23 @@
     border-radius: 8px !important;
     padding: 12px 16px !important;
     min-height: 48px !important;
+    /* Disable browser default icons */
+    background-image: none !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+  
+  /* Remove browser default email icons */
+  input[type="email"]::-webkit-outer-spin-button,
+  input[type="email"]::-webkit-inner-spin-button {
+    display: none !important;
+    -webkit-appearance: none !important;
+  }
+  
+  /* Remove browser default calendar icons from date inputs */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    display: none !important;
+    -webkit-appearance: none !important;
   }
   
   input[type="text"]:focus, 
