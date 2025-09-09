@@ -50,8 +50,12 @@ export default function Sidebar({
             <div className="space-y-1">
               {/* All Categories */}
               <Button
-                variant={selectedCategory === "all" ? "default" : "ghost"}
-                className="w-full justify-start"
+                variant="ghost"
+                className={`w-full justify-start ${
+                  selectedCategory === "all" 
+                    ? "bg-green-100 text-green-800 hover:bg-green-200" 
+                    : "hover:bg-gray-100"
+                }`}
                 onClick={() => {
                   onCategoryChange("all");
                   onClose(); // Close mobile sidebar
@@ -65,8 +69,12 @@ export default function Sidebar({
               {categories.map((category) => (
                 <Button
                   key={category}
-                  variant={selectedCategory === category ? "default" : "ghost"}
-                  className="w-full justify-start"
+                  variant="ghost"
+                  className={`w-full justify-start ${
+                    selectedCategory === category 
+                      ? "bg-blue-100 text-blue-800 hover:bg-blue-200" 
+                      : "hover:bg-gray-100"
+                  }`}
                   onClick={() => {
                     onCategoryChange(category);
                     onClose(); // Close mobile sidebar
