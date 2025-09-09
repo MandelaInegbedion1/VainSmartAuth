@@ -16,6 +16,7 @@ import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
 import MerchantProductForm from "@/pages/merchant-product-form";
+import Cart from "@/pages/cart";
 import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
@@ -30,6 +31,7 @@ function Router() {
           <MerchantRegister />
         </ProtectedRoute>
       </Route>
+      <Route path="/cart" component={Cart} />
       <Route path="/merchant" component={MerchantDashboard} />
       <Route path="/merchant/products" component={MerchantProducts} />
       <Route path="/merchant/products/new" component={MerchantProductForm} />
