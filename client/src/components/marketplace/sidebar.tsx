@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { categories } from "@shared/schema";
+import { useCategories } from "@/hooks/use-categories";
 import { 
   X, 
   Grid3X3, 
@@ -32,6 +32,8 @@ export default function Sidebar({
   onClose, 
   className 
 }: SidebarProps) {
+  const { categories, isLoading, userCountry, isSeeding, seedCategories } = useCategories();
+
   return (
     <>
       {/* Mobile overlay */}
@@ -77,8 +79,32 @@ export default function Sidebar({
                 All Categories
               </Button>
 
+              {/* Loading state */}
+              {isLoading && (
+                <div className="flex items-center justify-center py-4">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
+                </div>
+              )}
+
+              {/* No categories found - show seed button */}
+              {!isLoading && categories.length === 0 && (
+                <div className="text-center py-4">
+                  <p className="text-sm text-muted-foreground mb-3">
+                    No categories found for {userCountry}
+                  </p>
+                  <Button 
+                    size="sm" 
+                    onClick={seedCategories}
+                    disabled={isSeeding}
+                    className="w-full"
+                  >
+                    {isSeeding ? "Setting up..." : "Setup Categories"}
+                  </Button>
+                </div>
+              )}
+
               {/* Individual Categories */}
-              {categories.map((category) => {
+              {!isLoading && categories.map((category) => {
                 const getCategoryIcon = (categoryName: string) => {
                   switch(categoryName) {
                     case "Electronics": return <Laptop className="w-4 h-4 mr-3" />;
@@ -97,17 +123,17 @@ export default function Sidebar({
                 
                 return (
                   <Button
-                    key={category}
+                    key={category.id}
                     variant="ghost"
                     className="w-full justify-start py-2 px-3 hover:bg-gray-100"
                     onClick={() => {
-                      onCategoryChange(category);
+                      onCategoryChange(category.id);
                       onClose(); // Close mobile sidebar
                     }}
-                    data-testid={`category-${category.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`category-${category.name.toLowerCase().replace(/\s+/g, '-')}`}
                   >
-                    {getCategoryIcon(category)}
-                    {category}
+                    {getCategoryIcon(category.name)}
+                    {category.name}
                   </Button>
                 );
               })}

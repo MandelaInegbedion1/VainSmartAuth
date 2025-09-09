@@ -16,7 +16,8 @@ import {
   writeBatch
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview, Category, InsertCategory, categories } from "@shared/schema";
+import { categories } from "@shared/schema";
+import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview, Category, InsertCategory } from "@shared/schema";
 
 const PRODUCTS_COLLECTION = "products";
 const CATEGORIES_COLLECTION = "categories";
