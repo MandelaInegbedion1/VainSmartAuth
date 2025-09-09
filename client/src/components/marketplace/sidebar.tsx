@@ -62,7 +62,11 @@ export default function Sidebar({
               {/* All Categories */}
               <Button
                 variant="ghost"
-                className="w-full justify-start py-2 px-3 hover:bg-gray-100"
+                className={`w-full justify-start py-2 px-3 ${
+                  selectedCategory === "all" 
+                    ? "bg-green-100 text-green-800 hover:bg-green-200 border-l-1 border-green-500" 
+                    : "hover:bg-gray-100"
+                }`}
                 onClick={() => {
                   onCategoryChange("all");
                   onClose(); // Close mobile sidebar
