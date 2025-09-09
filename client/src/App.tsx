@@ -36,8 +36,8 @@ function Router() {
       <Route path="/merchant/products" component={MerchantProducts} />
       <Route path="/merchant/products/new" component={MerchantProductForm} />
       <Route path="/merchant/products/:id/edit" component={MerchantProductForm} />
-      <Route path="/admin-login" component={AdminLogin} />
-      <Route path="/admin">
+      <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin/dashboard">
         <ProtectedRoute>
           <AdminDashboard />
         </ProtectedRoute>

@@ -18,21 +18,46 @@ export default function AdminDashboard() {
   const [isLoadingMerchants, setIsLoadingMerchants] = useState(true);
 
   useEffect(() => {
-    if (!loading && (!user || userProfile?.role !== "admin")) {
+    // Check if admin is logged in via localStorage
+    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
+    const adminLoginTime = localStorage.getItem("adminLoginTime");
+    
+    if (!adminLoggedIn || adminLoggedIn !== "true") {
       toast({
         title: "Access denied",
-        description: "You don't have admin privileges to access this page.",
+        description: "Please sign in as admin to access this page.",
         variant: "destructive",
       });
-      navigate("/");
+      navigate("/admin");
+      return;
     }
-  }, [loading, user, userProfile, navigate, toast]);
+    
+    // Check if session is expired (24 hours)
+    if (adminLoginTime) {
+      const loginTime = new Date(adminLoginTime);
+      const now = new Date();
+      const hoursDiff = (now.getTime() - loginTime.getTime()) / (1000 * 60 * 60);
+      
+      if (hoursDiff > 24) {
+        localStorage.removeItem("adminLoggedIn");
+        localStorage.removeItem("adminLoginTime");
+        toast({
+          title: "Session expired",
+          description: "Your admin session has expired. Please sign in again.",
+          variant: "destructive",
+        });
+        navigate("/admin");
+        return;
+      }
+    }
+  }, [navigate, toast]);
 
   useEffect(() => {
-    if (userProfile?.role === "admin") {
+    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
+    if (adminLoggedIn === "true") {
       loadMerchants();
     }
-  }, [userProfile]);
+  }, []);
 
   const loadMerchants = async () => {
     setIsLoadingMerchants(true);
@@ -63,7 +88,8 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!user || userProfile?.role !== "admin") {
+  const adminLoggedIn = localStorage.getItem("adminLoggedIn");
+  if (adminLoggedIn !== "true") {
     return null;
   }
 
@@ -83,9 +109,26 @@ export default function AdminDashboard() {
                 <p className="text-muted-foreground">Manage merchant applications and approvals</p>
               </div>
             </div>
-            <Button onClick={() => navigate("/")} variant="outline">
-              Back to Dashboard
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => {
+                  localStorage.removeItem("adminLoggedIn");
+                  localStorage.removeItem("adminLoginTime");
+                  toast({
+                    title: "Logged out",
+                    description: "You have been successfully logged out from admin panel.",
+                  });
+                  navigate("/admin");
+                }} 
+                variant="outline"
+                data-testid="button-admin-logout"
+              >
+                Logout
+              </Button>
+              <Button onClick={() => navigate("/")} variant="outline">
+                Back to Homepage
+              </Button>
+            </div>
           </div>
 
           {/* Stats Cards */}

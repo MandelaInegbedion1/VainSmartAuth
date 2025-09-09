@@ -1,68 +1,58 @@
 import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import AuthLayout from "@/components/auth/auth-layout";
-import LoginForm from "@/components/auth/login-form";
-import { Shield } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Shield, Eye, EyeOff } from "lucide-react";
+
+const ADMIN_CREDENTIALS = {
+  username: "admin@vainsmart",
+  password: "admin@vainsmart"
+};
 
 export default function AdminLogin() {
-  const { user, userProfile, loading, initialized } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [checkingRole, setCheckingRole] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  useEffect(() => {
-    if (initialized && !loading && user && userProfile) {
-      setCheckingRole(true);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    // Simulate a small delay for better UX
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+      // Store admin session in localStorage
+      localStorage.setItem("adminLoggedIn", "true");
+      localStorage.setItem("adminLoginTime", new Date().toISOString());
       
-      // Check if user has admin role
-      if (userProfile.role === "admin") {
-        toast({
-          title: "Welcome back, Admin!",
-          description: "Redirecting to admin dashboard...",
-        });
-        setLocation("/admin");
-      } else {
-        toast({
-          title: "Access Denied",
-          description: "You don't have admin privileges to access this area.",
-          variant: "destructive",
-        });
-        setLocation("/");
-      }
+      toast({
+        title: "Welcome back, Admin!",
+        description: "Successfully logged in to admin panel.",
+      });
       
-      setCheckingRole(false);
+      setLocation("/admin/dashboard");
+    } else {
+      toast({
+        title: "Invalid Credentials",
+        description: "Please check your username and password.",
+        variant: "destructive",
+      });
     }
-  }, [user, userProfile, loading, initialized, setLocation, toast]);
-
-  const handleSuccess = () => {
-    // The useEffect above will handle the role check and redirect
-    setCheckingRole(true);
+    
+    setIsLoading(false);
   };
-
-  if (loading || !initialized || checkingRole) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-          {checkingRole && (
-            <p className="text-sm text-muted-foreground">Verifying admin privileges...</p>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // If user is already logged in and verified as admin, don't show login form
-  if (user && userProfile?.role === "admin") {
-    return null;
-  }
 
   return (
     <AuthLayout
       title="Admin Access"
-      subtitle="Sign in with your administrator account"
+      subtitle="Sign in to access the admin dashboard"
     >
       <div className="space-y-4">
         <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-md">
@@ -73,11 +63,81 @@ export default function AdminLogin() {
             </p>
           </div>
           <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-            Only users with admin privileges can access this area.
+            Enter your admin credentials to access the dashboard.
           </p>
         </div>
         
-        <LoginForm onSuccess={handleSuccess} />
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              data-testid="input-admin-username"
+              type="text"
+              placeholder="Enter admin username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              disabled={isLoading}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                id="password"
+                data-testid="input-admin-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter admin password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                onClick={() => setShowPassword(!showPassword)}
+                disabled={isLoading}
+                data-testid="button-toggle-password"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 text-muted-foreground" />
+                ) : (
+                  <Eye className="h-4 w-4 text-muted-foreground" />
+                )}
+              </Button>
+            </div>
+          </div>
+
+          <Button 
+            type="submit" 
+            className="w-full" 
+            disabled={isLoading}
+            data-testid="button-admin-login"
+          >
+            {isLoading ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
+                Signing in...
+              </>
+            ) : (
+              <>
+                <Shield className="w-4 h-4 mr-2" />
+                Sign In as Admin
+              </>
+            )}
+          </Button>
+        </form>
+
+        <div className="text-center">
+          <p className="text-xs text-muted-foreground">
+            Forgot your credentials? Contact system administrator.
+          </p>
+        </div>
       </div>
     </AuthLayout>
   );
