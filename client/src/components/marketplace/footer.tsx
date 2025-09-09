@@ -1,99 +1,135 @@
 import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
+import { FaFacebook, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-muted/30 border-t mt-12">
-      <div className="container mx-auto px-4 py-8">
+    <footer className="bg-slate-800 text-white mt-12">
+      <div className="container mx-auto px-6 py-12">
         {/* Main footer content */}
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-          {/* Brand */}
+          {/* VainSmart */}
           <div>
-            <Link href="/">
-              <div className="flex items-center space-x-2 mb-4">
-                <span className="text-2xl">🛒</span>
-                <span className="text-xl font-bold text-primary">VainSmart</span>
-              </div>
-            </Link>
-            <p className="text-sm text-muted-foreground">
-              Your trusted marketplace for quality products from verified merchants worldwide.
+            <h3 className="text-xl font-bold mb-4">VainSmart</h3>
+            <p className="text-sm text-gray-300 mb-6">
+              Your one-stop marketplace for authentic products across Africa. Discover quality items from trusted sellers in Nigeria, Ghana, Kenya, and South Africa.
             </p>
+            {/* Social Media Icons */}
+            <div className="flex space-x-4">
+              <FaFacebook className="w-5 h-5 text-gray-300 hover:text-white cursor-pointer" />
+              <FaTwitter className="w-5 h-5 text-gray-300 hover:text-white cursor-pointer" />
+              <FaInstagram className="w-5 h-5 text-gray-300 hover:text-white cursor-pointer" />
+              <FaYoutube className="w-5 h-5 text-gray-300 hover:text-white cursor-pointer" />
+            </div>
           </div>
 
-          {/* Company */}
+          {/* Quick Links */}
           <div>
-            <h3 className="font-semibold mb-4">Company</h3>
+            <h3 className="text-lg font-semibold mb-4 text-white">Quick Links</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/about" className="text-muted-foreground hover:text-foreground">
-                  About Us
+                <Link href="/" className="text-gray-300 hover:text-white">
+                  Home
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-muted-foreground hover:text-foreground">
-                  Contact Us
+                <Link href="/electronics" className="text-gray-300 hover:text-white">
+                  Electronics
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="text-muted-foreground hover:text-foreground">
-                  FAQs
+                <Link href="/fashion" className="text-gray-300 hover:text-white">
+                  Fashion
+                </Link>
+              </li>
+              <li>
+                <Link href="/home-garden" className="text-gray-300 hover:text-white">
+                  Home & Garden
+                </Link>
+              </li>
+              <li>
+                <Link href="/automotive" className="text-gray-300 hover:text-white">
+                  Automotive
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Legal */}
+          {/* Customer Service */}
           <div>
-            <h3 className="font-semibold mb-4">Legal</h3>
+            <h3 className="text-lg font-semibold mb-4 text-white">Customer Service</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link href="/privacy" className="text-muted-foreground hover:text-foreground">
-                  Privacy Policy
+                <Link href="/help" className="text-gray-300 hover:text-white">
+                  Help Center
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="text-muted-foreground hover:text-foreground">
-                  Terms & Conditions
+                <Link href="/track-order" className="text-gray-300 hover:text-white">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
+                <Link href="/returns" className="text-gray-300 hover:text-white">
+                  Returns & Refunds
+                </Link>
+              </li>
+              <li>
+                <Link href="/shipping" className="text-gray-300 hover:text-white">
+                  Shipping Info
+                </Link>
+              </li>
+              <li>
+                <Link href="/size-guide" className="text-gray-300 hover:text-white">
+                  Size Guide
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Business */}
+          {/* Contact Us */}
           <div>
-            <h3 className="font-semibold mb-4">Business</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link 
-                  href="/merchant-register" 
-                  className="text-muted-foreground hover:text-foreground"
-                  data-testid="link-become-merchant"
-                >
-                  Become a Merchant
-                </Link>
-              </li>
-              <li>
-                <Link 
-                  href="/admin" 
-                  className="text-muted-foreground hover:text-foreground"
-                  data-testid="link-admin-login"
-                >
-                  Admin Login
-                </Link>
-              </li>
-            </ul>
+            <h3 className="text-lg font-semibold mb-4 text-white">Contact Us</h3>
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center space-x-2">
+                <span className="text-gray-300">📧</span>
+                <span className="text-gray-300">support@vainsmart.com</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <span className="text-gray-300">📞</span>
+                <span className="text-gray-300">+234 800 123 4567</span>
+              </div>
+              <div className="flex items-start space-x-2">
+                <span className="text-gray-300">📍</span>
+                <div className="text-gray-300">
+                  <div>Lagos, Nigeria</div>
+                  <div className="text-xs">Serving across Africa</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <Separator className="my-6" />
+        <Separator className="my-8 bg-gray-700" />
 
         {/* Copyright */}
-        <div className="text-center text-sm text-muted-foreground">
+        <div className="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
           <p>
-            © {currentYear} 🛒 VainSmart. All rights reserved.
+            © {currentYear} VainSmart. All rights reserved.
           </p>
+          <div className="flex space-x-6 mt-4 md:mt-0">
+            <Link href="/privacy" className="hover:text-white">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-white">
+              Terms of Service
+            </Link>
+            <Link href="/cookies" className="hover:text-white">
+              Cookie Policy
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
