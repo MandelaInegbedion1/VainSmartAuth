@@ -286,7 +286,11 @@
     z-index: 10000 !important;
   }
 
-  [data-radix-select-content] {
+  /* Force solid white background for all select dropdowns */
+  [data-radix-select-content],
+  [data-radix-select-viewport],
+  .select-content {
+    background: #FFFFFF !important;
     background-color: #FFFFFF !important;
     border: 2px solid #E1E5E9 !important;
     border-radius: 12px !important;
@@ -295,19 +299,27 @@
     overflow-y: auto !important;
     z-index: 10001 !important;
     padding: 8px !important;
-    position: relative !important;
-    backdrop-filter: none !important;
+    opacity: 1 !important;
   }
   
-  /* Add solid white backdrop for dropdowns */
-  [data-radix-select-content]::before {
+  /* Force white background on all child elements */
+  [data-radix-select-content] * {
+    background-color: inherit !important;
+  }
+  
+  /* Add massive white overlay behind dropdown */
+  [data-radix-select-content] {
+    position: relative !important;
+  }
+  
+  [data-radix-select-content]:after {
     content: '' !important;
-    position: absolute !important;
-    top: -1000px !important;
-    left: -1000px !important;
-    right: -1000px !important;
-    bottom: -1000px !important;
-    background-color: rgba(255, 255, 255, 0.95) !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    background: rgba(255, 255, 255, 0.98) !important;
     z-index: -1 !important;
     pointer-events: none !important;
   }
