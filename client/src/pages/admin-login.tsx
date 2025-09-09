@@ -1,64 +1,82 @@
 import { useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import AuthLayout from "@/components/auth/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Shield, Eye, EyeOff } from "lucide-react";
-
-const ADMIN_CREDENTIALS = {
-  username: "admin@vainsmart",
-  password: "admin@vainsmart"
-};
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { getUserProfile } from "@/lib/firestore";
 
 export default function AdminLogin() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [username, setUsername] = useState("");
+  const { user, userProfile } = useAuth();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Always show login form - clear any existing session when accessing /admin
+  // Check if user is already logged in and is admin
   useEffect(() => {
-    console.log("AdminLogin component loaded - clearing existing session");
-    
-    // Always clear admin session when coming to /admin route
-    localStorage.removeItem("adminLoggedIn");
-    localStorage.removeItem("adminLoginTime");
-  }, []);
+    if (user && userProfile) {
+      if (userProfile.role === "admin") {
+        toast({
+          title: "Welcome back, Admin!",
+          description: "You're already logged in as admin.",
+        });
+        setLocation("/admin/dashboard");
+      } else {
+        toast({
+          title: "Access Denied",
+          description: "You don't have admin privileges.",
+          variant: "destructive",
+        });
+        setLocation("/");
+      }
+    }
+  }, [user, userProfile, setLocation, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate a small delay for better UX
-    await new Promise(resolve => setTimeout(resolve, 500));
+    try {
+      // Sign in with Firebase Auth
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
 
-    if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
-      // Store admin session in localStorage
-      localStorage.setItem("adminLoggedIn", "true");
-      localStorage.setItem("adminLoginTime", new Date().toISOString());
+      // Get user profile to check admin role
+      const profile = await getUserProfile(user.uid);
       
-      toast({
-        title: "Welcome back, Admin!",
-        description: "Successfully logged in to admin panel.",
-      });
-      
-      // Add a small delay to ensure localStorage is set before navigation
-      setTimeout(() => {
+      if (profile?.role === "admin") {
+        toast({
+          title: "Welcome back, Admin!",
+          description: "Successfully signed in as administrator.",
+        });
         setLocation("/admin/dashboard");
-      }, 100);
-    } else {
+      } else {
+        toast({
+          title: "Access Denied",
+          description: "You don't have admin privileges to access this area.",
+          variant: "destructive",
+        });
+        // Sign out if not admin
+        await auth.signOut();
+      }
+    } catch (error: any) {
+      console.error("Admin login error:", error);
       toast({
-        title: "Invalid Credentials",
-        description: "Please check your username and password.",
+        title: "Login Failed",
+        description: error.message || "Invalid email or password.",
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   return (
@@ -75,20 +93,20 @@ export default function AdminLogin() {
             </p>
           </div>
           <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-            Enter your admin credentials to access the dashboard.
+            Sign in with your Firebase account that has admin privileges.
           </p>
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="email">Admin Email</Label>
             <Input
-              id="username"
-              data-testid="input-admin-username"
-              type="text"
-              placeholder="Enter admin username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              id="email"
+              data-testid="input-admin-email"
+              type="email"
+              placeholder="Enter your admin email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               disabled={isLoading}
             />
@@ -101,7 +119,7 @@ export default function AdminLogin() {
                 id="password"
                 data-testid="input-admin-password"
                 type={showPassword ? "text" : "password"}
-                placeholder="Enter admin password"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -147,7 +165,7 @@ export default function AdminLogin() {
 
         <div className="text-center">
           <p className="text-xs text-muted-foreground">
-            Forgot your credentials? Contact system administrator.
+            Don't have admin access? Contact system administrator.
           </p>
         </div>
       </div>

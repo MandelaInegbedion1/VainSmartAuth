@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getPendingMerchants, getAllMerchants } from "@/lib/firestore";
+import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
 import type { Merchant } from "@shared/schema";
 
@@ -18,52 +19,23 @@ export default function AdminDashboard() {
   const [isLoadingMerchants, setIsLoadingMerchants] = useState(true);
 
   useEffect(() => {
-    // Check admin access without delay on dashboard
-    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
-    const adminLoginTime = localStorage.getItem("adminLoginTime");
-    
-    console.log("Admin dashboard access check:", { adminLoggedIn, adminLoginTime });
-    
-    if (!adminLoggedIn || adminLoggedIn !== "true") {
-      console.log("No admin session found, redirecting to login");
+    // Check if user is logged in and has admin role
+    if (!loading && (!user || userProfile?.role !== "admin")) {
       toast({
         title: "Access denied",
-        description: "Please sign in as admin to access this page.",
+        description: "You don't have admin privileges to access this page.",
         variant: "destructive",
       });
       navigate("/admin");
       return;
     }
-    
-    // Check if session is expired (24 hours)
-    if (adminLoginTime) {
-      const loginTime = new Date(adminLoginTime);
-      const now = new Date();
-      const hoursDiff = (now.getTime() - loginTime.getTime()) / (1000 * 60 * 60);
-      
-      if (hoursDiff > 24) {
-        console.log("Admin session expired");
-        localStorage.removeItem("adminLoggedIn");
-        localStorage.removeItem("adminLoginTime");
-        toast({
-          title: "Session expired",
-          description: "Your admin session has expired. Please sign in again.",
-          variant: "destructive",
-        });
-        navigate("/admin");
-        return;
-      }
-    }
-    
-    console.log("Admin access granted, loading merchants");
-  }, [navigate, toast]);
+  }, [loading, user, userProfile, navigate, toast]);
 
   useEffect(() => {
-    const adminLoggedIn = localStorage.getItem("adminLoggedIn");
-    if (adminLoggedIn === "true") {
+    if (userProfile?.role === "admin") {
       loadMerchants();
     }
-  }, []);
+  }, [userProfile]);
 
   const loadMerchants = async () => {
     setIsLoadingMerchants(true);
@@ -111,8 +83,7 @@ export default function AdminDashboard() {
     );
   }
 
-  const adminLoggedIn = localStorage.getItem("adminLoggedIn");
-  if (adminLoggedIn !== "true") {
+  if (!user || userProfile?.role !== "admin") {
     return null;
   }
 
@@ -134,14 +105,17 @@ export default function AdminDashboard() {
             </div>
             <div className="flex gap-2">
               <Button 
-                onClick={() => {
-                  localStorage.removeItem("adminLoggedIn");
-                  localStorage.removeItem("adminLoginTime");
-                  toast({
-                    title: "Logged out",
-                    description: "You have been successfully logged out from admin panel.",
-                  });
-                  navigate("/admin");
+                onClick={async () => {
+                  try {
+                    await auth.signOut();
+                    toast({
+                      title: "Logged out",
+                      description: "You have been successfully logged out from admin panel.",
+                    });
+                    navigate("/admin");
+                  } catch (error) {
+                    console.error("Logout error:", error);
+                  }
                 }} 
                 variant="outline"
                 data-testid="button-admin-logout"
