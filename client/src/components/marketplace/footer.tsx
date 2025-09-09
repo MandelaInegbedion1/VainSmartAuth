@@ -86,6 +86,24 @@ export default function Footer() {
                   Size Guide
                 </Link>
               </li>
+              <li>
+                <Link 
+                  href="/merchant-register" 
+                  className="text-gray-300 hover:text-white"
+                  data-testid="link-become-merchant"
+                >
+                  Become a Merchant
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="/admin" 
+                  className="text-gray-300 hover:text-white"
+                  data-testid="link-admin-login"
+                >
+                  Admin Login
+                </Link>
+              </li>
             </ul>
           </div>
 
