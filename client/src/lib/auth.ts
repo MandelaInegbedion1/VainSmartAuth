@@ -59,12 +59,16 @@ export const signInWithEmail = async ({ email, password }: SignInData): Promise<
 // Sign up with email and password
 export const signUpWithEmail = async ({ email, password, firstName, lastName, phone, dob, address }: SignUpData): Promise<User> => {
   try {
+    console.log('🔐 Creating Firebase Auth user...');
     const result = await createUserWithEmailAndPassword(auth, email, password);
+    console.log('✅ Firebase Auth user created:', result.user.uid);
     
     // Update the user's display name
+    console.log('👤 Updating display name...');
     await updateProfile(result.user, {
       displayName: `${firstName} ${lastName}`
     });
+    console.log('✅ Display name updated');
     
     // Create user profile in Firestore
     const userProfile: InsertUserProfile = {
@@ -82,6 +86,7 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
     
     return result.user;
   } catch (error: any) {
+    console.error('❌ SignUpWithEmail error:', error);
     throw {
       code: error.code,
       message: getErrorMessage(error.code)

@@ -66,7 +66,10 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
+    console.log('🚀 Registration form submitted with data:', data);
+    
     try {
+      console.log('📞 Calling signUpWithEmail...');
       await signUpWithEmail({
         email: data.email,
         password: data.password,
@@ -76,6 +79,8 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         dob: data.dob,
         address: data.address,
       });
+      console.log('✅ Registration successful!');
+      
       toast({
         title: "Account created successfully!",
         description: "Welcome to VainSmart! You are now signed in.",
@@ -83,6 +88,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
       });
       onSuccess();
     } catch (error) {
+      console.error('❌ Registration error:', error);
       const authError = error as AuthError;
       toast({
         title: "Registration failed",

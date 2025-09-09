@@ -154,6 +154,23 @@ export const isUserAdmin = async (uid: string): Promise<boolean> => {
   return profile?.role === "admin";
 };
 
+// Test Firestore connection
+export const testFirestoreConnection = async (): Promise<boolean> => {
+  try {
+    console.log('🧪 Testing Firestore connection...');
+    const testDoc = doc(db, 'test', 'connection');
+    await setDoc(testDoc, { 
+      test: true, 
+      timestamp: new Date().toISOString() 
+    });
+    console.log('✅ Firestore connection test successful!');
+    return true;
+  } catch (error) {
+    console.error('❌ Firestore connection test failed:', error);
+    return false;
+  }
+};
+
 // Get all merchants (approved and pending)
 export const getAllMerchants = async (): Promise<Merchant[]> => {
   const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
