@@ -3,22 +3,18 @@ import { z } from "zod";
 // Enhanced User Profile Schema for Firestore
 export const userProfileSchema = z.object({
   uid: z.string(), // Firebase Auth UID
-  email: z.string().email(),
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
-  phone: z.string().optional(),
-  dateOfBirth: z.string().optional(), // ISO date string
+  email: z.string().email(),
+  phone: z.string().min(1, "Phone number is required"),
+  dob: z.string().min(1, "Date of birth is required"), // Format: YYYY-MM-DD
   address: z.object({
-    continent: z.string().optional(),
-    region: z.string().optional(),
-    country: z.string().optional(),
-    city: z.string().optional(),
-    street: z.string().optional(),
-    postalCode: z.string().optional(),
-  }).optional(),
-  role: z.enum(["customer", "merchant", "admin"]).default("customer"),
+    continent: z.string().min(1, "Continent is required"),
+    region: z.string().min(1, "Region is required"),
+    country: z.string().min(1, "Country is required"),
+    city: z.string().min(1, "City is required"),
+  }),
   createdAt: z.string(), // ISO date string
-  updatedAt: z.string(), // ISO date string
 });
 
 // Merchant Registration Schema for Firestore
@@ -48,7 +44,6 @@ export const merchantSchema = z.object({
 export const insertUserProfileSchema = userProfileSchema.omit({
   uid: true,
   createdAt: true,
-  updatedAt: true,
 });
 
 export const insertMerchantSchema = merchantSchema.omit({
