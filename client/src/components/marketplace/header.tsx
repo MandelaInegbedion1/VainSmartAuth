@@ -69,7 +69,6 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xl font-bold text-blue-600">VainSmart</span>
-                  <span className="text-xs text-gray-500 leading-none">Africa's Marketplace</span>
                 </div>
               </div>
             </div>
