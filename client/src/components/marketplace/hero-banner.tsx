@@ -9,7 +9,7 @@ interface HeroBannerProps {
 export default function HeroBanner({ onShopNow }: HeroBannerProps) {
   return (
     <section className="relative overflow-hidden bg-gray-300 py-4 md:py-6">
-      <div className="container relative mx-auto px-4">
+      <div className="container relative mx-auto px-0 md:px-2">
         <div className="mx-auto max-w-4xl text-center text-gray-700">
           {/* Main heading with shopping cart image */}
           <div className="mb-2">
