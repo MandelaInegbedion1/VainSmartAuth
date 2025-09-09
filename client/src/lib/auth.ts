@@ -1,0 +1,141 @@
+import { 
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithRedirect,
+  getRedirectResult,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signOut,
+  updateProfile,
+  type User
+} from "firebase/auth";
+import { auth } from "./firebase";
+
+export interface AuthError {
+  code: string;
+  message: string;
+}
+
+export interface SignUpData {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface SignInData {
+  email: string;
+  password: string;
+}
+
+// Google Auth Provider
+const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('email');
+googleProvider.addScope('profile');
+
+// Sign in with email and password
+export const signInWithEmail = async ({ email, password }: SignInData): Promise<User> => {
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    return result.user;
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Sign up with email and password
+export const signUpWithEmail = async ({ email, password, firstName, lastName }: SignUpData): Promise<User> => {
+  try {
+    const result = await createUserWithEmailAndPassword(auth, email, password);
+    
+    // Update the user's display name
+    await updateProfile(result.user, {
+      displayName: `${firstName} ${lastName}`
+    });
+    
+    return result.user;
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Sign in with Google
+export const signInWithGoogle = async (): Promise<void> => {
+  try {
+    await signInWithRedirect(auth, googleProvider);
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Handle redirect result
+export const handleRedirectResult = async (): Promise<User | null> => {
+  try {
+    const result = await getRedirectResult(auth);
+    return result?.user || null;
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Reset password
+export const resetPassword = async (email: string): Promise<void> => {
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Sign out
+export const signOutUser = async (): Promise<void> => {
+  try {
+    await signOut(auth);
+  } catch (error: any) {
+    throw {
+      code: error.code,
+      message: getErrorMessage(error.code)
+    } as AuthError;
+  }
+};
+
+// Error message mapping
+const getErrorMessage = (errorCode: string): string => {
+  switch (errorCode) {
+    case 'auth/user-not-found':
+      return 'No account found with this email address.';
+    case 'auth/wrong-password':
+      return 'Incorrect password. Please try again.';
+    case 'auth/invalid-email':
+      return 'Please enter a valid email address.';
+    case 'auth/user-disabled':
+      return 'This account has been disabled.';
+    case 'auth/email-already-in-use':
+      return 'An account with this email already exists.';
+    case 'auth/weak-password':
+      return 'Password should be at least 6 characters long.';
+    case 'auth/too-many-requests':
+      return 'Too many failed attempts. Please try again later.';
+    case 'auth/network-request-failed':
+      return 'Network error. Please check your connection.';
+    case 'auth/invalid-credential':
+      return 'Invalid email or password. Please try again.';
+    default:
+      return 'An error occurred. Please try again.';
+  }
+};
