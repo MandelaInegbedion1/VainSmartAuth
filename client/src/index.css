@@ -43,7 +43,7 @@
   --destructive-foreground: hsl(0, 0%, 100%);
   --success: hsl(142, 71%, 45%);
   --success-foreground: hsl(0, 0%, 100%);
-  --input: hsl(0, 0%, 100%);
+  --input: #F5F5F7;
   --ring: #1E90FF;
   --chart-1: #1E90FF;
   --chart-2: hsl(142, 71%, 45%);
@@ -172,7 +172,7 @@
     @apply font-bold text-primary;
   }
 
-  /* Input styling - White background with gray borders and blue focus */
+  /* Input styling - Light gray background with gray borders and blue focus */
   input[type="text"], 
   input[type="email"], 
   input[type="password"], 
@@ -180,7 +180,21 @@
   input[type="date"], 
   select, 
   textarea {
-    @apply bg-white border-gray-300 focus:border-primary focus:ring-primary focus:ring-2 focus:ring-opacity-20;
+    background-color: #F5F5F7 !important;
+    border: 1px solid #E1E5E9 !important;
+    border-radius: 8px !important;
+  }
+  
+  input[type="text"]:focus, 
+  input[type="email"]:focus, 
+  input[type="password"]:focus, 
+  input[type="tel"]:focus, 
+  input[type="date"]:focus, 
+  select:focus, 
+  textarea:focus {
+    border-color: #1E90FF !important;
+    box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1) !important;
+    outline: none !important;
   }
 
   /* Card and form styling - Enhanced shadows */
