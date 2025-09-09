@@ -89,11 +89,19 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             <div className="flex items-center gap-2 text-sm">
               <User className="w-4 h-4 text-muted-foreground" />
               <span className="font-medium">Contact:</span>
-              <span>{merchant.contactPerson}</span>
+              <span>{merchant.contactFirstName} {merchant.contactLastName}</span>
             </div>
             <div className="text-sm">
-              <span className="font-medium">ID/CAC:</span>
-              <span className="ml-2">{merchant.idNumber}</span>
+              <span className="font-medium">Email:</span>
+              <span className="ml-2">{merchant.email}</span>
+            </div>
+            <div className="text-sm">
+              <span className="font-medium">Phone:</span>
+              <span className="ml-2">{merchant.phone}</span>
+            </div>
+            <div className="text-sm">
+              <span className="font-medium">Government ID:</span>
+              <span className="ml-2">{merchant.governmentId}</span>
             </div>
           </div>
           
@@ -102,18 +110,18 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
           </div>
         </div>
 
-        {/* Bank Details */}
+        {/* Bank Account Details */}
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-sm font-medium">
             <CreditCard className="w-4 h-4 text-muted-foreground" />
-            Bank Details
+            Bank Account Details
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground ml-6">
-            <div>Bank: {merchant.bankDetails.bankName}</div>
-            <div>Account: {merchant.bankDetails.accountNumber}</div>
-            <div>Name: {merchant.bankDetails.accountName}</div>
-            {merchant.bankDetails.routingNumber && (
-              <div>Routing: {merchant.bankDetails.routingNumber}</div>
+            <div>Bank: {merchant.bankAccountDetails.bankName}</div>
+            <div>Account: {merchant.bankAccountDetails.accountNumber}</div>
+            <div>Name: {merchant.bankAccountDetails.accountName}</div>
+            {merchant.bankAccountDetails.routingNumber && (
+              <div>Routing: {merchant.bankAccountDetails.routingNumber}</div>
             )}
           </div>
         </div>
