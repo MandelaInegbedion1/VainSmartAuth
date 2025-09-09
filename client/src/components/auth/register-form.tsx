@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "wouter";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, User, Mail, Phone, Calendar } from "lucide-react";
 import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -146,11 +146,15 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>First name</FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder=""
-                    data-testid="input-firstname"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="First name"
+                      className="pl-10"
+                      data-testid="input-firstname"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -164,11 +168,15 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>Last name</FormLabel>
                 <FormControl>
-                  <Input
-                    placeholder=""
-                    data-testid="input-lastname"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Last name"
+                      className="pl-10"
+                      data-testid="input-lastname"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -182,12 +190,16 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>Email address</FormLabel>
                 <FormControl>
-                  <Input
-                    type="email"
-                    placeholder=""
-                    data-testid="input-email"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="email"
+                      placeholder="Enter your email"
+                      className="pl-10"
+                      data-testid="input-email"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -201,12 +213,16 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>Phone Number</FormLabel>
                 <FormControl>
-                  <Input
-                    type="tel"
-                    placeholder=""
-                    data-testid="input-phone"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="tel"
+                      placeholder="Phone number"
+                      className="pl-10"
+                      data-testid="input-phone"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -220,11 +236,15 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
               <FormItem>
                 <FormLabel>Date of Birth</FormLabel>
                 <FormControl>
-                  <Input
-                    type="date"
-                    data-testid="input-dob"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="date"
+                      className="pl-10"
+                      data-testid="input-dob"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -381,15 +401,16 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
-                      placeholder=""
+                      placeholder="Create a strong password"
+                      className="pr-10"
                       data-testid="input-password"
                       {...field}
                     />
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      size="sm"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 hover:bg-transparent"
                       onClick={() => setShowPassword(!showPassword)}
                       data-testid="button-toggle-password"
                     >
@@ -419,15 +440,16 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                   <div className="relative">
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder=""
+                      placeholder="Confirm your password"
+                      className="pr-10"
                       data-testid="input-confirm-password"
                       {...field}
                     />
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      size="sm"
+                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6 p-0 hover:bg-transparent"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       data-testid="button-toggle-confirm-password"
                     >
