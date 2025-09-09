@@ -4,7 +4,10 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
+import { CartProvider } from "@/hooks/use-cart";
+import { WishlistProvider } from "@/hooks/use-wishlist";
 import ProtectedRoute from "@/components/protected-route";
+import Homepage from "@/pages/homepage";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
@@ -34,11 +37,7 @@ function Router() {
           <Dashboard />
         </ProtectedRoute>
       </Route>
-      <Route path="/">
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/" component={Homepage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -49,7 +48,11 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
-          <Router />
+          <CartProvider>
+            <WishlistProvider>
+              <Router />
+            </WishlistProvider>
+          </CartProvider>
         </AuthProvider>
         <Toaster />
       </TooltipProvider>
