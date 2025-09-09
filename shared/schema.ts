@@ -93,7 +93,9 @@ export const productSchema = z.object({
   description: z.string().min(1, "Product description is required"),
   price: z.number().positive("Price must be positive"),
   originalPrice: z.number().positive().optional(),
-  category: z.string().min(1, "Category is required"),
+  categoryId: z.string().min(1, "Category ID is required"),
+  categoryName: z.string().min(1, "Category name is required"), // For easy filtering
+  country: z.string().min(1, "Country is required"), // Location-based filtering
   subcategory: z.string().optional(),
   imageUrl: z.string().url("Must be a valid image URL"),
   imageUrls: z.array(z.string().url()).optional(),
@@ -102,7 +104,7 @@ export const productSchema = z.object({
   rating: z.number().min(0).max(5).default(0),
   reviewCount: z.number().int().min(0).default(0),
   tags: z.array(z.string()).optional(),
-  isActive: z.boolean().default(true),
+  status: z.enum(["active", "deleted", "draft"]).default("active"),
   isFeatured: z.boolean().default(false),
   createdAt: z.string(), // ISO date string
   updatedAt: z.string(), // ISO date string
@@ -137,7 +139,19 @@ export const reviewSchema = z.object({
   createdAt: z.string(), // ISO date string
 });
 
-// Product categories
+// Category schema for Firestore collections
+export const categorySchema = z.object({
+  id: z.string(), // Firestore document ID
+  name: z.string().min(1, "Category name is required"),
+  country: z.string().min(1, "Country is required"),
+  description: z.string().optional(),
+  imageUrl: z.string().url().optional(),
+  isActive: z.boolean().default(true),
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string().optional(), // ISO date string
+});
+
+// Product categories (for seeding)
 export const categories = [
   "Electronics",
   "Fashion", 
@@ -150,6 +164,13 @@ export const categories = [
   "Health",
   "Services"
 ] as const;
+
+// Category insert schema for forms
+export const insertCategorySchema = categorySchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
 
 // Product insert schemas for forms
 export const insertProductSchema = productSchema.omit({
@@ -175,6 +196,8 @@ export const insertReviewSchema = reviewSchema.omit({
 });
 
 // Types
+export type Category = z.infer<typeof categorySchema>;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
 export type Product = z.infer<typeof productSchema>;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type CartItem = z.infer<typeof cartItemSchema>;

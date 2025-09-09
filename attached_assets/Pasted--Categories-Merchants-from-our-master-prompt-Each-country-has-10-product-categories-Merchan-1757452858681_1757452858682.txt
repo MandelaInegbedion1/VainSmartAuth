@@ -1,0 +1,185 @@
+📦 Categories & Merchants (from our master prompt)
+
+Each country has 10 product categories.
+
+Merchants can:
+
+Add products to categories.
+
+Update product details.
+
+Soft delete products (hide them).
+
+Restore deleted products.
+
+Permanently delete products if no transactions exist.
+
+👉 This means you’ll seed 10 categories per country (like Electronics, Fashion, Food, etc.) and merchants upload products into them.
+
+🌍 Location-Based Marketplace
+
+Registration requires selecting: Continent → Region → Country → City.
+
+Products shown to users are filtered by their country.
+
+e.g., If user selects Nigeria, they only see products sold by merchants in Nigeria.
+
+💳 Payments Logic
+
+Paystack → Nigeria, Ghana, Kenya, South Africa.
+
+Flutterwave → All other African countries.
+
+Payment methods:
+
+Card (Visa/MasterCard)
+
+Bank Transfer
+
+Mobile Money (Flutterwave)
+
+USSD (Flutterwave)
+
+👉 At checkout, your backend checks the user’s country and routes them to the correct gateway.
+
+✅ So the flow is:
+
+User registers → picks location.
+
+User logs in → homepage loads products only from their country.
+
+User shops by categories (10 per country).
+
+Checkout → auto-selects Paystack or Flutterwave depending on country.
+
+⚡ Next Step for you on Replit:
+
+Implement the Firestore structure:
+
+/Categories/{categoryId} → name, country
+
+/Products/{productId} → merchantId, categoryId, country, price, etc.
+
+When user logs in → filter products by user.country.
+
+👉 Do you want me to write out the Firestore database structure (collections + fields) so you can just copy it when setting up?
+
+You said:
+how do tell my app to add 
+ChatGPT said:
+
+Great question 🙌 — right now your app only knows about users (Auth), but not yet about categories/products. To “tell” your app to add categories & products, you need to hook into Firestore with the right collections and then call Firestore functions from your React/Node app.
+
+🔹 Step 1: Firestore Structure
+
+Here’s the collections you need (minimum to get categories + products working):
+
+/Categories
+
+{
+  "id": "auto-generated",
+  "name": "Electronics",
+  "country": "Nigeria",
+  "createdAt": "timestamp"
+}
+
+
+/Products
+
+{
+  "id": "auto-generated",
+  "name": "Samsung Galaxy S21",
+  "price": 350000,
+  "description": "Latest Samsung flagship",
+  "categoryId": "ref-to-category",
+  "merchantId": "ref-to-merchant",
+  "country": "Nigeria",
+  "status": "active", // or "deleted"
+  "createdAt": "timestamp"
+}
+
+🔹 Step 2: Add Categories (Seed)
+
+You can seed 10 default categories per country either manually in Firestore OR with a script in your app:
+
+Example (React + Firebase SDK):
+
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "./firebase"; // your firebase.js config
+
+const categories = [
+  "Electronics",
+  "Fashion",
+  "Home & Garden",
+  "Sports",
+  "Books",
+  "Beauty",
+  "Automotive",
+  "Food",
+  "Health",
+  "Services"
+];
+
+async function seedCategories(country: string) {
+  for (const name of categories) {
+    await addDoc(collection(db, "Categories"), {
+      name,
+      country,
+      createdAt: new Date()
+    });
+  }
+}
+
+
+👉 Run seedCategories("Nigeria") once, then again for Ghana, Kenya, etc.
+
+🔹 Step 3: Add Products (Vendor Dashboard)
+
+When a merchant adds a product from the frontend form:
+
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "./firebase";
+
+async function addProduct(product) {
+  await addDoc(collection(db, "Products"), {
+    ...product,
+    createdAt: new Date(),
+    status: "active"
+  });
+}
+
+
+The product object would include:
+
+{
+  name: "Nike Air Max",
+  price: 25000,
+  description: "New Nike shoes",
+  categoryId: "electronics-doc-id",
+  merchantId: "merchant-user-id",
+  country: "Nigeria"
+}
+
+🔹 Step 4: Show Products by User Country
+
+When a customer logs in, you already stored their country in their profile.
+So query products like this:
+
+import { collection, query, where, getDocs } from "firebase/firestore";
+
+async function getProductsForUserCountry(userCountry: string) {
+  const q = query(collection(db, "Products"), where("country", "==", userCountry), where("status", "==", "active"));
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
+
+✅ That way:
+
+You seed 10 categories for each country.
+
+Merchants upload products tied to their country + category.
+
+Customers only see products from their country.
+
+Do you want me to write the exact Firestore collection plan (all collections + subcollections) so you can copy into your documentation before coding?
