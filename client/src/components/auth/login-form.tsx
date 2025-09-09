@@ -119,7 +119,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                 <FormControl>
                   <Input
                     type="email"
-                    placeholder="Enter your email"
+                    placeholder=""
                     data-testid="input-email"
                     {...field}
                   />
@@ -139,7 +139,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
+                      placeholder=""
                       data-testid="input-password"
                       {...field}
                     />

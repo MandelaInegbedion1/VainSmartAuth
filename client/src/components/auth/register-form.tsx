@@ -147,7 +147,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormLabel>First name</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="John"
+                    placeholder=""
                     data-testid="input-firstname"
                     {...field}
                   />
@@ -165,7 +165,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormLabel>Last name</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Doe"
+                    placeholder=""
                     data-testid="input-lastname"
                     {...field}
                   />
@@ -184,7 +184,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormControl>
                   <Input
                     type="email"
-                    placeholder="john@example.com"
+                    placeholder=""
                     data-testid="input-email"
                     {...field}
                   />
@@ -203,7 +203,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                 <FormControl>
                   <Input
                     type="tel"
-                    placeholder="+2348012345678"
+                    placeholder=""
                     data-testid="input-phone"
                     {...field}
                   />
@@ -381,7 +381,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                   <div className="relative">
                     <Input
                       type={showPassword ? "text" : "password"}
-                      placeholder="Create a strong password"
+                      placeholder=""
                       data-testid="input-password"
                       {...field}
                     />
@@ -419,7 +419,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                   <div className="relative">
                     <Input
                       type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm your password"
+                      placeholder=""
                       data-testid="input-confirm-password"
                       {...field}
                     />
