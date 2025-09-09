@@ -25,9 +25,12 @@ export const merchantSchema = z.object({
   uid: z.string(), // Firebase Auth UID of the user who registered
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.enum(["individual", "organization"]),
-  contactPerson: z.string().min(1, "Contact person is required"),
-  idNumber: z.string().min(1, "ID/CAC number is required"),
-  bankDetails: z.object({
+  contactFirstName: z.string().min(1, "Contact first name is required"),
+  contactLastName: z.string().min(1, "Contact last name is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().min(1, "Phone number is required"),
+  governmentId: z.string().min(1, "Government ID is required"),
+  bankAccountDetails: z.object({
     bankName: z.string().min(1, "Bank name is required"),
     accountNumber: z.string().min(1, "Account number is required"),
     accountName: z.string().min(1, "Account name is required"),
@@ -139,6 +142,35 @@ export const reviewSchema = z.object({
   createdAt: z.string(), // ISO date string
 });
 
+// Orders schema for marketplace (Firestore)
+export const orderSchema = z.object({
+  id: z.string(), // Firestore document ID (orderId)
+  customerId: z.string().min(1, "Customer ID is required"),
+  merchantId: z.string().min(1, "Merchant ID is required"),
+  products: z.array(z.object({
+    productId: z.string(),
+    productName: z.string(),
+    quantity: z.number().int().positive(),
+    price: z.number().positive(),
+    imageUrl: z.string().url().optional(),
+  })),
+  totalAmount: z.number().positive("Total amount must be positive"),
+  paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).default("pending"),
+  orderStatus: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]).default("pending"),
+  paymentReference: z.string().optional(), // Paystack payment reference
+  shippingAddress: z.object({
+    firstName: z.string(),
+    lastName: z.string(),
+    phone: z.string(),
+    address: z.string(),
+    city: z.string(),
+    country: z.string(),
+  }),
+  notes: z.string().optional(),
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string(), // ISO date string
+});
+
 // Category schema for Firestore collections
 export const categorySchema = z.object({
   id: z.string(), // Firestore document ID
@@ -195,6 +227,12 @@ export const insertReviewSchema = reviewSchema.omit({
   createdAt: true,
 });
 
+export const insertOrderSchema = orderSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type Category = z.infer<typeof categorySchema>;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
@@ -206,4 +244,6 @@ export type WishlistItem = z.infer<typeof wishlistSchema>;
 export type InsertWishlistItem = z.infer<typeof insertWishlistSchema>;
 export type Review = z.infer<typeof reviewSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type Order = z.infer<typeof orderSchema>;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type ProductCategory = typeof categories[number];
