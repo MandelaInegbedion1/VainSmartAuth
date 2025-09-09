@@ -102,10 +102,15 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
 
   const handleGoogleSignUp = async () => {
     setIsGoogleLoading(true);
+    console.log('🔴 Google Sign-Up button clicked on Register page');
+    
     try {
+      console.log('🔴 Calling signInWithGoogle...');
       await signInWithGoogle();
+      console.log('🔴 signInWithGoogle call completed (redirect should happen now)');
       // Note: redirect will happen, success will be handled in redirect result
     } catch (error) {
+      console.error('🔴 Google sign-up failed:', error);
       const authError = error as AuthError;
       toast({
         title: "Google sign up failed",
