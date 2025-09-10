@@ -36,6 +36,39 @@ export const createProduct = async (product: InsertProduct): Promise<string> => 
   return docRef.id;
 };
 
+export const updateProduct = async (productId: string, product: Partial<InsertProduct>): Promise<void> => {
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    ...product,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+export const deleteProduct = async (productId: string): Promise<void> => {
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    status: "deleted",
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+export const getProductsByMerchant = async (merchantId: string): Promise<Product[]> => {
+  const q = query(
+    collection(db, PRODUCTS_COLLECTION),
+    where("merchantId", "==", merchantId),
+    where("status", "in", ["active", "draft"])
+  );
+
+  const querySnapshot = await getDocs(q);
+  const products = querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Product));
+  
+  // Sort by updatedAt in memory (newest first)
+  return products.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+};
+
 /**
  * Seed categories for multiple countries
  */
