@@ -28,12 +28,22 @@ const REVIEWS_COLLECTION = "reviews";
 // ============ PRODUCTS ============
 
 export const createProduct = async (product: InsertProduct): Promise<string> => {
-  const docRef = await addDoc(collection(db, PRODUCTS_COLLECTION), {
-    ...product,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  });
-  return docRef.id;
+  console.log("🚀 createProduct called with:", product);
+  try {
+    const productData = {
+      ...product,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    console.log("💾 About to save product data:", productData);
+    
+    const docRef = await addDoc(collection(db, PRODUCTS_COLLECTION), productData);
+    console.log("✅ Product created successfully with ID:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error("❌ Error in createProduct:", error);
+    throw error;
+  }
 };
 
 export const updateProduct = async (productId: string, product: Partial<InsertProduct>): Promise<void> => {

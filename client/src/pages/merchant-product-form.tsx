@@ -186,7 +186,10 @@ const { categories = [] } = useCategories(); // Use the hook properly
   };
 
   const onSubmit = async (data: ProductFormData) => {
+    console.log("📝 Form submitted with data:", data);
+    
     if (!merchant) {
+      console.log("❌ No merchant found:", merchant);
       toast({
         title: "Error",
         description: "Merchant information not found. Please try again.",
@@ -195,11 +198,13 @@ const { categories = [] } = useCategories(); // Use the hook properly
       return;
     }
 
+    console.log("👤 Merchant found:", merchant);
     setIsLoading(true);
     try {
       // Find the selected category to get its name
       const selectedCategory = categories.find(cat => cat.id === data.categoryId);
       const categoryName = selectedCategory?.name || "Uncategorized";
+      console.log("📂 Selected category:", selectedCategory, "categoryName:", categoryName);
       
       // Prepare product data
       const productData: InsertProduct = {
@@ -219,6 +224,8 @@ const { categories = [] } = useCategories(); // Use the hook properly
         rating: 0,
         reviewCount: 0,
       };
+      
+      console.log("🚀 About to create product with data:", productData);
 
       if (isEdit && existingProduct) {
         // Update existing product
