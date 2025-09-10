@@ -197,30 +197,39 @@ export const getCategoriesByCountry = async (country: string): Promise<Category[
  * Get all products by country (replaces getAllProducts)
  */
 export const getProductsByCountry = async (country: string, categoryId?: string, searchQuery?: string): Promise<Product[]> => {
+  console.log(`🛍️ getProductsByCountry called for country: ${country}, category: ${categoryId}, search: ${searchQuery}`);
+  
+  // Simplified query without orderBy for now to avoid index issues
   let q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
-    where("status", "==", "active"),
-    orderBy("isFeatured", "desc"),
-    orderBy("createdAt", "desc")
+    where("status", "==", "active")
   );
 
   if (categoryId && categoryId !== "all") {
+    console.log(`🎯 Filtering by category: ${categoryId}`);
     q = query(
       collection(db, PRODUCTS_COLLECTION),
       where("country", "==", country),
       where("status", "==", "active"),
-      where("categoryId", "==", categoryId),
-      orderBy("isFeatured", "desc"),
-      orderBy("createdAt", "desc")
+      where("categoryId", "==", categoryId)
     );
   }
 
+  console.log(`📝 Executing query for products...`);
   const querySnapshot = await getDocs(q);
-  let products = querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  } as Product));
+  console.log(`📊 Found ${querySnapshot.size} products`);
+  
+  let products = querySnapshot.docs.map(doc => {
+    const data = doc.data();
+    console.log(`📦 Product doc:`, { id: doc.id, ...data });
+    return {
+      id: doc.id,
+      ...data
+    } as Product;
+  });
+
+  console.log(`✅ Mapped ${products.length} products`);
 
   // Client-side search if search query is provided
   if (searchQuery) {
@@ -230,8 +239,18 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
       product.description.toLowerCase().includes(searchLower) ||
       product.tags?.some(tag => tag.toLowerCase().includes(searchLower))
     );
+    console.log(`🔍 After search filter: ${products.length} products`);
   }
 
+  // Sort on client side
+  products.sort((a, b) => {
+    if (a.isFeatured !== b.isFeatured) {
+      return b.isFeatured ? 1 : -1;
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+
+  console.log(`🚀 Returning ${products.length} products for ${country}`);
   return products;
 };
 
