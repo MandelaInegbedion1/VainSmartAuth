@@ -449,19 +449,47 @@ export const isInWishlist = async (userId: string, productId: string): Promise<b
 
 // Fix corrupted product data
 export const fixCorruptedProduct = async (): Promise<void> => {
-  console.log("🔧 Fixing corrupted product data...");
+  console.log("🔧 Starting corrupted product fix...");
+  
   try {
     const productId = "VGflhlD5ZJ09EEVaF4Uh";
+    console.log("📍 Product ID to fix:", productId);
     
-    await updateProduct(productId, {
+    // First, check if the product exists
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    const productDoc = await getDoc(productRef);
+    
+    if (!productDoc.exists()) {
+      console.error("❌ Product not found:", productId);
+      throw new Error("Product not found");
+    }
+    
+    console.log("📄 Current product data:", productDoc.data());
+    
+    const updateData = {
       categoryId: "URFuJCxq6BUsHIpd2NTl", // Correct Electronics category ID
       categoryName: "Electronics", // Correct category name
       imageUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Fix blob URL
-    });
+      updatedAt: new Date().toISOString(),
+    };
     
-    console.log("✅ Corrupted product fixed successfully!");
+    console.log("🔄 Updating product with data:", updateData);
+    
+    await updateDoc(productRef, updateData);
+    
+    console.log("✅ Product update completed!");
+    
+    // Verify the update
+    const updatedDoc = await getDoc(productRef);
+    console.log("🔍 Updated product data:", updatedDoc.data());
+    
   } catch (error) {
-    console.error("❌ Error fixing corrupted product:", error);
+    console.error("❌ Detailed error fixing product:", {
+      error,
+      errorMessage: error instanceof Error ? error.message : String(error),
+      errorCode: (error as any)?.code,
+      errorDetails: (error as any)?.details,
+    });
     throw error;
   }
 };
