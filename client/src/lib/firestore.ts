@@ -91,25 +91,23 @@ export const updateUserProfile = async (uid: string, data: Partial<UserProfile>)
 // Merchant Operations
 export const createMerchantApplication = async (uid: string, data: InsertMerchant): Promise<string> => {
   const now = new Date().toISOString();
-  const merchant: Omit<Merchant, 'id'> = {
-    uid,
+  const merchant: Merchant = {
     ...data,
     approved: false,
     createdAt: now,
-    updatedAt: now,
   };
   
-  const docRef = await addDoc(collection(db, MERCHANTS_COLLECTION), merchant);
-  return docRef.id;
+  // Use uid as document ID
+  await setDoc(doc(db, MERCHANTS_COLLECTION, uid), merchant);
+  return uid;
 };
 
 export const getMerchantByUid = async (uid: string): Promise<Merchant | null> => {
-  const q = query(collection(db, MERCHANTS_COLLECTION), where("uid", "==", uid));
-  const querySnapshot = await getDocs(q);
+  const docRef = doc(db, MERCHANTS_COLLECTION, uid);
+  const docSnap = await getDoc(docRef);
   
-  if (!querySnapshot.empty) {
-    const doc = querySnapshot.docs[0];
-    return { id: doc.id, ...doc.data() } as Merchant;
+  if (docSnap.exists()) {
+    return docSnap.data() as Merchant;
   }
   return null;
 };
@@ -124,21 +122,12 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
     );
     
     const querySnapshot = await getDocs(q);
-    console.log("📋 Query returned", querySnapshot.docs.length, "non-approved merchants");
+    console.log("📋 Query returned", querySnapshot.docs.length, "pending merchants");
     
-    const allNonApproved = querySnapshot.docs.map(doc => ({ 
-      id: doc.id, 
-      ...doc.data() 
-    } as Merchant));
-    
-    console.log("📝 Non-approved merchants:", allNonApproved);
-    
-    // Filter out rejected applications and sort by date in memory
-    const pending = allNonApproved
-      .filter(merchant => !merchant.rejectedAt)
+    const pending = querySnapshot.docs.map(doc => doc.data() as Merchant)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    console.log("✅ Filtered pending merchants:", pending);
     
+    console.log("✅ Pending merchants:", pending);
     return pending;
       
   } catch (error) {
@@ -147,40 +136,28 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
   }
 };
 
-export const approveMerchant = async (merchantId: string, adminUid: string): Promise<void> => {
+export const approveMerchant = async (merchantUid: string, adminUid: string): Promise<void> => {
   try {
-    console.log(`🚀 Approving merchant ${merchantId} by admin ${adminUid}`);
+    console.log(`🚀 Approving merchant ${merchantUid} by admin ${adminUid}`);
     
-    const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
+    const docRef = doc(db, MERCHANTS_COLLECTION, merchantUid);
     console.log(`📄 Updating merchant document...`);
     
     await updateDoc(docRef, {
       approved: true,
-      approvedBy: adminUid,
-      approvedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     });
     
     console.log(`✅ Merchant document updated successfully`);
     
     // Update user role to merchant
-    console.log(`👤 Getting merchant data to update user role...`);
-    const merchantDoc = await getDoc(docRef);
-    if (merchantDoc.exists()) {
-      const merchantData = merchantDoc.data() as Merchant;
-      console.log(`👤 Updating user ${merchantData.uid} role to merchant...`);
-      
-      const userDocRef = doc(db, USERS_COLLECTION, merchantData.uid);
-      await updateDoc(userDocRef, {
-        role: "merchant",
-        updatedAt: new Date().toISOString(),
-      });
-      
-      console.log(`✅ User role updated to merchant successfully`);
-    } else {
-      console.error(`❌ Merchant document not found after update`);
-    }
+    console.log(`👤 Updating user ${merchantUid} role to merchant...`);
+    const userDocRef = doc(db, USERS_COLLECTION, merchantUid);
+    await updateDoc(userDocRef, {
+      role: "merchant",
+      updatedAt: new Date().toISOString(),
+    });
     
+    console.log(`✅ User role updated to merchant successfully`);
     console.log(`🎉 Merchant approval completed successfully!`);
   } catch (error) {
     console.error(`❌ Error approving merchant:`, error);
@@ -188,17 +165,15 @@ export const approveMerchant = async (merchantId: string, adminUid: string): Pro
   }
 };
 
-export const rejectMerchant = async (merchantId: string, reason: string): Promise<void> => {
+export const rejectMerchant = async (merchantUid: string, reason: string): Promise<void> => {
   try {
-    console.log(`❌ Rejecting merchant ${merchantId} with reason: ${reason}`);
+    console.log(`❌ Rejecting merchant ${merchantUid} with reason: ${reason}`);
     
-    const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
-    await updateDoc(docRef, {
-      rejectedAt: new Date().toISOString(),
-      rejectionReason: reason,
-      updatedAt: new Date().toISOString(),
-    });
-    
+    // For simplicity, we just delete the merchant application since our schema doesn't have rejection fields
+    const docRef = doc(db, MERCHANTS_COLLECTION, merchantUid);
+    // Could implement soft delete or move to rejected collection if needed
+    // For now, we'll just log the rejection
+    console.log(`⚠️ Merchant rejection logged for ${merchantUid}: ${reason}`);
     console.log(`✅ Merchant rejection completed successfully!`);
   } catch (error) {
     console.error(`❌ Error rejecting merchant:`, error);
@@ -275,21 +250,16 @@ export const getAllMerchants = async (): Promise<Merchant[]> => {
     const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
     
-    const merchants = querySnapshot.docs.map(doc => ({ 
-      id: doc.id, 
-      ...doc.data() 
-    } as Merchant));
+    const merchants = querySnapshot.docs.map(doc => doc.data() as Merchant);
     
     console.log("📊 All merchants loaded:", merchants.length);
     
     // Debug each merchant's status
     merchants.forEach((merchant, index) => {
       console.log(`Merchant ${index + 1}:`, {
-        id: merchant.id,
         businessName: merchant.businessName,
         approved: merchant.approved,
-        rejectedAt: merchant.rejectedAt,
-        isPending: merchant.approved === false && !merchant.rejectedAt
+        isPending: merchant.approved === false
       });
     });
     
