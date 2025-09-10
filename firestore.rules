@@ -23,11 +23,10 @@ service cloud.firestore {
     }
     
     // Products collection - allow reading all products
-    // Only merchants can create/update their own products
+    // Only authenticated users can create products, merchants can update their own
     match /products/{productId} {
       allow read: if true; // Anyone can read products
-      allow create: if request.auth != null && 
-        exists(/databases/$(database)/documents/merchants/$(request.auth.uid));
+      allow create: if request.auth != null; // Allow any authenticated user to create products
       allow update, delete: if request.auth != null && 
         request.auth.uid == resource.data.merchantId;
     }

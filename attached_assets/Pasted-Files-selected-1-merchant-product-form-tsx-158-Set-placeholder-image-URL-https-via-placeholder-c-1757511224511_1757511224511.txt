@@ -1,0 +1,28 @@
+Files selected: 1
+merchant-product-form.tsx:158 Set placeholder image URL: https://via.placeholder.com/400x300.png?text=image2%20-%20Copy.jpeg
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+merchant-product-form.tsx:190 📝 Form submitted with data: Object
+merchant-product-form.tsx:202 👤 Merchant found: Object
+merchant-product-form.tsx:208 📂 Selected category: Object categoryName: Beauty
+merchant-product-form.tsx:229 🚀 About to create product with data: Object
+firestore-products.ts:31 🚀 createProduct called with: Object
+firestore-products.ts:38 💾 About to save product data: Object
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+hook.js:608 ❌ Error in createProduct: FirebaseError: Missing or insufficient permissions.
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Error saving product: FirebaseError: Missing or insufficient permissions.
+overrideMethod @ hook.js:608Understand this error
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.googleapis.com/google.firestore.v1.Firestore/Write/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=5AjUVmO52rpooDt3ANBXsNSqHgr3I6rnFJSlrXoofaA&SID=sfVuxQxUj6i5uQ8uYuCQlA&RID=37861&TYPE=terminate&zx=512pz9w7e0k:1  Failed to load resource: the server responded with a status of 400 ()
