@@ -100,7 +100,10 @@ export const productSchema = z.object({
   categoryName: z.string().min(1, "Category name is required"), // For easy filtering
   country: z.string().min(1, "Country is required"), // Location-based filtering
   subcategory: z.string().optional(),
-  imageUrl: z.string().url("Must be a valid image URL"),
+  imageUrl: z.string().min(1, "Image URL is required").refine(
+    (url) => !url.startsWith("blob:"), 
+    "Blob URLs are not allowed. Please use a permanent image URL."
+  ),
   imageUrls: z.array(z.string().url()).optional(),
   merchantId: z.string().min(1, "Merchant ID is required"),
   stock: z.number().int().min(0, "Stock cannot be negative").default(0),

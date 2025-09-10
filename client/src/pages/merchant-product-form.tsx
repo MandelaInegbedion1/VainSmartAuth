@@ -218,7 +218,9 @@ const { categories = [] } = useCategories(); // Use the hook properly
         categoryId: categoryId,
         categoryName: categoryName,
         stock: data.stock,
-        imageUrl: data.imageUrl || "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Use default image
+        imageUrl: (data.imageUrl && !data.imageUrl.startsWith("blob:")) 
+          ? data.imageUrl 
+          : "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Block blob URLs
         status: data.status,
         merchantId: merchant.id,
         country: "Nigeria", // Default to Nigeria for now
