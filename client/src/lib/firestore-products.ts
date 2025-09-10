@@ -255,15 +255,17 @@ export const updateCartItemQuantity = async (cartItemId: string, quantity: numbe
 export const getCartItems = async (userId: string): Promise<CartItem[]> => {
   const q = query(
     collection(db, CART_ITEMS_COLLECTION),
-    where("userId", "==", userId),
-    orderBy("createdAt", "desc")
+    where("userId", "==", userId)
   );
 
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
+  const items = querySnapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as CartItem));
+  
+  // Sort by createdAt in memory
+  return items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
 // Wishlist
@@ -294,15 +296,17 @@ export const removeFromWishlist = async (wishlistItemId: string): Promise<void> 
 export const getWishlistItems = async (userId: string): Promise<WishlistItem[]> => {
   const q = query(
     collection(db, WISHLIST_COLLECTION),
-    where("userId", "==", userId),
-    orderBy("createdAt", "desc")
+    where("userId", "==", userId)
   );
 
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
+  const items = querySnapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as WishlistItem));
+  
+  // Sort by createdAt in memory
+  return items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
 export const isInWishlist = async (userId: string, productId: string): Promise<boolean> => {
