@@ -32,10 +32,26 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/cart" component={Cart} />
-      <Route path="/merchant" component={MerchantDashboard} />
-      <Route path="/merchant/products" component={MerchantProducts} />
-      <Route path="/merchant/products/new" component={MerchantProductForm} />
-      <Route path="/merchant/products/:id/edit" component={MerchantProductForm} />
+      <Route path="/merchant">
+        <ProtectedRoute>
+          <MerchantDashboard />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/merchant/products">
+        <ProtectedRoute>
+          <MerchantProducts />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/merchant/products/new">
+        <ProtectedRoute>
+          <MerchantProductForm />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/merchant/products/:id/edit">
+        <ProtectedRoute>
+          <MerchantProductForm />
+        </ProtectedRoute>
+      </Route>
       <Route path="/admin" component={AdminLogin} />
       <Route path="/admin/dashboard">
         <ProtectedRoute>

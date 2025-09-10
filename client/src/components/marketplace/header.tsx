@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu } from "lucide-react";
+import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -126,6 +126,14 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                         My Orders
                       </Link>
                     </DropdownMenuItem>
+                    {userProfile?.role === "merchant" && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/merchant">
+                          <Package className="mr-2 h-4 w-4" />
+                          Merchant Dashboard
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut}>
