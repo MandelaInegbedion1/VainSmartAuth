@@ -1,0 +1,557 @@
+
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at div (<anonymous>)
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at @radix-ui_react-select.js?v=ec2ea113:751:13
+    at div (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at @radix-ui_react-select.js?v=ec2ea113:294:58
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-BXHOL4OD.js?v=ec2ea113:258:22
+    at SelectPortal (<anonymous>)
+    at _c7 (select.tsx:73:6)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at CollectionProvider (chunk-QWNHNXK7.js?v=ec2ea113:29:13)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at div (<anonymous>)
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at @radix-ui_react-select.js?v=ec2ea113:751:13
+    at div (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at @radix-ui_react-select.js?v=ec2ea113:294:58
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-BXHOL4OD.js?v=ec2ea113:258:22
+    at SelectPortal (<anonymous>)
+    at _c7 (select.tsx:73:6)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at CollectionProvider (chunk-QWNHNXK7.js?v=ec2ea113:29:13)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at div (<anonymous>)
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at @radix-ui_react-select.js?v=ec2ea113:751:13
+    at div (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at @radix-ui_react-select.js?v=ec2ea113:294:58
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-BXHOL4OD.js?v=ec2ea113:258:22
+    at SelectPortal (<anonymous>)
+    at _c7 (select.tsx:73:6)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at CollectionProvider (chunk-QWNHNXK7.js?v=ec2ea113:29:13)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at div (<anonymous>)
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at @radix-ui_react-select.js?v=ec2ea113:751:13
+    at div (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at @radix-ui_react-select.js?v=ec2ea113:294:58
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-BXHOL4OD.js?v=ec2ea113:258:22
+    at SelectPortal (<anonymous>)
+    at _c7 (select.tsx:73:6)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at CollectionProvider (chunk-QWNHNXK7.js?v=ec2ea113:29:13)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at div (<anonymous>)
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at @radix-ui_react-select.js?v=ec2ea113:751:13
+    at div (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-QWNHNXK7.js?v=ec2ea113:39:15
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at @radix-ui_react-select.js?v=ec2ea113:294:58
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-BXHOL4OD.js?v=ec2ea113:258:22
+    at SelectPortal (<anonymous>)
+    at _c7 (select.tsx:73:6)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at CollectionProvider (chunk-QWNHNXK7.js?v=ec2ea113:29:13)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Warning: Encountered two children with the same key, `Hadejia`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Error Component Stack
+    at select (<anonymous>)
+    at chunk-LXTJ4TFU.js?v=ec2ea113:79:13
+    at chunk-LXTJ4TFU.js?v=ec2ea113:56:13
+    at chunk-PALV7G7K.js?v=ec2ea113:42:13
+    at chunk-CHVYRMJM.js?v=ec2ea113:37:20
+    at @radix-ui_react-select.js?v=ec2ea113:1125:13
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at Popper (chunk-6H7FDQS6.js?v=ec2ea113:1931:11)
+    at Select (@radix-ui_react-select.js?v=ec2ea113:82:5)
+    at div (<anonymous>)
+    at form.tsx:78:6
+    at Controller (chunk-CXJMC5RA.js?v=ec2ea113:298:35)
+    at FormField (form.tsx:35:6)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at form (<anonymous>)
+    at FormProvider (chunk-CXJMC5RA.js?v=ec2ea113:102:11)
+    at RegisterForm (register-form.tsx:35:40)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at div (<anonymous>)
+    at AuthLayout (auth-layout.tsx:9:38)
+    at Register (register.tsx:8:42)
+    at Route (wouter.js?v=ec2ea113:323:16)
+    at Switch (wouter.js?v=ec2ea113:379:17)
+    at Router (<anonymous>)
+    at WishlistProvider (use-wishlist.tsx:42:36)
+    at CartProvider (use-cart.tsx:44:32)
+    at AuthProvider (use-auth.tsx:36:32)
+    at Provider (chunk-CUI6LDBH.js?v=ec2ea113:22:15)
+    at TooltipProvider (@radix-ui_react-tooltip.js?v=ec2ea113:59:5)
+    at QueryClientProvider (@tanstack_react-query.js?v=ec2ea113:2805:3)
+    at App (<anonymous>)
+overrideMethod @ hook.js:608Understand this error
+firestore.ts:55 🔍 getUserProfile called with UID: "x3NVtIKOeMWaLunQjJzbVTGVymJ2"
+firestore.ts:57 📄 Looking for document: users/x3NVtIKOeMWaLunQjJzbVTGVymJ2
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.ts:30 🔥 Creating user profile for UID: x3NVtIKOeMWaLunQjJzbVTGVymJ2
+firestore.ts:31 📝 Profile data: Object
+firestore.ts:42 💾 Saving to Firestore: Object
+hook.js:608 Error loading cart items: FirebaseError: Missing or insufficient permissions.
+overrideMethod @ hook.js:608Understand this error
+firestore.ts:62 ✅ Profile found: Object
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.ts:44 ✅ User profile created successfully!
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=346Zghq_MqvS25dxOulUiziBHcw_jOZRhhg2ZCCkvls&SID=vEI8nwxjoOmq_ORgyvnyRw&RID=91112&TYPE=terminate&zx=wpe62f634u7i:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=vSRpD06BvVxjWzplc487AXwQzDtjfyrd6FPdAp_KH-0&SID=Caqq3AedvRjSVUTIfOrWfw&RID=40593&TYPE=terminate&zx=ze2cergq4or9:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+admin-login.tsx:25 Admin login page loaded
+firestore.ts:55 🔍 getUserProfile called with UID: "KR1KEw7zqQVCYHTragGGYpNgJh62"
+firestore.ts:57 📄 Looking for document: users/KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-login.tsx:36 🔥 Firebase Auth successful! User: Object
+admin-login.tsx:39 🔍 Checking for user profile in Firestore...
+firestore.ts:55 🔍 getUserProfile called with UID: "KR1KEw7zqQVCYHTragGGYpNgJh62"
+firestore.ts:57 📄 Looking for document: users/KR1KEw7zqQVCYHTragGGYpNgJh62
+hook.js:608 Error loading cart items: FirebaseError: Missing or insufficient permissions.
+overrideMethod @ hook.js:608Understand this error
+firestore.ts:62 ✅ Profile found: Object
+firestore.ts:62 ✅ Profile found: Object
+admin-login.tsx:41 📄 User profile found: Object
+admin-login.tsx:61 🔐 Checking admin access... Role: admin
+admin-login.tsx:63 ✅ Admin access granted!
+admin-dashboard.tsx:35 🔐 Admin Dashboard - userProfile effect triggered
+admin-dashboard.tsx:36 👤 User: KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-dashboard.tsx:37 📋 UserProfile: Object
+admin-dashboard.tsx:38 🎯 Role: customer
+admin-dashboard.tsx:44 ❌ Not admin role or userProfile not loaded yet
+admin-login.tsx:25 Admin login page loaded
+admin-login.tsx:36 🔥 Firebase Auth successful! User: Object
+admin-login.tsx:39 🔍 Checking for user profile in Firestore...
+firestore.ts:55 🔍 getUserProfile called with UID: "KR1KEw7zqQVCYHTragGGYpNgJh62"
+firestore.ts:57 📄 Looking for document: users/KR1KEw7zqQVCYHTragGGYpNgJh62
+firestore.ts:62 ✅ Profile found: Object
+admin-login.tsx:41 📄 User profile found: Object
+admin-login.tsx:61 🔐 Checking admin access... Role: admin
+admin-login.tsx:63 ✅ Admin access granted!
+admin-dashboard.tsx:35 🔐 Admin Dashboard - userProfile effect triggered
+admin-dashboard.tsx:36 👤 User: KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-dashboard.tsx:37 📋 UserProfile: Object
+admin-dashboard.tsx:38 🎯 Role: admin
+admin-dashboard.tsx:41 ✅ Admin role confirmed - loading merchants
+admin-dashboard.tsx:51 🔍 Loading merchants...
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:58 📊 Merchant data loaded:
+admin-dashboard.tsx:59 - All merchants: 0 Array(0)
+admin-dashboard.tsx:60 - Pending merchants: 0 Array(0)
+firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=fW3kiCDoC-HEy99CEHNc8nsmH0YhMashGdUYVuwa6LI&SID=PRFLGvdNq2ab6aGd9BfuFg&RID=91381&TYPE=terminate&zx=hjvat5c043pg:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+admin-dashboard.tsx:116 🔧 DEBUG BUTTON CLICKED
+admin-dashboard.tsx:117 👤 Current user: _UserImpl
+admin-dashboard.tsx:118 📋 Current userProfile: Object
+admin-dashboard.tsx:119 🎯 Admin role? true
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:128 📊 MANUAL TEST RESULTS:
+admin-dashboard.tsx:129 - All merchants: 0 Array(0)
+admin-dashboard.tsx:130 - Pending merchants: 0 Array(0)
