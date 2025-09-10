@@ -162,19 +162,35 @@ export const seedCategories = async (country: string): Promise<void> => {
  * Get categories for a specific country
  */
 export const getCategoriesByCountry = async (country: string): Promise<Category[]> => {
+  console.log(`🔍 getCategoriesByCountry called for: ${country}`);
+  
   const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+  // Remove orderBy for now to avoid index issues
   const q = query(
     categoriesRef,
     where("country", "==", country),
-    where("isActive", "==", true),
-    orderBy("name")
+    where("isActive", "==", true)
   );
   
+  console.log(`📝 Querying collection: ${CATEGORIES_COLLECTION} for country: ${country}`);
+  
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  } as Category));
+  
+  console.log(`📊 Found ${querySnapshot.size} categories for ${country}`);
+  
+  const categories = querySnapshot.docs.map(doc => {
+    const data = doc.data();
+    console.log(`📄 Category doc:`, { id: doc.id, ...data });
+    return {
+      id: doc.id,
+      ...data
+    } as Category;
+  });
+
+  console.log(`✅ Returning ${categories.length} categories for ${country}:`, categories);
+  
+  // Sort by name on the client side instead
+  return categories.sort((a, b) => a.name.localeCompare(b.name));
 };
 
 /**
