@@ -147,33 +147,62 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
 };
 
 export const approveMerchant = async (merchantId: string, adminUid: string): Promise<void> => {
-  const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
-  await updateDoc(docRef, {
-    approved: true,
-    approvedBy: adminUid,
-    approvedAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  });
-  
-  // Update user role to merchant
-  const merchantDoc = await getDoc(docRef);
-  if (merchantDoc.exists()) {
-    const merchantData = merchantDoc.data() as Merchant;
-    const userDocRef = doc(db, USERS_COLLECTION, merchantData.uid);
-    await updateDoc(userDocRef, {
-      role: "merchant",
+  try {
+    console.log(`🚀 Approving merchant ${merchantId} by admin ${adminUid}`);
+    
+    const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
+    console.log(`📄 Updating merchant document...`);
+    
+    await updateDoc(docRef, {
+      approved: true,
+      approvedBy: adminUid,
+      approvedAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
+    
+    console.log(`✅ Merchant document updated successfully`);
+    
+    // Update user role to merchant
+    console.log(`👤 Getting merchant data to update user role...`);
+    const merchantDoc = await getDoc(docRef);
+    if (merchantDoc.exists()) {
+      const merchantData = merchantDoc.data() as Merchant;
+      console.log(`👤 Updating user ${merchantData.uid} role to merchant...`);
+      
+      const userDocRef = doc(db, USERS_COLLECTION, merchantData.uid);
+      await updateDoc(userDocRef, {
+        role: "merchant",
+        updatedAt: new Date().toISOString(),
+      });
+      
+      console.log(`✅ User role updated to merchant successfully`);
+    } else {
+      console.error(`❌ Merchant document not found after update`);
+    }
+    
+    console.log(`🎉 Merchant approval completed successfully!`);
+  } catch (error) {
+    console.error(`❌ Error approving merchant:`, error);
+    throw error;
   }
 };
 
 export const rejectMerchant = async (merchantId: string, reason: string): Promise<void> => {
-  const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
-  await updateDoc(docRef, {
-    rejectedAt: new Date().toISOString(),
-    rejectionReason: reason,
-    updatedAt: new Date().toISOString(),
-  });
+  try {
+    console.log(`❌ Rejecting merchant ${merchantId} with reason: ${reason}`);
+    
+    const docRef = doc(db, MERCHANTS_COLLECTION, merchantId);
+    await updateDoc(docRef, {
+      rejectedAt: new Date().toISOString(),
+      rejectionReason: reason,
+      updatedAt: new Date().toISOString(),
+    });
+    
+    console.log(`✅ Merchant rejection completed successfully!`);
+  } catch (error) {
+    console.error(`❌ Error rejecting merchant:`, error);
+    throw error;
+  }
 };
 
 // Admin Operations
