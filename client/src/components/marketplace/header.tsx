@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package } from "lucide-react";
+import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package, CheckCircle, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,6 +17,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { signOutUser } from "@/lib/auth";
+import { getMerchantByUid } from "@/lib/firestore";
+import type { Merchant } from "@shared/schema";
 
 interface HeaderProps {
   searchQuery: string;
@@ -27,9 +29,33 @@ interface HeaderProps {
 
 export default function Header({ searchQuery, setSearchQuery, onSearch, onToggleSidebar }: HeaderProps) {
   const [location, navigate] = useLocation();
-  const { user, userProfile } = useAuth();
+  const { user, userProfile, refreshUserProfile } = useAuth();
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
+  const [merchantStatus, setMerchantStatus] = useState<Merchant | null>(null);
+
+  useEffect(() => {
+    const checkMerchantStatus = async () => {
+      if (user && userProfile?.role !== "merchant") {
+        try {
+          const merchant = await getMerchantByUid(user.uid);
+          if (merchant) {
+            setMerchantStatus(merchant);
+          }
+        } catch (error) {
+          // User hasn't applied to be a merchant yet
+          setMerchantStatus(null);
+        }
+      }
+    };
+
+    checkMerchantStatus();
+  }, [user, userProfile]);
+
+  const handleRefreshStatus = async () => {
+    await refreshUserProfile();
+    window.location.reload();
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,14 +152,35 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                         My Orders
                       </Link>
                     </DropdownMenuItem>
-                    {userProfile?.role === "merchant" && (
+                    {userProfile?.role === "merchant" ? (
                       <DropdownMenuItem asChild>
                         <Link href="/merchant">
                           <Package className="mr-2 h-4 w-4" />
                           Merchant Dashboard
                         </Link>
                       </DropdownMenuItem>
+                    ) : merchantStatus?.approved ? (
+                      <DropdownMenuItem onClick={handleRefreshStatus}>
+                        <CheckCircle className="mr-2 h-4 w-4 text-green-600" />
+                        Merchant Approved - Refresh Status
+                      </DropdownMenuItem>
+                    ) : merchantStatus && !merchantStatus.approved ? (
+                      <DropdownMenuItem disabled>
+                        <Clock className="mr-2 h-4 w-4 text-orange-600" />
+                        Merchant Application Pending
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem asChild>
+                        <Link href="/merchant-register">
+                          <Package className="mr-2 h-4 w-4" />
+                          Apply to be a Merchant
+                        </Link>
+                      </DropdownMenuItem>
                     )}
+                    <DropdownMenuItem onClick={handleRefreshStatus}>
+                      <Settings className="mr-2 h-4 w-4" />
+                      Refresh Account Status
+                    </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut}>

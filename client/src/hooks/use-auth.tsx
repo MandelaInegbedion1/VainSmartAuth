@@ -10,6 +10,7 @@ interface AuthContextType {
   userProfile: UserProfile | null;
   loading: boolean;
   initialized: boolean;
+  refreshUserProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -17,6 +18,7 @@ const AuthContext = createContext<AuthContextType>({
   userProfile: null,
   loading: true,
   initialized: false,
+  refreshUserProfile: async () => {},
 });
 
 export const useAuth = () => {
@@ -36,6 +38,19 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [initialized, setInitialized] = useState(false);
+
+  const refreshUserProfile = async () => {
+    if (user) {
+      try {
+        console.log("🔄 Refreshing user profile...");
+        const profile = await getUserProfile(user.uid);
+        setUserProfile(profile);
+        console.log("✅ User profile refreshed:", profile?.role);
+      } catch (error) {
+        console.error("Error refreshing user profile:", error);
+      }
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -79,6 +94,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     userProfile,
     loading,
     initialized,
+    refreshUserProfile,
   };
 
   return (
