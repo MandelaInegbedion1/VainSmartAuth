@@ -2,26 +2,27 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import ProductCard from "./product-card";
-import { getAllProducts, getFeaturedProducts } from "@/lib/firestore-products";
+import { getProductsByCountry, getFeaturedProductsByCountry } from "@/lib/firestore-products";
 import type { Product } from "@shared/schema";
 
 interface ProductGridProps {
   category: string;
   searchQuery: string;
   showFeaturedOnly?: boolean;
+  country?: string;
 }
 
-export default function ProductGrid({ category, searchQuery, showFeaturedOnly = false }: ProductGridProps) {
+export default function ProductGrid({ category, searchQuery, showFeaturedOnly = false, country = "Nigeria" }: ProductGridProps) {
   const [products, setProducts] = useState<Product[]>([]);
 
   // Query for products
   const { data: fetchedProducts, isLoading, error } = useQuery({
-    queryKey: ['products', category, searchQuery, showFeaturedOnly],
+    queryKey: ['products', category, searchQuery, showFeaturedOnly, country],
     queryFn: async () => {
       if (showFeaturedOnly) {
-        return getFeaturedProducts(12);
+        return getFeaturedProductsByCountry(country, 12);
       }
-      return getAllProducts(category === "all" ? undefined : category, searchQuery);
+      return getProductsByCountry(country, category === "all" ? undefined : category, searchQuery);
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
