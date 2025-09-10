@@ -100,23 +100,6 @@ export default function Homepage() {
 
             <Separator className="mb-8" />
 
-            {/* Featured Products Section - Show only on homepage */}
-            {showHeroBanner && !searchQuery.trim() && selectedCategory === "all" && (
-              <div className="mb-12">
-                <div className="mb-6">
-                  <h3 className="text-xl font-bold mb-2">Featured Products</h3>
-                  <p className="text-muted-foreground">
-                    Hand-picked products just for you
-                  </p>
-                </div>
-                <ProductGrid
-                  category="all"
-                  searchQuery=""
-                  showFeaturedOnly={true}
-                />
-                <Separator className="my-12" />
-              </div>
-            )}
 
             {/* All Products Grid */}
             <div className="mb-6">

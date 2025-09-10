@@ -28,14 +28,10 @@ export default function ProductGrid({ category, searchQuery, showFeaturedOnly = 
   });
 
   useEffect(() => {
-    console.log(`📋 ProductGrid - fetchedProducts:`, fetchedProducts);
     if (fetchedProducts) {
-      console.log(`📋 ProductGrid - Setting ${fetchedProducts.length} products in state`);
       setProducts(fetchedProducts);
     }
   }, [fetchedProducts]);
-
-  console.log(`📋 ProductGrid - Current state: isLoading=${isLoading}, error=${error}, products.length=${products.length}`);
 
   const handleProductClick = (productId: string) => {
     // TODO: Navigate to product detail page
@@ -60,7 +56,6 @@ export default function ProductGrid({ category, searchQuery, showFeaturedOnly = 
   }
 
   if (!products || products.length === 0) {
-    console.log(`📋 ProductGrid - Showing "No products found" message. products:`, products);
     return (
       <div className="text-center py-12">
         <div className="text-6xl mb-4">📦</div>
@@ -75,7 +70,6 @@ export default function ProductGrid({ category, searchQuery, showFeaturedOnly = 
     );
   }
 
-  console.log(`📋 ProductGrid - Rendering ${products.length} products`);
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
       {products.map((product) => (
