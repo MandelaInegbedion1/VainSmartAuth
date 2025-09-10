@@ -58,16 +58,16 @@ export const updateProduct = async (productId: string, product: Partial<InsertPr
 export const deleteProduct = async (productId: string): Promise<void> => {
   const docRef = doc(db, PRODUCTS_COLLECTION, productId);
   await updateDoc(docRef, {
-    status: "deleted",
+    deleted: true,
     updatedAt: new Date().toISOString(),
   });
 };
 
-// Restore a deleted product (change status from 'deleted' to 'draft')
+// Restore a deleted product (set deleted to false)
 export const restoreProduct = async (productId: string): Promise<void> => {
   const docRef = doc(db, PRODUCTS_COLLECTION, productId);
   await updateDoc(docRef, {
-    status: "draft",
+    deleted: false,
     updatedAt: new Date().toISOString(),
   });
 };
@@ -76,7 +76,7 @@ export const getProductsByMerchant = async (merchantId: string): Promise<Product
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("merchantId", "==", merchantId),
-    where("status", "in", ["active", "draft"])
+    where("deleted", "==", false)
   );
 
   const querySnapshot = await getDocs(q);
@@ -94,7 +94,7 @@ export const getDeletedProductsByMerchant = async (merchantId: string): Promise<
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("merchantId", "==", merchantId),
-    where("status", "==", "deleted")
+    where("deleted", "==", true)
   );
 
   const querySnapshot = await getDocs(q);
@@ -214,7 +214,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
   let q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
-    where("status", "==", "active")
+    where("deleted", "==", false)
   );
 
   if (categoryId && categoryId !== "all") {
@@ -222,7 +222,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
     q = query(
       collection(db, PRODUCTS_COLLECTION),
       where("country", "==", country),
-      where("status", "==", "active"),
+      where("deleted", "==", false),
       where("categoryId", "==", categoryId)
     );
   }
@@ -282,7 +282,7 @@ export const getFeaturedProductsByCountry = async (country: string, limitCount: 
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
-    where("status", "==", "active"),
+    where("deleted", "==", false),
     where("isFeatured", "==", true)
   );
 
@@ -319,7 +319,7 @@ export const getProductsByCategoryAndCountry = async (categoryId: string, countr
     collection(db, PRODUCTS_COLLECTION),
     where("categoryId", "==", categoryId),
     where("country", "==", country),
-    where("status", "==", "active"),
+    where("deleted", "==", false),
     orderBy("createdAt", "desc")
   );
 
