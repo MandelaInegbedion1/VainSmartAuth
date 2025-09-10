@@ -20,11 +20,10 @@ export const userProfileSchema = z.object({
 });
 
 // Merchant Registration Schema for Firestore
+// Document ID will be Firebase Auth UID
 export const merchantSchema = z.object({
-  id: z.string(), // Firestore document ID
-  uid: z.string(), // Firebase Auth UID of the user who registered
   businessName: z.string().min(1, "Business name is required"),
-  businessType: z.enum(["individual", "organization"]),
+  businessType: z.string().min(1, "Business type is required"),
   contactFirstName: z.string().min(1, "Contact first name is required"),
   contactLastName: z.string().min(1, "Contact last name is required"),
   email: z.string().email("Valid email is required"),
@@ -34,15 +33,9 @@ export const merchantSchema = z.object({
     bankName: z.string().min(1, "Bank name is required"),
     accountNumber: z.string().min(1, "Account number is required"),
     accountName: z.string().min(1, "Account name is required"),
-    routingNumber: z.string().optional(),
   }),
   approved: z.boolean().default(false),
-  approvedBy: z.string().optional(), // UID of admin who approved
-  approvedAt: z.string().optional(), // ISO date string
-  rejectedAt: z.string().optional(), // ISO date string
-  rejectionReason: z.string().optional(),
   createdAt: z.string(), // ISO date string
-  updatedAt: z.string(), // ISO date string
 });
 
 // Insert schemas for forms
@@ -54,15 +47,8 @@ export const insertUserProfileSchema = userProfileSchema.omit({
 });
 
 export const insertMerchantSchema = merchantSchema.omit({
-  id: true,
-  uid: true,
   approved: true,
-  approvedBy: true,
-  approvedAt: true,
-  rejectedAt: true,
-  rejectionReason: true,
   createdAt: true,
-  updatedAt: true,
 });
 
 // Types
