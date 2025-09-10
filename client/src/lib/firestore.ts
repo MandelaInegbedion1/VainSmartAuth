@@ -102,17 +102,17 @@ export const createMerchantApplication = async (uid: string, data: InsertMerchan
   return uid;
 };
 
-export const getMerchantByUid = async (uid: string): Promise<Merchant | null> => {
+export const getMerchantByUid = async (uid: string): Promise<(Merchant & { uid: string }) | null> => {
   const docRef = doc(db, MERCHANTS_COLLECTION, uid);
   const docSnap = await getDoc(docRef);
   
   if (docSnap.exists()) {
-    return docSnap.data() as Merchant;
+    return { uid, ...docSnap.data() } as (Merchant & { uid: string });
   }
   return null;
 };
 
-export const getPendingMerchants = async (): Promise<Merchant[]> => {
+export const getPendingMerchants = async (): Promise<(Merchant & { uid: string })[]> => {
   try {
     console.log("🔍 Querying pending merchants...");
     
@@ -124,7 +124,7 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
     const querySnapshot = await getDocs(q);
     console.log("📋 Query returned", querySnapshot.docs.length, "pending merchants");
     
-    const pending = querySnapshot.docs.map(doc => doc.data() as Merchant)
+    const pending = querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })))
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     
     console.log("✅ Pending merchants:", pending);
@@ -244,13 +244,13 @@ export const createAdminProfile = async (uid: string, email: string): Promise<vo
 };
 
 // Get all merchants (approved and pending)
-export const getAllMerchants = async (): Promise<Merchant[]> => {
+export const getAllMerchants = async (): Promise<(Merchant & { uid: string })[]> => {
   try {
     console.log("🔍 Loading all merchants...");
     const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
     
-    const merchants = querySnapshot.docs.map(doc => doc.data() as Merchant);
+    const merchants = querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })));
     
     console.log("📊 All merchants loaded:", merchants.length);
     

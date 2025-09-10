@@ -203,11 +203,11 @@ const { categories = [] } = useCategories(); // Use the hook properly
   const onSubmit = async (data: ProductFormData) => {
     console.log("📝 Form submitted with data:", data);
     
-    if (!merchant) {
-      console.log("❌ No merchant found:", merchant);
+    if (!merchant || !user) {
+      console.log("❌ No merchant or user found:", merchant, user);
       toast({
         title: "Error",
-        description: "Merchant information not found. Please try again.",
+        description: "Authentication or merchant information not found. Please try again.",
         variant: "destructive",
       });
       return;
@@ -237,7 +237,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
           : "https://images.unsplash.com/photo-1560472354-b43ff0c44a43?w=400&h=300&fit=crop", // Block blob URLs
         status: data.status,
         deleted: false, // Products are not deleted when created
-        merchantId: merchant.id,
+        merchantId: user.uid, // Use auth.uid as merchantId
         country: "Nigeria", // Default to Nigeria for now
         tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(Boolean) : [],
         isFeatured: data.isFeatured,

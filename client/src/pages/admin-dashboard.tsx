@@ -14,8 +14,8 @@ export default function AdminDashboard() {
   const [, navigate] = useLocation();
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
-  const [pendingMerchants, setPendingMerchants] = useState<Merchant[]>([]);
-  const [allMerchants, setAllMerchants] = useState<Merchant[]>([]);
+  const [pendingMerchants, setPendingMerchants] = useState<(Merchant & { uid: string })[]>([]);
+  const [allMerchants, setAllMerchants] = useState<(Merchant & { uid: string })[]>([]);
   const [isLoadingMerchants, setIsLoadingMerchants] = useState(true);
 
   useEffect(() => {
@@ -64,8 +64,7 @@ export default function AdminDashboard() {
         console.log(`Merchant ${index + 1}:`, {
           businessName: merchant.businessName,
           approved: merchant.approved,
-          rejectedAt: merchant.rejectedAt,
-          isPending: !merchant.approved && !merchant.rejectedAt
+          isPending: !merchant.approved
         });
       });
       
@@ -96,7 +95,7 @@ export default function AdminDashboard() {
   }
 
   const approvedMerchants = allMerchants.filter(m => m.approved);
-  const rejectedMerchants = allMerchants.filter(m => m.rejectedAt);
+  const rejectedMerchants = allMerchants.filter(m => false); // Simplified - no rejection tracking in current schema
 
   return (
     <div className="min-h-screen bg-background">
@@ -235,7 +234,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {pendingMerchants.map((merchant) => (
                     <MerchantApprovalCard
-                      key={merchant.id}
+                      key={merchant.uid}
                       merchant={merchant}
                       onUpdate={loadMerchants}
                     />

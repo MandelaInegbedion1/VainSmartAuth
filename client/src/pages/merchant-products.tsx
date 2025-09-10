@@ -64,15 +64,16 @@ export default function MerchantProducts() {
   };
 
   const loadProducts = async () => {
-    if (!merchant) return;
+    if (!merchant || !user) return;
     
     setIsLoading(true);
     try {
-      const merchantProducts = await getProductsByMerchant(merchant.id);
+      // Use auth.uid as merchantId
+      const merchantProducts = await getProductsByMerchant(user.uid);
       setProducts(merchantProducts);
       
       // Also load deleted products
-      const deletedMerchantProducts = await getDeletedProductsByMerchant(merchant.id);
+      const deletedMerchantProducts = await getDeletedProductsByMerchant(user.uid);
       setDeletedProducts(deletedMerchantProducts);
     } catch (error) {
       console.error("Error loading products:", error);

@@ -46,9 +46,9 @@ export default function MerchantDashboard() {
       const merchantData = await getMerchantByUid(user.uid);
       setMerchant(merchantData);
       
-      // Also load merchant's products
+      // Also load merchant's products using auth.uid as merchantId
       if (merchantData) {
-        loadProducts(merchantData.id);
+        loadProducts(user.uid);
       }
     } catch (error) {
       console.error("Error loading merchant data:", error);
@@ -87,9 +87,9 @@ export default function MerchantDashboard() {
         description: "Product has been successfully deleted.",
       });
       
-      // Reload products
-      if (merchant) {
-        loadProducts(merchant.id);
+      // Reload products using auth.uid as merchantId
+      if (merchant && user) {
+        loadProducts(user.uid);
       }
     } catch (error) {
       console.error("Error deleting product:", error);

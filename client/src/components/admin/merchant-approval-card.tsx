@@ -9,7 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import type { Merchant } from "@shared/schema";
 
 interface MerchantApprovalCardProps {
-  merchant: Merchant;
+  merchant: Merchant & { uid: string };
   onUpdate: () => void;
 }
 
@@ -23,7 +23,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
     
     setIsLoading(true);
     try {
-      await approveMerchant(merchant.id, user.uid);
+      await approveMerchant(merchant.uid, user.uid);
       toast({
         title: "Merchant approved",
         description: `${merchant.businessName} has been approved as a merchant.`,
@@ -50,7 +50,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
     
     setIsLoading(true);
     try {
-      await rejectMerchant(merchant.id, reason);
+      await rejectMerchant(merchant.uid, reason);
       toast({
         title: "Merchant rejected",
         description: `${merchant.businessName} application has been rejected.`,
@@ -121,9 +121,6 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
               <div>Bank: {merchant.bankAccountDetails.bankName || "Not provided"}</div>
               <div>Account: {merchant.bankAccountDetails.accountNumber || "Not provided"}</div>
               <div>Name: {merchant.bankAccountDetails.accountName || "Not provided"}</div>
-              {merchant.bankAccountDetails.routingNumber && (
-                <div>Routing: {merchant.bankAccountDetails.routingNumber}</div>
-              )}
             </div>
           ) : (
             <div className="text-sm text-muted-foreground ml-6">
@@ -138,7 +135,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             onClick={handleApprove}
             disabled={isLoading}
             className="flex-1"
-            data-testid={`button-approve-${merchant.id}`}
+            data-testid={`button-approve-${merchant.uid}`}
           >
             {isLoading ? (
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2" />
@@ -152,7 +149,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             disabled={isLoading}
             variant="destructive"
             className="flex-1"
-            data-testid={`button-reject-${merchant.id}`}
+            data-testid={`button-reject-${merchant.uid}`}
           >
             <X className="w-4 h-4 mr-2" />
             Reject
