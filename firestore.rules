@@ -10,7 +10,7 @@ service cloud.firestore {
     
     // Merchants collection - allow all authenticated users
     match /merchants/{merchantId} {
-      allow read, write, create: if request.auth != null;
+      allow read, write, create, list: if request.auth != null;
     }
     
     // Categories collection - allow anyone to read, authenticated to write

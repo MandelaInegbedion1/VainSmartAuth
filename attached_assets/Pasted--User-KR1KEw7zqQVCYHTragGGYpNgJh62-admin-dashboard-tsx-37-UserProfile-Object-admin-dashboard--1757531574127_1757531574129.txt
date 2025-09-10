@@ -1,0 +1,47 @@
+👤 User: KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-dashboard.tsx:37 📋 UserProfile: Object
+admin-dashboard.tsx:38 🎯 Role: admin
+admin-dashboard.tsx:41 ✅ Admin role confirmed - loading merchants
+admin-dashboard.tsx:51 🔍 Loading merchants...
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:58 📊 Merchant data loaded:
+admin-dashboard.tsx:59 - All merchants: 0 Array(0)
+admin-dashboard.tsx:60 - Pending merchants: 0 Array(0)
+firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=fW3kiCDoC-HEy99CEHNc8nsmH0YhMashGdUYVuwa6LI&SID=PRFLGvdNq2ab6aGd9BfuFg&RID=91381&TYPE=terminate&zx=hjvat5c043pg:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+admin-dashboard.tsx:116 🔧 DEBUG BUTTON CLICKED
+admin-dashboard.tsx:117 👤 Current user: _UserImpl
+admin-dashboard.tsx:118 📋 Current userProfile: Object
+admin-dashboard.tsx:119 🎯 Admin role? true
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:128 📊 MANUAL TEST RESULTS:
+admin-dashboard.tsx:129 - All merchants: 0 Array(0)
+admin-dashboard.tsx:130 - Pending merchants: 0 Array(0)
+firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?VER=8&database=projects%2Fvainsmart-736d6%2Fdatabases%2F(default)&gsessionid=ND_N0scVKV5MiZL8CXTCoL-nOb6qp2j3uRGrBIAeSB0&SID=W9xvaKPznkGG6Hxjix0Akw&RID=49296&TYPE=terminate&zx=pivgepwytgke:1  Failed to load resource: the server responded with a status of 400 ()Understand this error
+admin-dashboard.tsx:116 🔧 DEBUG BUTTON CLICKED
+admin-dashboard.tsx:117 👤 Current user: _UserImpl
+admin-dashboard.tsx:118 📋 Current userProfile: Object
+admin-dashboard.tsx:119 🎯 Admin role? true
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:128 📊 MANUAL TEST RESULTS:
+admin-dashboard.tsx:129 - All merchants: 0 Array(0)
+admin-dashboard.tsx:130 - Pending merchants: 0 Array(0)
+admin-dashboard.tsx:116 🔧 DEBUG BUTTON CLICKED
+admin-dashboard.tsx:117 👤 Current user: _UserImpl
+admin-dashboard.tsx:118 📋 Current userProfile: Object
+admin-dashboard.tsx:119 🎯 Admin role? true
+firestore.ts:117 🔍 Querying pending merchants...
+firestore.ts:249 🔍 Loading all merchants...
+firestore.ts:134 ❌ Error getting pending merchants: FirebaseError: Missing or insufficient permissions.
+firestore.ts:268 ❌ Error loading merchants: FirebaseError: Missing or insufficient permissions.
+admin-dashboard.tsx:128 📊 MANUAL TEST RESULTS:
+admin-dashboard.tsx:129 - All merchants: 0 Array(0)
+admin-dashboard.tsx:130 - Pending merchants: 0 Array(0)
