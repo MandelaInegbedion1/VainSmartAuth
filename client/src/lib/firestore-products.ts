@@ -339,6 +339,35 @@ export const getProductsByCategoryAndCountry = async (categoryId: string, countr
   return products;
 };
 
+/**
+ * Fetch products by category and country (user requested function)
+ */
+export const fetchProducts = async (categoryId: string, country: string) => {
+  try {
+    const productsRef = collection(db, PRODUCTS_COLLECTION);
+
+    const q = query(
+      productsRef,
+      where("categoryId", "==", categoryId),
+      where("country", "==", country)
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    const products = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    console.log("✅ Products fetched:", products);
+    return products;
+
+  } catch (error) {
+    console.error("❌ Error fetching products:", error);
+    return [];
+  }
+};
+
 // Legacy function for backward compatibility
 export const getProductsByCategory = async (category: string): Promise<Product[]> => {
   const country = "Nigeria"; // Default to Nigeria for backward compatibility
