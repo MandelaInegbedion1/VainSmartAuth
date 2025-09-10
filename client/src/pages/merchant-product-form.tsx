@@ -15,12 +15,22 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useCategories } from "@/hooks/use-categories";
 import { getMerchantByUid } from "@/lib/firestore";
+import { createProduct, updateProduct, getProduct } from "@/lib/firestore-products";
 import { insertProductSchema } from "@shared/schema";
-import type { Merchant, InsertProduct } from "@shared/schema";
+import type { Merchant, InsertProduct, Product } from "@shared/schema";
 
-// Extend the schema to include file uploads
-const productFormSchema = insertProductSchema.extend({
-  images: z.array(z.instanceof(File)).optional(),
+// Create a simplified form schema for the UI
+const productFormSchema = z.object({
+  name: z.string().min(1, "Product name is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.number().min(0, "Price must be positive"),
+  originalPrice: z.number().optional(),
+  categoryId: z.string().min(1, "Category is required"),
+  stock: z.number().min(0, "Stock must be positive"),
+  imageUrl: z.string().url("Valid image URL is required"),
+  status: z.enum(["active", "draft"]).default("active"),
+  tags: z.string().optional(),
+  isFeatured: z.boolean().default(false),
 });
 
 type ProductFormData = z.infer<typeof productFormSchema>;
@@ -32,9 +42,10 @@ export default function MerchantProductForm() {
   
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
-  const { data: categories = [] } = useCategories("Nigeria"); // Default to Nigeria for now
+const { categories = [] } = useCategories(); // Use the hook properly
   
   const [merchant, setMerchant] = useState<Merchant | null>(null);
+  const [existingProduct, setExistingProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
 
@@ -44,11 +55,13 @@ export default function MerchantProductForm() {
       name: "",
       description: "",
       price: 0,
+      originalPrice: 0,
+      categoryId: "",
       stock: 0,
-      category: "",
-      country: "Nigeria",
-      isActive: true,
-      images: [],
+      imageUrl: "",
+      status: "active",
+      tags: "",
+      isFeatured: false,
     },
   });
 
@@ -68,8 +81,11 @@ export default function MerchantProductForm() {
   useEffect(() => {
     if (user && userProfile?.role === "merchant") {
       loadMerchant();
+      if (isEdit && params?.id) {
+        loadExistingProduct(params.id);
+      }
     }
-  }, [user, userProfile]);
+  }, [user, userProfile, isEdit, params?.id]);
 
   const loadMerchant = async () => {
     if (!user) return;
@@ -87,19 +103,38 @@ export default function MerchantProductForm() {
     }
   };
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files || []);
-    if (files.length > 0) {
-      const newImages = [...uploadedImages, ...files].slice(0, 5); // Limit to 5 images
-      setUploadedImages(newImages);
-      form.setValue("images", newImages);
+  const loadExistingProduct = async (productId: string) => {
+    try {
+      const product = await getProduct(productId);
+      if (product) {
+        setExistingProduct(product);
+        // Populate form with existing product data
+        form.reset({
+          name: product.name,
+          description: product.description,
+          price: product.price,
+          originalPrice: product.originalPrice || 0,
+          categoryId: product.categoryId,
+          stock: product.stock,
+          imageUrl: product.imageUrl,
+          status: product.status as "active" | "draft",
+          tags: product.tags?.join(", ") || "",
+          isFeatured: product.isFeatured || false,
+        });
+      }
+    } catch (error) {
+      console.error("Error loading product:", error);
+      toast({
+        title: "Error loading product",
+        description: "There was an error loading the product data.",
+        variant: "destructive",
+      });
     }
   };
 
-  const removeImage = (index: number) => {
-    const newImages = uploadedImages.filter((_, i) => i !== index);
-    setUploadedImages(newImages);
-    form.setValue("images", newImages);
+  // Simple image URL handling
+  const handleImageUrlChange = (url: string) => {
+    form.setValue("imageUrl", url);
   };
 
   const onSubmit = async (data: ProductFormData) => {
@@ -114,15 +149,46 @@ export default function MerchantProductForm() {
 
     setIsLoading(true);
     try {
-      // TODO: Implement product creation/update with image upload
-      // This would typically involve uploading images to storage and saving product data
-      toast({
-        title: "Feature coming soon",
-        description: "Product creation/editing will be available in the next update.",
-        variant: "default",
-      });
+      // Find the selected category to get its name
+      const selectedCategory = categories.find(cat => cat.id === data.categoryId);
+      const categoryName = selectedCategory?.name || "Uncategorized";
       
-      // For now, just navigate back
+      // Prepare product data
+      const productData: InsertProduct = {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        originalPrice: data.originalPrice || data.price,
+        categoryId: data.categoryId,
+        categoryName: categoryName,
+        stock: data.stock,
+        imageUrl: data.imageUrl,
+        status: data.status,
+        merchantId: merchant.id,
+        country: "Nigeria", // Default to Nigeria for now
+        tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(Boolean) : [],
+        isFeatured: data.isFeatured,
+        rating: 0,
+        reviewCount: 0,
+      };
+
+      if (isEdit && existingProduct) {
+        // Update existing product
+        await updateProduct(existingProduct.id, productData);
+        toast({
+          title: "Product updated",
+          description: "Your product has been successfully updated.",
+        });
+      } else {
+        // Create new product
+        await createProduct(productData);
+        toast({
+          title: "Product created",
+          description: "Your product has been successfully created and is now live in the marketplace.",
+        });
+      }
+      
+      // Navigate back to products list
       navigate("/merchant/products");
     } catch (error) {
       console.error("Error saving product:", error);
@@ -216,7 +282,7 @@ export default function MerchantProductForm() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
-                      name="category"
+                      name="categoryId"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Category *</FormLabel>
@@ -241,7 +307,7 @@ export default function MerchantProductForm() {
 
                     <FormField
                       control={form.control}
-                      name="country"
+                      name="imageUrl"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Country *</FormLabel>
@@ -345,7 +411,7 @@ export default function MerchantProductForm() {
                           multiple
                           accept="image/*"
                           className="hidden"
-                          onChange={handleImageUpload}
+                          onChange={() => {}}
                         />
                       </label>
                     </div>
@@ -362,7 +428,7 @@ export default function MerchantProductForm() {
                           />
                           <button
                             type="button"
-                            onClick={() => removeImage(index)}
+                            onClick={() => {}}
                             className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             <X className="w-4 h-4" />
@@ -382,7 +448,7 @@ export default function MerchantProductForm() {
                 <CardContent>
                   <FormField
                     control={form.control}
-                    name="isActive"
+                    name="isFeatured"
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">

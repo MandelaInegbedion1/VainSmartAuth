@@ -1,0 +1,115 @@
+/ src/utils/seedCategories.js
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "../firebase"; // adjust path if needed
+
+const defaultCategories = [
+  "Electronics",
+  "Fashion",
+  "Home & Garden",
+  "Sports",
+  "Books",
+  "Beauty",
+  "Automotive",
+  "Food",
+  "Health",
+  "Services"
+];
+
+export async function seedCategories(country = "Nigeria") {
+  try {
+    for (const cat of defaultCategories) {
+      await addDoc(collection(db, "categories"), {
+        name: cat,
+        country,
+        createdAt: serverTimestamp()
+      });
+    }
+    console.log("✅ Categories seeded!");
+  } catch (err) {
+    console.error("❌ Error seeding categories:", err);
+  }
+}
+👉 Call this function once in App.js (then remove it after seeding, so it doesn’t duplicate).
+
+🔹 Step 2: Add Product (Merchant Dashboard)
+Paste this into your merchant dashboard page:
+
+javascript
+
+Copy code
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db, auth } from "../firebase"; // adjust path
+
+export async function addProduct(product) {
+  try {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Not authenticated");
+
+    await addDoc(collection(db, "products"), {
+      ...product,
+      merchantId: user.uid,
+      deleted: false,
+      createdAt: serverTimestamp()
+    });
+
+    console.log("✅ Product added!");
+  } catch (err) {
+    console.error("❌ Error adding product:", err);
+  }
+}
+product should include:
+
+js
+
+Copy code
+{
+  name: "iPhone 14",
+  description: "128GB, Midnight",
+  price: 1200,
+  categoryId: "electronicsDocId",
+  imageUrl: "https://..."
+}
+🔹 Step 3: Update or Soft Delete Product
+javascript
+
+Copy code
+import { doc, updateDoc } from "firebase/firestore";
+import { db } from "../firebase";
+
+export async function updateProduct(productId, updates) {
+  const productRef = doc(db, "products", productId);
+  await updateDoc(productRef, {
+    ...updates,
+    updatedAt: new Date()
+  });
+}
+
+export async function softDeleteProduct(productId) {
+  const productRef = doc(db, "products", productId);
+  await updateDoc(productRef, { deleted: true });
+}
+🔹 Step 4: Browse Products (Customer)
+javascript
+
+Copy code
+import { collection, query, where, getDocs } from "firebase/firestore";
+import { db } from "../firebase";
+
+export async function getProductsByCategory(categoryId) {
+  const q = query(
+    collection(db, "products"),
+    where("categoryId", "==", categoryId),
+    where("deleted", "==", false)
+  );
+
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+✅ With this setup:
+
+You seed categories (once).
+
+Merchants can add/update/delete products.
+
+Customers can browse by category.
+

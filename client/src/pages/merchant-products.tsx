@@ -7,8 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { useProducts } from "@/hooks/use-products";
 import { getMerchantByUid } from "@/lib/firestore";
+import { getProductsByMerchant, deleteProduct } from "@/lib/firestore-products";
 import type { Merchant, Product } from "@shared/schema";
 
 export default function MerchantProducts() {
@@ -16,15 +16,9 @@ export default function MerchantProducts() {
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  
-  // Get merchant's products using the existing products hook
-  const { products = [], isLoading: productsLoading } = useProducts(""); // Don't pass country to get all
-  
-  // Filter products for this merchant
-  const merchantProducts = products.filter(product => 
-    merchant ? product.merchantId === merchant.id : false
-  );
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -45,6 +39,12 @@ export default function MerchantProducts() {
     }
   }, [user, userProfile]);
 
+  useEffect(() => {
+    if (merchant) {
+      loadProducts();
+    }
+  }, [merchant]);
+
   const loadMerchant = async () => {
     if (!user) return;
     
@@ -61,12 +61,49 @@ export default function MerchantProducts() {
     }
   };
 
-  const filteredProducts = merchantProducts.filter((product: any) =>
+  const loadProducts = async () => {
+    if (!merchant) return;
+    
+    setIsLoading(true);
+    try {
+      const merchantProducts = await getProductsByMerchant(merchant.id);
+      setProducts(merchantProducts);
+    } catch (error) {
+      console.error("Error loading products:", error);
+      toast({
+        title: "Error loading products",
+        description: "There was an error loading your products.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string) => {
+    try {
+      await deleteProduct(productId);
+      toast({
+        title: "Product deleted",
+        description: "Product has been successfully deleted.",
+      });
+      loadProducts(); // Refresh the list
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      toast({
+        title: "Delete failed",
+        description: "There was an error deleting the product. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const filteredProducts = products.filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     product.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  if (loading || productsLoading) {
+  if (loading || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -153,21 +190,26 @@ export default function MerchantProducts() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProducts.map((product: any) => (
-                <ProductCard key={product.id} product={product} onEdit={() => navigate(`/merchant/products/${product.id}/edit`)} />
+              {filteredProducts.map((product) => (
+                <ProductCard 
+                  key={product.id} 
+                  product={product} 
+                  onEdit={() => navigate(`/merchant/products/${product.id}/edit`)}
+                  onDelete={() => handleDeleteProduct(product.id)}
+                />
               ))}
             </div>
           )}
 
           {/* Summary Stats */}
-          {merchantProducts.length > 0 && (
+          {products.length > 0 && (
             <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-muted-foreground">Total Products</p>
-                      <p className="text-2xl font-bold">{merchantProducts.length}</p>
+                      <p className="text-2xl font-bold">{products.length}</p>
                     </div>
                     <Package className="h-8 w-8 text-muted-foreground" />
                   </div>
@@ -178,7 +220,7 @@ export default function MerchantProducts() {
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm text-muted-foreground">Active Products</p>
-                      <p className="text-2xl font-bold">{merchantProducts.filter((p: any) => p.status === "active").length}</p>
+                      <p className="text-2xl font-bold">{products.filter((p) => p.status === "active").length}</p>
                     </div>
                     <Eye className="h-8 w-8 text-muted-foreground" />
                   </div>
@@ -190,8 +232,8 @@ export default function MerchantProducts() {
                     <div>
                       <p className="text-sm text-muted-foreground">Avg. Price</p>
                       <p className="text-2xl font-bold">
-                        ₦{merchantProducts.length > 0 
-                          ? Math.round(merchantProducts.reduce((sum: number, p: any) => sum + p.price, 0) / merchantProducts.length)
+                        ₦{products.length > 0 
+                          ? Math.round(products.reduce((sum: number, p) => sum + p.price, 0) / products.length)
                           : 0
                         }
                       </p>
@@ -210,21 +252,12 @@ export default function MerchantProducts() {
 
 // Product Card Component
 interface ProductCardProps {
-  product: any; // Use any for now since the Product type doesn't match the hook return
+  product: Product;
   onEdit: () => void;
+  onDelete: () => void;
 }
 
-function ProductCard({ product, onEdit }: ProductCardProps) {
-  const { toast } = useToast();
-
-  const handleDelete = () => {
-    // TODO: Implement product deletion
-    toast({
-      title: "Feature coming soon",
-      description: "Product deletion will be available in the next update.",
-      variant: "default",
-    });
-  };
+function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
 
   return (
     <Card className="overflow-hidden">
@@ -259,7 +292,7 @@ function ProductCard({ product, onEdit }: ProductCardProps) {
               <Button size="sm" variant="outline" onClick={onEdit} data-testid={`button-edit-${product.id}`}>
                 <Edit className="w-4 h-4" />
               </Button>
-              <Button size="sm" variant="outline" onClick={handleDelete} data-testid={`button-delete-${product.id}`}>
+              <Button size="sm" variant="outline" onClick={onDelete} data-testid={`button-delete-${product.id}`}>
                 <Trash2 className="w-4 h-4" />
               </Button>
             </div>
