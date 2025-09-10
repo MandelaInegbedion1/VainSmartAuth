@@ -27,7 +27,7 @@ const productFormSchema = z.object({
   originalPrice: z.number().optional(),
   categoryId: z.string().min(1, "Category is required"),
   stock: z.number().min(0, "Stock must be positive"),
-  imageUrl: z.string().min(1, "Image is required"),
+  imageUrl: z.string().optional(),
   status: z.enum(["active", "draft"]).default("active"),
   tags: z.string().optional(),
   isFeatured: z.boolean().default(false),
@@ -216,7 +216,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
         categoryId: data.categoryId,
         categoryName: categoryName,
         stock: data.stock,
-        imageUrl: data.imageUrl,
+        imageUrl: data.imageUrl || "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Use default image
         status: data.status,
         merchantId: merchant.id,
         country: "Nigeria", // Default to Nigeria for now
