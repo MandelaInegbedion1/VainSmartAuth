@@ -48,6 +48,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
   const [existingProduct, setExistingProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
@@ -135,6 +136,37 @@ const { categories = [] } = useCategories(); // Use the hook properly
   // Simple image URL handling
   const handleImageUrlChange = (url: string) => {
     form.setValue("imageUrl", url);
+  };
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files) return;
+
+    const newImages = Array.from(files).slice(0, 5 - uploadedImages.length);
+    setUploadedImages(prev => [...prev, ...newImages]);
+    
+    // Auto-set the first image as the product image URL
+    if (newImages.length > 0) {
+      const imageUrl = URL.createObjectURL(newImages[0]);
+      form.setValue("imageUrl", imageUrl);
+    }
+    
+    // Reset the input value so the same file can be selected again
+    event.target.value = '';
+  };
+
+  const removeImage = (index: number) => {
+    setUploadedImages(prev => {
+      const newImages = prev.filter((_, i) => i !== index);
+      // Update the form's imageUrl if we removed the primary image
+      if (index === 0 && newImages.length > 0) {
+        const imageUrl = URL.createObjectURL(newImages[0]);
+        form.setValue("imageUrl", imageUrl);
+      } else if (newImages.length === 0) {
+        form.setValue("imageUrl", "");
+      }
+      return newImages;
+    });
   };
 
   const onSubmit = async (data: ProductFormData) => {
@@ -310,24 +342,41 @@ const { categories = [] } = useCategories(); // Use the hook properly
                       name="imageUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Country *</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger data-testid="select-product-country">
-                                <SelectValue placeholder="Select country" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="Nigeria">Nigeria</SelectItem>
-                              <SelectItem value="Ghana">Ghana</SelectItem>
-                              <SelectItem value="Kenya">Kenya</SelectItem>
-                              <SelectItem value="South Africa">South Africa</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <FormLabel>Product Image URL (Optional)</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="https://example.com/image.jpg (or use upload above)"
+                              data-testid="input-product-image-url"
+                              {...field}
+                            />
+                          </FormControl>
+                          <div className="text-xs text-muted-foreground">
+                            You can enter an image URL or upload images above
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Country *</label>
+                      <Select value="Nigeria" disabled>
+                        <SelectTrigger data-testid="select-product-country">
+                          <SelectValue placeholder="Nigeria" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Nigeria">Nigeria</SelectItem>
+                          <SelectItem value="Ghana">Ghana</SelectItem>
+                          <SelectItem value="Kenya">Kenya</SelectItem>
+                          <SelectItem value="South Africa">South Africa</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <div className="text-xs text-muted-foreground">
+                        Currently set to Nigeria
+                      </div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -411,7 +460,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
                           multiple
                           accept="image/*"
                           className="hidden"
-                          onChange={() => {}}
+                          onChange={handleImageUpload}
                         />
                       </label>
                     </div>
@@ -428,7 +477,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
                           />
                           <button
                             type="button"
-                            onClick={() => {}}
+                            onClick={() => removeImage(index)}
                             className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                           >
                             <X className="w-4 h-4" />
