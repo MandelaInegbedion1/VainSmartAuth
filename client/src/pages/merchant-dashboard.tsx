@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Plus, Package, ShoppingBag, BarChart3, Settings } from "lucide-react";
+import { Plus, Package, ShoppingBag, BarChart3, Settings, Eye, Edit, Trash2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getMerchantByUid } from "@/lib/firestore";
-import type { Merchant } from "@shared/schema";
+import { getProductsByMerchant, deleteProduct, seedCategoriesForCountries } from "@/lib/firestore-products";
+import type { Merchant, Product } from "@shared/schema";
 
 export default function MerchantDashboard() {
   const [, navigate] = useLocation();
@@ -15,6 +16,8 @@ export default function MerchantDashboard() {
   const { toast } = useToast();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [isLoadingMerchant, setIsLoadingMerchant] = useState(true);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -42,6 +45,11 @@ export default function MerchantDashboard() {
     try {
       const merchantData = await getMerchantByUid(user.uid);
       setMerchant(merchantData);
+      
+      // Also load merchant's products
+      if (merchantData) {
+        loadProducts(merchantData.id);
+      }
     } catch (error) {
       console.error("Error loading merchant data:", error);
       toast({
@@ -51,6 +59,64 @@ export default function MerchantDashboard() {
       });
     } finally {
       setIsLoadingMerchant(false);
+    }
+  };
+
+  const loadProducts = async (merchantId: string) => {
+    setIsLoadingProducts(true);
+    try {
+      const merchantProducts = await getProductsByMerchant(merchantId);
+      setProducts(merchantProducts);
+    } catch (error) {
+      console.error("Error loading products:", error);
+      toast({
+        title: "Error loading products",
+        description: "There was an error loading your products.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingProducts(false);
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string) => {
+    try {
+      await deleteProduct(productId);
+      toast({
+        title: "Product deleted",
+        description: "Product has been successfully deleted.",
+      });
+      
+      // Reload products
+      if (merchant) {
+        loadProducts(merchant.id);
+      }
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      toast({
+        title: "Delete failed",
+        description: "There was an error deleting the product. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const initializeCategories = async () => {
+    try {
+      // Seed categories for key African countries
+      const countries = ["Nigeria", "Ghana", "Kenya", "South Africa"];
+      await seedCategoriesForCountries(countries);
+      toast({
+        title: "Categories initialized",
+        description: "Product categories have been set up for all countries.",
+      });
+    } catch (error) {
+      console.error("Error initializing categories:", error);
+      toast({
+        title: "Initialization failed",
+        description: "There was an error setting up categories.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -175,7 +241,107 @@ export default function MerchantDashboard() {
                 </CardDescription>
               </CardHeader>
             </Card>
+
+            <Card className="hover-elevate cursor-pointer" onClick={initializeCategories}>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Settings className="w-5 h-5 text-primary" />
+                  Setup Categories
+                </CardTitle>
+                <CardDescription>
+                  Initialize product categories for all countries
+                </CardDescription>
+              </CardHeader>
+            </Card>
           </div>
+
+          {/* Recent Products Section */}
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Package className="w-5 h-5 text-primary" />
+                    Your Products ({products.length})
+                  </CardTitle>
+                  <CardDescription>
+                    Recent products you've added to the marketplace
+                  </CardDescription>
+                </div>
+                <Button onClick={() => navigate("/merchant/products/new")} className="flex items-center gap-2">
+                  <Plus className="w-4 h-4" />
+                  Add Product
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {isLoadingProducts ? (
+                <div className="flex items-center justify-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                </div>
+              ) : products.length === 0 ? (
+                <div className="text-center py-8">
+                  <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-muted-foreground mb-2">No Products Yet</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Start by adding your first product to the marketplace
+                  </p>
+                  <Button onClick={() => navigate("/merchant/products/new")} className="flex items-center gap-2">
+                    <Plus className="w-4 h-4" />
+                    Add Your First Product
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {products.slice(0, 5).map((product) => (
+                    <div key={product.id} className="flex items-center justify-between p-4 border rounded-lg hover-elevate">
+                      <div className="flex items-center gap-4">
+                        <img 
+                          src={product.imageUrl} 
+                          alt={product.name}
+                          className="w-12 h-12 object-cover rounded-md"
+                        />
+                        <div>
+                          <h4 className="font-medium">{product.name}</h4>
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <span>${product.price}</span>
+                            <Badge variant={product.status === "active" ? "default" : "secondary"}>
+                              {product.status}
+                            </Badge>
+                            <span>•</span>
+                            <span>{product.categoryName}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button size="sm" variant="ghost" onClick={() => navigate(`/product/${product.id}`)}>
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => navigate(`/merchant/products/${product.id}/edit`)}>
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="ghost" 
+                          onClick={() => handleDeleteProduct(product.id)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                  {products.length > 5 && (
+                    <div className="text-center pt-4">
+                      <Button variant="outline" onClick={() => navigate("/merchant/products")}>
+                        View All Products ({products.length})
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           {/* Business Information */}
           <Card>
