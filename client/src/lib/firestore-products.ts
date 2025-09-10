@@ -32,6 +32,7 @@ export const createProduct = async (product: InsertProduct): Promise<string> => 
   try {
     const productData = {
       ...product,
+      deleted: false, // Ensure products are not deleted by default
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };

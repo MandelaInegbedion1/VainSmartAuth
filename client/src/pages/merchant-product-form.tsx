@@ -234,8 +234,9 @@ const { categories = [] } = useCategories(); // Use the hook properly
         stock: data.stock,
         imageUrl: (data.imageUrl && !data.imageUrl.startsWith("blob:")) 
           ? data.imageUrl 
-          : "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Block blob URLs
+          : "https://images.unsplash.com/photo-1560472354-b43ff0c44a43?w=400&h=300&fit=crop", // Block blob URLs
         status: data.status,
+        deleted: false, // Products are not deleted when created
         merchantId: merchant.id,
         country: "Nigeria", // Default to Nigeria for now
         tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(Boolean) : [],
