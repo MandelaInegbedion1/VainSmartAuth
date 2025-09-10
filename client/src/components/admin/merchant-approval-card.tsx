@@ -116,14 +116,20 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             <CreditCard className="w-4 h-4 text-muted-foreground" />
             Bank Account Details
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground ml-6">
-            <div>Bank: {merchant.bankAccountDetails.bankName}</div>
-            <div>Account: {merchant.bankAccountDetails.accountNumber}</div>
-            <div>Name: {merchant.bankAccountDetails.accountName}</div>
-            {merchant.bankAccountDetails.routingNumber && (
-              <div>Routing: {merchant.bankAccountDetails.routingNumber}</div>
-            )}
-          </div>
+          {merchant.bankAccountDetails ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-muted-foreground ml-6">
+              <div>Bank: {merchant.bankAccountDetails.bankName || "Not provided"}</div>
+              <div>Account: {merchant.bankAccountDetails.accountNumber || "Not provided"}</div>
+              <div>Name: {merchant.bankAccountDetails.accountName || "Not provided"}</div>
+              {merchant.bankAccountDetails.routingNumber && (
+                <div>Routing: {merchant.bankAccountDetails.routingNumber}</div>
+              )}
+            </div>
+          ) : (
+            <div className="text-sm text-muted-foreground ml-6">
+              Bank account details not provided
+            </div>
+          )}
         </div>
 
         {/* Actions */}
