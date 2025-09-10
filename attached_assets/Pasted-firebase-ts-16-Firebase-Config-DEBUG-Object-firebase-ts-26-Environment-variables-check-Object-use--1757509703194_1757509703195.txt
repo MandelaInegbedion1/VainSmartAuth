@@ -1,0 +1,52 @@
+firebase.ts:16 Firebase Config DEBUG: Object
+firebase.ts:26 Environment variables check: Object
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(0)
+use-categories.tsx:30 📊 useCategories - Is loading: true
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore-products.ts:165 🔍 getCategoriesByCountry called for: Nigeria
+firestore-products.ts:175 📝 Querying collection: categories for country: Nigeria
+firestore-products.ts:200 🛍️ getProductsByCountry called for country: Nigeria, category: undefined, search: 
+firestore-products.ts:219 📝 Executing query for products...
+vendors.bundle.js:2 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+firestore.ts:55 🔍 getUserProfile called with UID: "qTbTfK88kHPPCqkFQpNfGVF6qz72"
+firestore.ts:57 📄 Looking for document: users/qTbTfK88kHPPCqkFQpNfGVF6qz72
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(0)
+use-categories.tsx:30 📊 useCategories - Is loading: true
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+hook.js:608 Error loading cart items: FirebaseError: Missing or insufficient permissions.
+overrideMethod @ hook.js:608Understand this error
+firestore-products.ts:179 📊 Found 10 categories for Nigeria
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:183 📄 Category doc: Object
+firestore-products.ts:190 ✅ Returning 10 categories for Nigeria: Array(10)
+firestore-products.ts:221 📊 Found 1 products
+firestore-products.ts:225 📦 Product doc: Object
+firestore-products.ts:232 ✅ Mapped 1 products
+firestore-products.ts:253 🚀 Returning 1 products for Nigeria
+firestore.ts:62 ✅ Profile found: Object
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)
+firestore.ts:55 🔍 getUserProfile called with UID: "qTbTfK88kHPPCqkFQpNfGVF6qz72"
+firestore.ts:57 📄 Looking for document: users/qTbTfK88kHPPCqkFQpNfGVF6qz72
+blob:https://88f56f5b-cca8-499d-b7f6-da54eb32a877-00-h7nhb9y0ksak.spock.replit.dev/2095fcf5-0bca-4d5c-8d59-226e59d34681:1  Failed to load resource: net::ERR_FILE_NOT_FOUNDUnderstand this error
+firestore.ts:62 ✅ Profile found: Object
+use-categories.tsx:15 🏗️ useCategories - User country: Nigeria
+use-categories.tsx:29 📊 useCategories - Firestore categories: Array(10)
+use-categories.tsx:30 📊 useCategories - Is loading: false
+use-categories.tsx:31 📊 useCategories - Error: null
+use-categories.tsx:43 📋 useCategories - Final categories: Array(10)

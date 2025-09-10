@@ -265,20 +265,33 @@ export const getAllProducts = async (categoryFilter?: string, searchQuery?: stri
  * Get featured products by country
  */
 export const getFeaturedProductsByCountry = async (country: string, limitCount: number = 8): Promise<Product[]> => {
+  console.log(`⭐ getFeaturedProductsByCountry called for: ${country}, limit: ${limitCount}`);
+  
+  // Simplified query without orderBy to avoid index issues
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
     where("status", "==", "active"),
-    where("isFeatured", "==", true),
-    orderBy("createdAt", "desc"),
-    limit(limitCount)
+    where("isFeatured", "==", true)
   );
 
+  console.log(`⭐ Executing featured products query...`);
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
+  console.log(`⭐ Found ${querySnapshot.size} featured products`);
+  
+  let products = querySnapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Product));
+
+  // Sort by creation date on client side
+  products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  
+  // Apply limit on client side
+  const limitedProducts = products.slice(0, limitCount);
+  console.log(`⭐ Returning ${limitedProducts.length} featured products`);
+  
+  return limitedProducts;
 };
 
 // Legacy function for backward compatibility
