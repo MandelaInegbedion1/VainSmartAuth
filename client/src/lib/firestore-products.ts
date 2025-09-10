@@ -319,15 +319,24 @@ export const getProductsByCategoryAndCountry = async (categoryId: string, countr
     collection(db, PRODUCTS_COLLECTION),
     where("categoryId", "==", categoryId),
     where("country", "==", country),
-    where("deleted", "==", false),
-    orderBy("createdAt", "desc")
+    where("deleted", "==", false)
   );
 
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
+  let products = querySnapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Product));
+
+  // Sort on client side to avoid index issues
+  products.sort((a, b) => {
+    if (a.isFeatured !== b.isFeatured) {
+      return b.isFeatured ? 1 : -1;
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+
+  return products;
 };
 
 // Legacy function for backward compatibility

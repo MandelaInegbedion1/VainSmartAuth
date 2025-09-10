@@ -25,7 +25,7 @@ const productFormSchema = z.object({
   description: z.string().min(1, "Description is required"),
   price: z.number().min(0, "Price must be positive"),
   originalPrice: z.number().optional(),
-  categoryId: z.string().optional(),
+  categoryId: z.string().min(1, "Category selection is required"),
   stock: z.number().min(0, "Stock must be positive"),
   imageUrl: z.string().optional(),
   status: z.enum(["active", "draft"]).default("active"),
