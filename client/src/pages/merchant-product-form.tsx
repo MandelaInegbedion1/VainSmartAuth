@@ -27,7 +27,7 @@ const productFormSchema = z.object({
   originalPrice: z.number().optional(),
   categoryId: z.string().min(1, "Category is required"),
   stock: z.number().min(0, "Stock must be positive"),
-  imageUrl: z.string().url("Valid image URL is required"),
+  imageUrl: z.string().min(1, "Image is required"),
   status: z.enum(["active", "draft"]).default("active"),
   tags: z.string().optional(),
   isFeatured: z.boolean().default(false),
@@ -152,9 +152,10 @@ const { categories = [] } = useCategories(); // Use the hook properly
     
     // Auto-set the first image as the product image URL
     if (newImages.length > 0) {
-      const imageUrl = URL.createObjectURL(newImages[0]);
-      form.setValue("imageUrl", imageUrl);
-      console.log("Set image URL:", imageUrl);
+      // Use a placeholder URL for now - in a real app, you'd upload to cloud storage
+      const placeholderUrl = `https://via.placeholder.com/400x300.png?text=${encodeURIComponent(newImages[0].name)}`;
+      form.setValue("imageUrl", placeholderUrl);
+      console.log("Set placeholder image URL:", placeholderUrl);
     }
     
     // Reset the input value so the same file can be selected again
@@ -176,8 +177,8 @@ const { categories = [] } = useCategories(); // Use the hook properly
       const newImages = prev.filter((_, i) => i !== index);
       // Update the form's imageUrl if we removed the primary image
       if (index === 0 && newImages.length > 0) {
-        const imageUrl = URL.createObjectURL(newImages[0]);
-        form.setValue("imageUrl", imageUrl);
+        const placeholderUrl = `https://via.placeholder.com/400x300.png?text=${encodeURIComponent(newImages[0].name)}`;
+        form.setValue("imageUrl", placeholderUrl);
       } else if (newImages.length === 0) {
         form.setValue("imageUrl", "");
       }
