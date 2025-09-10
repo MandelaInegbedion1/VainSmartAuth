@@ -52,11 +52,38 @@ export const deleteProduct = async (productId: string): Promise<void> => {
   });
 };
 
+// Restore a deleted product (change status from 'deleted' to 'draft')
+export const restoreProduct = async (productId: string): Promise<void> => {
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    status: "draft",
+    updatedAt: new Date().toISOString(),
+  });
+};
+
 export const getProductsByMerchant = async (merchantId: string): Promise<Product[]> => {
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("merchantId", "==", merchantId),
     where("status", "in", ["active", "draft"])
+  );
+
+  const querySnapshot = await getDocs(q);
+  const products = querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Product));
+  
+  // Sort by updatedAt in memory (newest first)
+  return products.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+};
+
+// Get deleted products by merchant (for restore functionality)
+export const getDeletedProductsByMerchant = async (merchantId: string): Promise<Product[]> => {
+  const q = query(
+    collection(db, PRODUCTS_COLLECTION),
+    where("merchantId", "==", merchantId),
+    where("status", "==", "deleted")
   );
 
   const querySnapshot = await getDocs(q);

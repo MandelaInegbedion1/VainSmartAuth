@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getMerchantByUid } from "@/lib/firestore";
-import { getProductsByMerchant, deleteProduct } from "@/lib/firestore-products";
+import { getProductsByMerchant, deleteProduct, getDeletedProductsByMerchant, restoreProduct } from "@/lib/firestore-products";
 import type { Merchant, Product } from "@shared/schema";
 
 export default function MerchantProducts() {
@@ -17,8 +17,10 @@ export default function MerchantProducts() {
   const { toast } = useToast();
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [deletedProducts, setDeletedProducts] = useState<Product[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [showDeleted, setShowDeleted] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -68,6 +70,10 @@ export default function MerchantProducts() {
     try {
       const merchantProducts = await getProductsByMerchant(merchant.id);
       setProducts(merchantProducts);
+      
+      // Also load deleted products
+      const deletedMerchantProducts = await getDeletedProductsByMerchant(merchant.id);
+      setDeletedProducts(deletedMerchantProducts);
     } catch (error) {
       console.error("Error loading products:", error);
       toast({
@@ -98,7 +104,25 @@ export default function MerchantProducts() {
     }
   };
 
-  const filteredProducts = products.filter((product) =>
+  const handleRestoreProduct = async (productId: string) => {
+    try {
+      await restoreProduct(productId);
+      toast({
+        title: "Product restored",
+        description: "Product has been successfully restored to draft status.",
+      });
+      loadProducts(); // Refresh the list
+    } catch (error) {
+      console.error("Error restoring product:", error);
+      toast({
+        title: "Restore failed",
+        description: "There was an error restoring the product. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const filteredProducts = (showDeleted ? deletedProducts : products).filter((product) =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     product.description.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -158,9 +182,18 @@ export default function MerchantProducts() {
                     data-testid="input-search-products"
                   />
                 </div>
-                <Button variant="outline" size="sm">
-                  <Filter className="w-4 h-4 mr-2" />
-                  Filters
+                <Button 
+                  variant={showDeleted ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setShowDeleted(!showDeleted)}
+                  data-testid="button-toggle-deleted"
+                >
+                  {showDeleted ? "Show Active" : "Show Deleted"} 
+                  {deletedProducts.length > 0 && (
+                    <Badge variant={showDeleted ? "secondary" : "destructive"} className="ml-2">
+                      {deletedProducts.length}
+                    </Badge>
+                  )}
                 </Button>
               </div>
             </CardContent>
@@ -196,6 +229,8 @@ export default function MerchantProducts() {
                   product={product} 
                   onEdit={() => navigate(`/merchant/products/${product.id}/edit`)}
                   onDelete={() => handleDeleteProduct(product.id)}
+                  onRestore={showDeleted ? () => handleRestoreProduct(product.id) : undefined}
+                  isDeleted={showDeleted}
                 />
               ))}
             </div>
@@ -255,9 +290,11 @@ interface ProductCardProps {
   product: Product;
   onEdit: () => void;
   onDelete: () => void;
+  onRestore?: () => void;
+  isDeleted?: boolean;
 }
 
-function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
+function ProductCard({ product, onEdit, onDelete, onRestore, isDeleted = false }: ProductCardProps) {
 
   return (
     <Card className="overflow-hidden">
@@ -274,9 +311,15 @@ function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
           </div>
         )}
         <div className="absolute top-2 right-2 flex gap-2">
-          <Badge variant={product.status === "active" ? "default" : "secondary"}>
-            {product.status === "active" ? "Active" : "Inactive"}
-          </Badge>
+          {isDeleted ? (
+            <Badge variant="destructive">
+              Deleted
+            </Badge>
+          ) : (
+            <Badge variant={product.status === "active" ? "default" : "secondary"}>
+              {product.status === "active" ? "Active" : "Draft"}
+            </Badge>
+          )}
         </div>
       </div>
       <CardContent className="p-4">
@@ -289,12 +332,20 @@ function ProductCard({ product, onEdit, onDelete }: ProductCardProps) {
               <p className="text-xs text-muted-foreground">Stock: {product.stock}</p>
             </div>
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={onEdit} data-testid={`button-edit-${product.id}`}>
-                <Edit className="w-4 h-4" />
-              </Button>
-              <Button size="sm" variant="outline" onClick={onDelete} data-testid={`button-delete-${product.id}`}>
-                <Trash2 className="w-4 h-4" />
-              </Button>
+              {!isDeleted && (
+                <Button size="sm" variant="outline" onClick={onEdit} data-testid={`button-edit-${product.id}`}>
+                  <Edit className="w-4 h-4" />
+                </Button>
+              )}
+              {isDeleted && onRestore ? (
+                <Button size="sm" variant="default" onClick={onRestore} data-testid={`button-restore-${product.id}`}>
+                  Restore
+                </Button>
+              ) : (
+                <Button size="sm" variant="outline" onClick={onDelete} data-testid={`button-delete-${product.id}`}>
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              )}
             </div>
           </div>
         </div>
