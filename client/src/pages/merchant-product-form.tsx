@@ -91,11 +91,25 @@ const { categories = [] } = useCategories(); // Use the hook properly
   const loadMerchant = async () => {
     if (!user) return;
     
+    console.log("🔍 DEBUG: loadMerchant called");
+    console.log("👤 DEBUG: Current user:", user.uid);
+    console.log("📋 DEBUG: User profile:", userProfile);
+    
     try {
       const merchantData = await getMerchantByUid(user.uid);
+      console.log("🏪 DEBUG: Merchant data found:", merchantData);
       setMerchant(merchantData);
+      
+      if (!merchantData) {
+        console.log("❌ DEBUG: No merchant data found for UID:", user.uid);
+        toast({
+          title: "Merchant registration required",
+          description: "You need to complete merchant registration first.",
+          variant: "destructive",
+        });
+      }
     } catch (error) {
-      console.error("Error loading merchant data:", error);
+      console.error("❌ DEBUG: Error loading merchant data:", error);
       toast({
         title: "Error loading data",
         description: "There was an error loading your merchant information.",
