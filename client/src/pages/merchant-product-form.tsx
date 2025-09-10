@@ -139,9 +139,14 @@ const { categories = [] } = useCategories(); // Use the hook properly
   };
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("File input changed!", event.target.files);
     const files = event.target.files;
-    if (!files) return;
+    if (!files || files.length === 0) {
+      console.log("No files selected");
+      return;
+    }
 
+    console.log("Files selected:", files.length);
     const newImages = Array.from(files).slice(0, 5 - uploadedImages.length);
     setUploadedImages(prev => [...prev, ...newImages]);
     
@@ -149,10 +154,21 @@ const { categories = [] } = useCategories(); // Use the hook properly
     if (newImages.length > 0) {
       const imageUrl = URL.createObjectURL(newImages[0]);
       form.setValue("imageUrl", imageUrl);
+      console.log("Set image URL:", imageUrl);
     }
     
     // Reset the input value so the same file can be selected again
     event.target.value = '';
+  };
+
+  const triggerFileUpload = () => {
+    console.log("Button clicked, triggering file upload");
+    const fileInput = document.getElementById("image-upload") as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    } else {
+      console.log("File input not found!");
+    }
   };
 
   const removeImage = (index: number) => {
@@ -449,8 +465,13 @@ const { categories = [] } = useCategories(); // Use the hook properly
                           Support for PNG, JPG, WEBP. Max 5 images.
                         </p>
                       </div>
-                      <label htmlFor="image-upload" className="inline-block mt-4">
-                        <Button type="button" variant="outline" className="cursor-pointer">
+                      <div className="mt-4">
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={triggerFileUpload}
+                          className="cursor-pointer"
+                        >
                           <Upload className="w-4 h-4 mr-2" />
                           Choose Images
                         </Button>
@@ -459,10 +480,10 @@ const { categories = [] } = useCategories(); // Use the hook properly
                           type="file"
                           multiple
                           accept="image/*"
-                          className="hidden"
+                          style={{ display: 'none' }}
                           onChange={handleImageUpload}
                         />
-                      </label>
+                      </div>
                     </div>
                   </div>
 
