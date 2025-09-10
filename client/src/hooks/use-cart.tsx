@@ -61,11 +61,15 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         setCartItems(items);
       } catch (error) {
         console.error("Error loading cart items:", error);
-        toast({
-          title: "Error",
-          description: "Failed to load cart items",
-          variant: "destructive",
-        });
+        // Don't show cart loading errors to admin users
+        const isCurrentlyOnAdminPage = window.location.pathname.startsWith('/admin');
+        if (!isCurrentlyOnAdminPage) {
+          toast({
+            title: "Error",
+            description: "Failed to load cart items",
+            variant: "destructive",
+          });
+        }
       } finally {
         setLoading(false);
       }

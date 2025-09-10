@@ -114,6 +114,42 @@ export default function AdminDashboard() {
             <div className="flex gap-2">
               <Button 
                 onClick={async () => {
+                  console.log("🔧 DEBUG BUTTON CLICKED");
+                  console.log("👤 Current user:", user);
+                  console.log("📋 Current userProfile:", userProfile);
+                  console.log("🎯 Admin role?", userProfile?.role === "admin");
+                  
+                  // Test merchant loading
+                  try {
+                    const [pending, all] = await Promise.all([
+                      getPendingMerchants(),
+                      getAllMerchants()
+                    ]);
+                    
+                    console.log("📊 MANUAL TEST RESULTS:");
+                    console.log("- All merchants:", all.length, all);
+                    console.log("- Pending merchants:", pending.length, pending);
+                    
+                    toast({
+                      title: "Debug Complete",
+                      description: `Found ${all.length} total, ${pending.length} pending merchants. Check console for details.`,
+                    });
+                  } catch (error) {
+                    console.error("❌ Manual test failed:", error);
+                    toast({
+                      title: "Debug Failed",
+                      description: "Check console for error details",
+                      variant: "destructive",
+                    });
+                  }
+                }} 
+                variant="secondary"
+                size="sm"
+              >
+                🔧 Debug Merchants
+              </Button>
+              <Button 
+                onClick={async () => {
                   try {
                     await auth.signOut();
                     toast({

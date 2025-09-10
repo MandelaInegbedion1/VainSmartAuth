@@ -270,15 +270,31 @@ export const createAdminProfile = async (uid: string, email: string): Promise<vo
 // Get all merchants (approved and pending)
 export const getAllMerchants = async (): Promise<Merchant[]> => {
   try {
+    console.log("🔍 Loading all merchants...");
     const q = query(collection(db, MERCHANTS_COLLECTION), orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
     
-    return querySnapshot.docs.map(doc => ({ 
+    const merchants = querySnapshot.docs.map(doc => ({ 
       id: doc.id, 
       ...doc.data() 
     } as Merchant));
+    
+    console.log("📊 All merchants loaded:", merchants.length);
+    
+    // Debug each merchant's status
+    merchants.forEach((merchant, index) => {
+      console.log(`Merchant ${index + 1}:`, {
+        id: merchant.id,
+        businessName: merchant.businessName,
+        approved: merchant.approved,
+        rejectedAt: merchant.rejectedAt,
+        isPending: merchant.approved === false && !merchant.rejectedAt
+      });
+    });
+    
+    return merchants;
   } catch (error) {
-    console.log('📝 No merchants found (collection may not exist yet)');
+    console.log('❌ Error loading merchants:', error);
     return [];
   }
 };
