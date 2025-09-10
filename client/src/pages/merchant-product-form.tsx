@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { useCategories } from "@/hooks/use-categories";
 import { getMerchantByUid } from "@/lib/firestore";
-import { createProduct, updateProduct, getProduct } from "@/lib/firestore-products";
+import { createProduct, updateProduct, getProduct, fixCorruptedProduct } from "@/lib/firestore-products";
 import { insertProductSchema } from "@shared/schema";
 import type { Merchant, InsertProduct, Product } from "@shared/schema";
 
@@ -306,6 +306,34 @@ const { categories = [] } = useCategories(); // Use the hook properly
                 {isEdit ? "Update your product details" : "Create a new product listing for your store"}
               </p>
             </div>
+          </div>
+
+          {/* Temporary Fix Button - Remove after fixing */}
+          <div className="mb-6">
+            <Button 
+              type="button"
+              variant="destructive"
+              onClick={async () => {
+                try {
+                  await fixCorruptedProduct();
+                  toast({
+                    title: "Success",
+                    description: "Corrupted product data has been fixed!",
+                  });
+                } catch (error) {
+                  toast({
+                    title: "Error", 
+                    description: "Failed to fix product data. Check console for details.",
+                    variant: "destructive",
+                  });
+                }
+              }}
+            >
+              🔧 Fix Corrupted Product Data (Click Once)
+            </Button>
+            <p className="text-xs text-muted-foreground mt-1">
+              Click this button once to fix the old product with wrong category data
+            </p>
           </div>
 
           <Form {...form}>

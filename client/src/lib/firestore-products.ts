@@ -446,3 +446,22 @@ export const isInWishlist = async (userId: string, productId: string): Promise<b
   const querySnapshot = await getDocs(q);
   return !querySnapshot.empty;
 };
+
+// Fix corrupted product data
+export const fixCorruptedProduct = async (): Promise<void> => {
+  console.log("🔧 Fixing corrupted product data...");
+  try {
+    const productId = "VGflhlD5ZJ09EEVaF4Uh";
+    
+    await updateProduct(productId, {
+      categoryId: "URFuJCxq6BUsHIpd2NTl", // Correct Electronics category ID
+      categoryName: "Electronics", // Correct category name
+      imageUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Fix blob URL
+    });
+    
+    console.log("✅ Corrupted product fixed successfully!");
+  } catch (error) {
+    console.error("❌ Error fixing corrupted product:", error);
+    throw error;
+  }
+};
