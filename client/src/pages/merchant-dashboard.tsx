@@ -118,10 +118,10 @@ export default function MerchantDashboard() {
       });
     } catch (error) {
       console.error("❌ Error initializing categories:", error);
-      console.error("Error details:", error.message);
+      console.error("Error details:", (error as Error).message);
       toast({
         title: "Initialization failed",
-        description: `Error: ${error.message || "Unknown error occurred"}`,
+        description: `Error: ${(error as Error).message || "Unknown error occurred"}`,
         variant: "destructive",
       });
     }
