@@ -103,18 +103,25 @@ export default function MerchantDashboard() {
 
   const initializeCategories = async () => {
     try {
+      console.log("🚀 Starting category initialization...");
+      
       // Seed categories for key African countries
       const countries = ["Nigeria", "Ghana", "Kenya", "South Africa"];
+      console.log("📍 Countries to seed:", countries);
+      
       await seedCategoriesForCountries(countries);
+      console.log("✅ Categories seeded successfully!");
+      
       toast({
         title: "Categories initialized",
         description: "Product categories have been set up for all countries.",
       });
     } catch (error) {
-      console.error("Error initializing categories:", error);
+      console.error("❌ Error initializing categories:", error);
+      console.error("Error details:", error.message);
       toast({
         title: "Initialization failed",
-        description: "There was an error setting up categories.",
+        description: `Error: ${error.message || "Unknown error occurred"}`,
         variant: "destructive",
       });
     }

@@ -121,32 +121,41 @@ export const getProduct = async (productId: string): Promise<Product | null> => 
  * Seed categories for a specific country
  */
 export const seedCategories = async (country: string): Promise<void> => {
+  console.log(`🌱 Starting to seed categories for ${country}...`);
+  
   const batch = writeBatch(db);
   const categoriesRef = collection(db, CATEGORIES_COLLECTION);
 
   // Check if categories already exist for this country
+  console.log(`🔍 Checking existing categories for ${country}...`);
   const existingQuery = query(categoriesRef, where("country", "==", country));
   const existingDocs = await getDocs(existingQuery);
   
   if (existingDocs.size > 0) {
-    console.log(`Categories already exist for ${country}`);
+    console.log(`⚠️ Categories already exist for ${country} (${existingDocs.size} found)`);
     return;
   }
 
+  console.log(`📦 Adding ${categories.length} categories for ${country}...`);
+  
   // Add all 10 categories for this country
   for (const categoryName of categories) {
     const categoryDoc = doc(categoriesRef);
-    batch.set(categoryDoc, {
+    const categoryData = {
       name: categoryName,
       country: country,
       description: `${categoryName} products available in ${country}`,
       isActive: true,
       createdAt: new Date().toISOString(),
-    });
+    };
+    
+    console.log(`📝 Adding category: ${categoryName} for ${country}`);
+    batch.set(categoryDoc, categoryData);
   }
 
+  console.log(`💾 Committing batch write for ${country}...`);
   await batch.commit();
-  console.log(`Seeded ${categories.length} categories for ${country}`);
+  console.log(`✅ Successfully seeded ${categories.length} categories for ${country}`);
 };
 
 /**
