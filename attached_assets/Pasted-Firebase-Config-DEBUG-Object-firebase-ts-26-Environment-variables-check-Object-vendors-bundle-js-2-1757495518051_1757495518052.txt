@@ -1,0 +1,65 @@
+Firebase Config DEBUG: Object
+firebase.ts:26 Environment variables check: Object
+vendors.bundle.js:2 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+firestore.ts:55 🔍 getUserProfile called with UID: "KR1KEw7zqQVCYHTragGGYpNgJh62"
+firestore.ts:57 📄 Looking for document: users/KR1KEw7zqQVCYHTragGGYpNgJh62
+hook.js:608 Error loading cart items: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=ClJwcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL2NhcnRfaXRlbXMvaW5kZXhlcy9fEAEaCgoGdXNlcklkEAEaDQoJY3JlYXRlZEF0EAIaDAoIX19uYW1lX18QAg
+overrideMethod @ hook.js:608Understand this error
+hook.js:608 Error loading wishlist items: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=ClBwcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL3dpc2hsaXN0L2luZGV4ZXMvXxABGgoKBnVzZXJJZBABGg0KCWNyZWF0ZWRBdBACGgwKCF9fbmFtZV9fEAI
+overrideMethod @ hook.js:608Understand this error
+firestore.ts:62 ✅ Profile found: Object
+admin-dashboard.tsx:35 🔐 Admin Dashboard - userProfile effect triggered
+admin-dashboard.tsx:36 👤 User: KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-dashboard.tsx:37 📋 UserProfile: Object
+admin-dashboard.tsx:38 🎯 Role: admin
+admin-dashboard.tsx:41 ✅ Admin role confirmed - loading merchants
+admin-dashboard.tsx:51 🔍 Loading merchants...
+firestore.ts:119 🔍 Querying pending merchants...
+firestore.ts:273 🔍 Loading all merchants...
+firestore.ts:55 🔍 getUserProfile called with UID: "KR1KEw7zqQVCYHTragGGYpNgJh62"
+firestore.ts:57 📄 Looking for document: users/KR1KEw7zqQVCYHTragGGYpNgJh62
+firestore.ts:144 ❌ Error getting pending merchants: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=ClFwcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21lcmNoYW50cy9pbmRleGVzL18QARoMCghhcHByb3ZlZBABGg0KCWNyZWF0ZWRBdBACGgwKCF9fbmFtZV9fEAI
+firestore.ts:62 ✅ Profile found: Object
+firestore.ts:282 📊 All merchants loaded: 3
+firestore.ts:286 Merchant 1: Object
+firestore.ts:286 Merchant 2: Object
+firestore.ts:286 Merchant 3: Object
+admin-dashboard.tsx:58 📊 Merchant data loaded:
+admin-dashboard.tsx:59 - All merchants: 3 Array(3)
+admin-dashboard.tsx:60 - Pending merchants: 0 Array(0)
+admin-dashboard.tsx:64 Merchant 1: Object
+admin-dashboard.tsx:64 Merchant 2: Object
+admin-dashboard.tsx:64 Merchant 3: Object
+admin-dashboard.tsx:35 🔐 Admin Dashboard - userProfile effect triggered
+admin-dashboard.tsx:36 👤 User: KR1KEw7zqQVCYHTragGGYpNgJh62
+admin-dashboard.tsx:37 📋 UserProfile: Object
+admin-dashboard.tsx:38 🎯 Role: admin
+admin-dashboard.tsx:41 ✅ Admin role confirmed - loading merchants
+admin-dashboard.tsx:51 🔍 Loading merchants...
+firestore.ts:119 🔍 Querying pending merchants...
+firestore.ts:273 🔍 Loading all merchants...
+firestore.ts:144 ❌ Error getting pending merchants: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=ClFwcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21lcmNoYW50cy9pbmRleGVzL18QARoMCghhcHByb3ZlZBABGg0KCWNyZWF0ZWRBdBACGgwKCF9fbmFtZV9fEAI
+firestore.ts:282 📊 All merchants loaded: 3
+firestore.ts:286 Merchant 1: Object
+firestore.ts:286 Merchant 2: Object
+firestore.ts:286 Merchant 3: Object
+admin-dashboard.tsx:58 📊 Merchant data loaded:
+admin-dashboard.tsx:59 - All merchants: 3 Array(3)
+admin-dashboard.tsx:60 - Pending merchants: 0 Array(0)
+admin-dashboard.tsx:64 Merchant 1: Object
+admin-dashboard.tsx:64 Merchant 2: Object
+admin-dashboard.tsx:64 Merchant 3: Object
+admin-dashboard.tsx:117 🔧 DEBUG BUTTON CLICKED
+admin-dashboard.tsx:118 👤 Current user: _UserImpl
+admin-dashboard.tsx:119 📋 Current userProfile: Object
+admin-dashboard.tsx:120 🎯 Admin role? true
+firestore.ts:119 🔍 Querying pending merchants...
+firestore.ts:273 🔍 Loading all merchants...
+firestore.ts:144 ❌ Error getting pending merchants: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=ClFwcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL21lcmNoYW50cy9pbmRleGVzL18QARoMCghhcHByb3ZlZBABGg0KCWNyZWF0ZWRBdBACGgwKCF9fbmFtZV9fEAI
+firestore.ts:282 📊 All merchants loaded: 3
+firestore.ts:286 Merchant 1: Object
+firestore.ts:286 Merchant 2: Object
+firestore.ts:286 Merchant 3: Object
+admin-dashboard.tsx:129 📊 MANUAL TEST RESULTS:
+admin-dashboard.tsx:130 - All merchants: 3 Array(3)
+admin-dashboard.tsx:131 - Pending merchants: 0 Array(0)

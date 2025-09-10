@@ -120,8 +120,7 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
     
     const q = query(
       collection(db, MERCHANTS_COLLECTION),
-      where("approved", "==", false),
-      orderBy("createdAt", "desc")
+      where("approved", "==", false)
     );
     
     const querySnapshot = await getDocs(q);
@@ -134,8 +133,10 @@ export const getPendingMerchants = async (): Promise<Merchant[]> => {
     
     console.log("📝 Non-approved merchants:", allNonApproved);
     
-    // Filter out rejected applications in memory
-    const pending = allNonApproved.filter(merchant => !merchant.rejectedAt);
+    // Filter out rejected applications and sort by date in memory
+    const pending = allNonApproved
+      .filter(merchant => !merchant.rejectedAt)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     console.log("✅ Filtered pending merchants:", pending);
     
     return pending;
