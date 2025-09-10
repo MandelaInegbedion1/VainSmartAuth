@@ -32,8 +32,16 @@ export default function AdminDashboard() {
   }, [loading, user, userProfile, navigate, toast]);
 
   useEffect(() => {
+    console.log("🔐 Admin Dashboard - userProfile effect triggered");
+    console.log("👤 User:", user?.uid);
+    console.log("📋 UserProfile:", userProfile);
+    console.log("🎯 Role:", userProfile?.role);
+    
     if (userProfile?.role === "admin") {
+      console.log("✅ Admin role confirmed - loading merchants");
       loadMerchants();
+    } else {
+      console.log("❌ Not admin role or userProfile not loaded yet");
     }
   }, [userProfile]);
 
