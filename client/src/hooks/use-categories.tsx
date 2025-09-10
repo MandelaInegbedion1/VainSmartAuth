@@ -12,6 +12,8 @@ export function useCategories() {
   // Get user's country from profile, default to Nigeria if not available
   const userCountry = userProfile?.address?.country || "Nigeria";
 
+  console.log("🏗️ useCategories - User country:", userCountry);
+
   const {
     data: firestoreCategories = [],
     isLoading,
@@ -24,6 +26,10 @@ export function useCategories() {
     retry: 1, // Don't retry too many times if Firestore isn't set up
   });
 
+  console.log("📊 useCategories - Firestore categories:", firestoreCategories);
+  console.log("📊 useCategories - Is loading:", isLoading);
+  console.log("📊 useCategories - Error:", error);
+
   // Use Firestore categories if available, otherwise fall back to static categories
   const categories = firestoreCategories.length > 0 ? firestoreCategories : 
     staticCategories.map((name, index) => ({
@@ -33,6 +39,8 @@ export function useCategories() {
       isActive: true,
       createdAt: new Date().toISOString(),
     } as Category));
+
+  console.log("📋 useCategories - Final categories:", categories);
 
   // Function to seed categories for user's country
   const handleSeedCategories = async () => {
