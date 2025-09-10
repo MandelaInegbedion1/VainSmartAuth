@@ -110,7 +110,8 @@ export const productSchema = z.object({
   rating: z.number().min(0).max(5).default(0),
   reviewCount: z.number().int().min(0).default(0),
   tags: z.array(z.string()).optional(),
-  status: z.enum(["active", "deleted", "draft"]).default("active"),
+  status: z.enum(["active", "draft"]).default("active"),
+  deleted: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
   createdAt: z.string(), // ISO date string
   updatedAt: z.string(), // ISO date string
