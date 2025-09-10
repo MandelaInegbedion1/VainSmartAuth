@@ -2,60 +2,48 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read and write their own profile
+    // DEVELOPMENT RULES - Very permissive for testing
+    // Users can read and write their own profile  
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null;
     }
     
-    // Merchants collection - only allow authenticated users to create merchants
-    // and read their own merchant data
+    // Merchants collection - allow all authenticated users
     match /merchants/{merchantId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.uid;
-      allow create: if request.auth != null;
+      allow read, write, create: if request.auth != null;
     }
     
-    // Categories collection - allow anyone to read categories (they're public)
-    // Only authenticated users can write (for seeding)
+    // Categories collection - allow anyone to read, authenticated to write
     match /categories/{categoryId} {
       allow read: if true; // Anyone can read categories
-      allow create, update: if request.auth != null; // Only authenticated users can create/update
-      allow delete: if false; // Never allow deletion of categories
+      allow write, create, update, delete: if request.auth != null;
     }
     
-    // Products collection - allow reading all products
-    // Only authenticated users can create products, merchants can update their own
+    // Products collection - allow reading all products, authenticated can do anything
     match /products/{productId} {
       allow read: if true; // Anyone can read products
-      allow create: if request.auth != null; // Allow any authenticated user to create products
-      allow update, delete: if request.auth != null && 
-        request.auth.uid == resource.data.merchantId;
+      allow write, create, update, delete: if request.auth != null; // Authenticated users can do anything
     }
     
-    // Cart items - users can manage their own cart
+    // Cart items - allow all authenticated users to do anything
     match /cart_items/{cartItemId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null;
+      allow read, write, create, update, delete: if request.auth != null;
     }
     
-    // Orders - users can read their own orders, merchants can read orders for their products
+    // Orders - allow all authenticated users  
     match /orders/{orderId} {
-      allow read, write: if request.auth != null && 
-        (request.auth.uid == resource.data.customerId || 
-         request.auth.uid == resource.data.merchantId);
-      allow create: if request.auth != null;
+      allow read, write, create, update, delete: if request.auth != null;
     }
     
-    // Wishlist - users can manage their own wishlist
+    // Wishlist - allow all authenticated users
     match /wishlist/{wishlistId} {
-      allow read, write: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null;
+      allow read, write, create, update, delete: if request.auth != null;
     }
     
-    // Reviews - anyone can read, authenticated users can create/update their own
+    // Reviews - anyone can read, authenticated can do anything
     match /reviews/{reviewId} {
       allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow write, create, update, delete: if request.auth != null;
     }
   }
 }

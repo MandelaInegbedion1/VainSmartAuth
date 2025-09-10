@@ -25,7 +25,7 @@ const productFormSchema = z.object({
   description: z.string().min(1, "Description is required"),
   price: z.number().min(0, "Price must be positive"),
   originalPrice: z.number().optional(),
-  categoryId: z.string().min(1, "Category is required"),
+  categoryId: z.string().optional(),
   stock: z.number().min(0, "Stock must be positive"),
   imageUrl: z.string().optional(),
   status: z.enum(["active", "draft"]).default("active"),
@@ -202,9 +202,11 @@ const { categories = [] } = useCategories(); // Use the hook properly
     console.log("👤 Merchant found:", merchant);
     setIsLoading(true);
     try {
-      // Find the selected category to get its name
-      const selectedCategory = categories.find(cat => cat.id === data.categoryId);
-      const categoryName = selectedCategory?.name || "Uncategorized";
+      // Find the selected category to get its name, use first category as default
+      const defaultCategory = categories[0];
+      const selectedCategory = data.categoryId ? categories.find(cat => cat.id === data.categoryId) : defaultCategory;
+      const categoryName = selectedCategory?.name || "General";
+      const categoryId = selectedCategory?.id || defaultCategory?.id || "general";
       console.log("📂 Selected category:", selectedCategory, "categoryName:", categoryName);
       
       // Prepare product data
@@ -213,7 +215,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
         description: data.description,
         price: data.price,
         originalPrice: data.originalPrice || data.price,
-        categoryId: data.categoryId,
+        categoryId: categoryId,
         categoryName: categoryName,
         stock: data.stock,
         imageUrl: data.imageUrl || "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop", // Use default image
