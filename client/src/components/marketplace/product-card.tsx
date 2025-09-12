@@ -103,7 +103,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-12 z-10 opacity-0 group-hover:opacity-100 transition-opacity bg-background/80 hover:bg-background"
+        className="absolute right-2 top-12 z-10 opacity-100 transition-opacity bg-white/90 hover:bg-white"
         onClick={handleToggleWishlist}
         disabled={isTogglingWishlist}
         data-testid={`button-wishlist-${product.id}`}
@@ -134,7 +134,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         <div className="p-4">
           {/* Category */}
           <Badge variant="secondary" className="mb-2 text-xs">
-            {product.category}
+            {product.categoryName || "Uncategorized"}
           </Badge>
 
           {/* Product Name */}

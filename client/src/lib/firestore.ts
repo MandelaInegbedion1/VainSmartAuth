@@ -3,6 +3,7 @@ import {
   setDoc, 
   getDoc, 
   updateDoc, 
+  deleteDoc,
   collection, 
   addDoc, 
   query, 
@@ -169,10 +170,12 @@ export const rejectMerchant = async (merchantUid: string, reason: string): Promi
   try {
     console.log(`❌ Rejecting merchant ${merchantUid} with reason: ${reason}`);
     
-    // For simplicity, we just delete the merchant application since our schema doesn't have rejection fields
+    // Delete the merchant application since our schema doesn't have rejection fields
     const docRef = doc(db, MERCHANTS_COLLECTION, merchantUid);
-    // Could implement soft delete or move to rejected collection if needed
-    // For now, we'll just log the rejection
+    console.log(`🗑️ Deleting merchant application for ${merchantUid}...`);
+    
+    await deleteDoc(docRef);
+    
     console.log(`⚠️ Merchant rejection logged for ${merchantUid}: ${reason}`);
     console.log(`✅ Merchant rejection completed successfully!`);
   } catch (error) {
