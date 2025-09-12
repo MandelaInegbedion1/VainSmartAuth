@@ -62,16 +62,16 @@ export default function Homepage() {
         />
 
         {/* Main Content */}
-        <main className="flex-1 md:ml-64 md:-ml-1 mt-4">
+        <main className="flex-1 md:ml-64 md:-ml-1">
           {/* Hero Banner - Show only on homepage without search */}
           {showHeroBanner && !searchQuery.trim() && (
             <HeroBanner onShopNow={handleShopNow} />
           )}
 
           {/* Products Section */}
-          <section className="container mx-auto px-4 py-4">
+          <section className="container mx-auto px-4">
             {/* Section Header */}
-            <div className="mb-6">
+            <div className="mb-2">
               {searchQuery.trim() ? (
                 <div>
                   <h2 className="text-2xl font-bold mb-2">
@@ -98,11 +98,11 @@ export default function Homepage() {
               )}
             </div>
 
-            <Separator className="mb-8" />
+            <Separator className="mb-2" />
 
 
             {/* All Products Grid */}
-            <div className="mb-6">
+            <div className="mb-2">
               <h3 className="text-xl font-bold mb-2">
                 {showHeroBanner && !searchQuery.trim() && selectedCategory === "all" 
                   ? "All Products" 
