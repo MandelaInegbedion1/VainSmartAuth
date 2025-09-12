@@ -8,7 +8,7 @@ interface HeroBannerProps {
 
 export default function HeroBanner({ onShopNow }: HeroBannerProps) {
   return (
-    <section className="relative overflow-hidden bg-gray-300 py-8 md:py-12 mb-4">
+    <section className="relative overflow-hidden bg-gray-300 py-8 md:py-12">
       {/* Background Shopping Cart Image - Centered */}
       <div className="absolute inset-0 flex items-center justify-center opacity-60">
         <img 
