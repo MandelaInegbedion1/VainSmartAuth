@@ -98,7 +98,6 @@ export default function Homepage() {
               )}
             </div>
 
-            <Separator className="mb-2" />
 
             <ProductGrid
               category={selectedCategory}
