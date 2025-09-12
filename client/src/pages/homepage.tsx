@@ -69,7 +69,7 @@ export default function Homepage() {
           )}
 
           {/* Products Section */}
-          <section className="container mx-auto px-4">
+          <section className="px-4">
             {/* Section Header */}
             <div className="mb-2">
               {searchQuery.trim() ? (
@@ -99,17 +99,6 @@ export default function Homepage() {
             </div>
 
             <Separator className="mb-2" />
-
-
-            {/* All Products Grid */}
-            <div className="mb-2">
-              <h3 className="text-xl font-bold mb-2">
-                {showHeroBanner && !searchQuery.trim() && selectedCategory === "all" 
-                  ? "All Products" 
-                  : ""
-                }
-              </h3>
-            </div>
 
             <ProductGrid
               category={selectedCategory}
