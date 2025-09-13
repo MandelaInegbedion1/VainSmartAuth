@@ -30,6 +30,7 @@ export default function MerchantsManagement({
   const [suspensionReason, setSuspensionReason] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(false);
+  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const approvedMerchants = merchants.filter(m => m.approved);
@@ -158,13 +159,21 @@ export default function MerchantsManagement({
         </div>
 
         <div className="flex gap-2 mt-4">
-          <Dialog>
+          <Dialog open={detailsDialogOpen && selectedMerchant?.uid === merchant.uid} onOpenChange={(open) => {
+            if (!open) {
+              setDetailsDialogOpen(false);
+              setSelectedMerchant(null);
+              setMerchantProducts([]);
+            }
+          }}>
             <DialogTrigger asChild>
               <Button 
                 variant="outline" 
                 size="sm"
                 onClick={() => {
+                  console.log("View Details clicked for merchant:", merchant.businessName);
                   setSelectedMerchant(merchant);
+                  setDetailsDialogOpen(true);
                   if (merchant.approved) {
                     loadMerchantProducts(merchant.uid);
                   }
