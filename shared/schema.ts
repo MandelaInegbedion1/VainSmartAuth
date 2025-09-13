@@ -5,6 +5,7 @@ export const userProfileSchema = z.object({
   uid: z.string(), // Firebase Auth UID
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),
+  fullName: z.string().optional(), // Computed field for search: "firstName lastName"
   email: z.string().email(),
   phone: z.string().min(1, "Phone number is required"),
   dob: z.string().min(1, "Date of birth is required"), // Format: YYYY-MM-DD
@@ -15,6 +16,12 @@ export const userProfileSchema = z.object({
     city: z.string().min(1, "City is required"),
   }),
   role: z.enum(["customer", "merchant", "admin"]).default("customer"),
+  status: z.enum(["active", "suspended"]).default("active"),
+  suspensionReason: z.string().optional(),
+  suspendedBy: z.string().optional(), // Admin UID who suspended the user
+  suspendedAt: z.string().optional(), // ISO date string
+  reactivatedBy: z.string().optional(), // Admin UID who reactivated the user
+  reactivatedAt: z.string().optional(), // ISO date string
   createdAt: z.string(), // ISO date string
   updatedAt: z.string().optional(), // ISO date string
 });
@@ -39,6 +46,13 @@ export const merchantSchema = z.object({
     accountName: z.string().min(1, "Account name is required"),
   }),
   approved: z.boolean().default(false),
+  status: z.enum(["active", "suspended"]).default("active"),
+  suspensionReason: z.string().optional(),
+  suspendedBy: z.string().optional(), // Admin UID who suspended the merchant
+  suspendedAt: z.string().optional(), // ISO date string
+  reactivatedBy: z.string().optional(), // Admin UID who reactivated the merchant
+  reactivatedAt: z.string().optional(), // ISO date string
+  rejectionReason: z.string().optional(), // Reason for rejection if not approved
   createdAt: z.string(), // ISO date string
 });
 

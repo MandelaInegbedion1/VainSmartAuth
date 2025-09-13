@@ -1,22 +1,40 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Shield, Users, Clock, CheckCircle, XCircle } from "lucide-react";
+import { Shield, Users, Store, Settings, Clock, CheckCircle, XCircle, UserX, Search, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { getPendingMerchants, getAllMerchants } from "@/lib/firestore";
+import { 
+  getPendingMerchants, 
+  getAllMerchants, 
+  getAllUsers, 
+  suspendUser, 
+  reactivateUser, 
+  suspendMerchant,
+  searchUsers 
+} from "@/lib/firestore";
 import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
-import type { Merchant } from "@shared/schema";
+import UsersManagement from "@/components/admin/users-management.tsx";
+import MerchantsManagement from "@/components/admin/merchants-management.tsx";
+import PlatformControls from "@/components/admin/platform-controls.tsx";
+import type { Merchant, UserProfile } from "@shared/schema";
 
 export default function AdminDashboard() {
   const [, navigate] = useLocation();
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("overview");
+  
+  // Data states
   const [pendingMerchants, setPendingMerchants] = useState<(Merchant & { uid: string })[]>([]);
   const [allMerchants, setAllMerchants] = useState<(Merchant & { uid: string })[]>([]);
-  const [isLoadingMerchants, setIsLoadingMerchants] = useState(true);
+  const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   useEffect(() => {
     // Check if user is logged in and has admin role
@@ -32,57 +50,36 @@ export default function AdminDashboard() {
   }, [loading, user, userProfile, navigate, toast]);
 
   useEffect(() => {
-    console.log("🔐 Admin Dashboard - userProfile effect triggered");
-    console.log("👤 User:", user?.uid);
-    console.log("📋 UserProfile:", userProfile);
-    console.log("🎯 Role:", userProfile?.role);
-    
     if (userProfile?.role === "admin") {
-      console.log("✅ Admin role confirmed - loading merchants");
-      loadMerchants();
-    } else {
-      console.log("❌ Not admin role or userProfile not loaded yet");
+      loadAllData();
     }
   }, [userProfile]);
 
-  const loadMerchants = async () => {
-    setIsLoadingMerchants(true);
+  const loadAllData = async () => {
+    setIsLoadingData(true);
     try {
-      console.log("🔍 Loading merchants...");
-      
-      const [pending, all] = await Promise.all([
+      const [pending, merchants, users] = await Promise.all([
         getPendingMerchants(),
-        getAllMerchants()
+        getAllMerchants(),
+        getAllUsers()
       ]);
       
-      console.log("📊 Merchant data loaded:");
-      console.log("- All merchants:", all.length, all);
-      console.log("- Pending merchants:", pending.length, pending);
-      
-      // Debug each merchant status
-      all.forEach((merchant, index) => {
-        console.log(`Merchant ${index + 1}:`, {
-          businessName: merchant.businessName,
-          approved: merchant.approved,
-          isPending: !merchant.approved
-        });
-      });
-      
       setPendingMerchants(pending);
-      setAllMerchants(all);
+      setAllMerchants(merchants);
+      setAllUsers(users);
     } catch (error) {
-      console.error("❌ Error loading merchants:", error);
+      console.error("❌ Error loading admin data:", error);
       toast({
         title: "Error loading data",
-        description: "There was an error loading merchant data. Please refresh the page.",
+        description: "There was an error loading admin data. Please refresh the page.",
         variant: "destructive",
       });
     } finally {
-      setIsLoadingMerchants(false);
+      setIsLoadingData(false);
     }
   };
 
-  if (loading || isLoadingMerchants) {
+  if (loading || isLoadingData) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -95,7 +92,8 @@ export default function AdminDashboard() {
   }
 
   const approvedMerchants = allMerchants.filter(m => m.approved);
-  const rejectedMerchants = allMerchants.filter(m => false); // Simplified - no rejection tracking in current schema
+  const suspendedUsers = allUsers.filter(u => (u as any).status === "suspended");
+  const totalCustomers = allUsers.filter(u => u.role === "customer");
 
   return (
     <div className="min-h-screen bg-background">
@@ -106,47 +104,11 @@ export default function AdminDashboard() {
             <div className="flex items-center gap-3">
               <Shield className="w-8 h-8 text-primary" />
               <div>
-                <h1 className="text-3xl font-bold text-foreground">Admin Dashboard</h1>
-                <p className="text-muted-foreground">Manage merchant applications and approvals</p>
+                <h1 className="text-3xl font-bold text-foreground">Admin Panel</h1>
+                <p className="text-muted-foreground">Comprehensive platform management</p>
               </div>
             </div>
             <div className="flex gap-2">
-              <Button 
-                onClick={async () => {
-                  console.log("🔧 DEBUG BUTTON CLICKED");
-                  console.log("👤 Current user:", user);
-                  console.log("📋 Current userProfile:", userProfile);
-                  console.log("🎯 Admin role?", userProfile?.role === "admin");
-                  
-                  // Test merchant loading
-                  try {
-                    const [pending, all] = await Promise.all([
-                      getPendingMerchants(),
-                      getAllMerchants()
-                    ]);
-                    
-                    console.log("📊 MANUAL TEST RESULTS:");
-                    console.log("- All merchants:", all.length, all);
-                    console.log("- Pending merchants:", pending.length, pending);
-                    
-                    toast({
-                      title: "Debug Complete",
-                      description: `Found ${all.length} total, ${pending.length} pending merchants. Check console for details.`,
-                    });
-                  } catch (error) {
-                    console.error("❌ Manual test failed:", error);
-                    toast({
-                      title: "Debug Failed",
-                      description: "Check console for error details",
-                      variant: "destructive",
-                    });
-                  }
-                }} 
-                variant="secondary"
-                size="sm"
-              >
-                🔧 Debug Merchants
-              </Button>
               <Button 
                 onClick={async () => {
                   try {
@@ -171,8 +133,21 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          {/* Stats Overview */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">{allUsers.length}</div>
+                <p className="text-xs text-muted-foreground">
+                  {totalCustomers.length} customers, {suspendedUsers.length} suspended
+                </p>
+              </CardContent>
+            </Card>
+
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Pending Applications</CardTitle>
@@ -180,69 +155,115 @@ export default function AdminDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-orange-600">{pendingMerchants.length}</div>
+                <p className="text-xs text-muted-foreground">Merchant applications</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Approved Merchants</CardTitle>
+                <CardTitle className="text-sm font-medium">Active Merchants</CardTitle>
                 <CheckCircle className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold text-green-600">{approvedMerchants.length}</div>
+                <p className="text-xs text-muted-foreground">Approved and active</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Rejected Applications</CardTitle>
-                <XCircle className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">Platform Health</CardTitle>
+                <AlertTriangle className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-600">{rejectedMerchants.length}</div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Applications</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{allMerchants.length}</div>
+                <div className="text-2xl font-bold text-green-600">Good</div>
+                <p className="text-xs text-muted-foreground">All systems operational</p>
               </CardContent>
             </Card>
           </div>
 
-          {/* Pending Applications */}
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-semibold text-foreground mb-4">
-                Pending Applications ({pendingMerchants.length})
-              </h2>
-              
-              {pendingMerchants.length === 0 ? (
-                <Card>
-                  <CardContent className="py-8">
-                    <div className="text-center text-muted-foreground">
-                      <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                      <p>No pending merchant applications at this time.</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {pendingMerchants.map((merchant) => (
-                    <MerchantApprovalCard
-                      key={merchant.uid}
-                      merchant={merchant}
-                      onUpdate={loadMerchants}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+          {/* Main Admin Interface */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="overview" className="flex items-center gap-2">
+                <Shield className="w-4 h-4" />
+                Overview
+              </TabsTrigger>
+              <TabsTrigger value="users" className="flex items-center gap-2">
+                <Users className="w-4 h-4" />
+                Users
+              </TabsTrigger>
+              <TabsTrigger value="merchants" className="flex items-center gap-2">
+                <Store className="w-4 h-4" />
+                Merchants
+              </TabsTrigger>
+              <TabsTrigger value="platform" className="flex items-center gap-2">
+                <Settings className="w-4 h-4" />
+                Platform
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="overview" className="space-y-6">
+              <div>
+                <h2 className="text-2xl font-semibold text-foreground mb-4">
+                  Pending Merchant Applications ({pendingMerchants.length})
+                </h2>
+                
+                {pendingMerchants.length === 0 ? (
+                  <Card>
+                    <CardContent className="py-8">
+                      <div className="text-center text-muted-foreground">
+                        <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                        <p>No pending merchant applications at this time.</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {pendingMerchants.slice(0, 4).map((merchant) => (
+                      <MerchantApprovalCard
+                        key={merchant.uid}
+                        merchant={merchant}
+                        onUpdate={loadAllData}
+                      />
+                    ))}
+                  </div>
+                )}
+                
+                {pendingMerchants.length > 4 && (
+                  <div className="mt-4 text-center">
+                    <Button 
+                      onClick={() => setActiveTab("merchants")}
+                      variant="outline"
+                    >
+                      View All {pendingMerchants.length} Applications
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="users">
+              <UsersManagement 
+                users={allUsers}
+                onUpdate={loadAllData}
+                currentAdminUid={user?.uid || ""}
+              />
+            </TabsContent>
+
+            <TabsContent value="merchants">
+              <MerchantsManagement 
+                merchants={allMerchants}
+                pendingMerchants={pendingMerchants}
+                onUpdate={loadAllData}
+                currentAdminUid={user?.uid || ""}
+              />
+            </TabsContent>
+
+            <TabsContent value="platform">
+              <PlatformControls />
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>

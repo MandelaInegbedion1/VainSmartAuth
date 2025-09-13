@@ -49,6 +49,7 @@ function Router() {
         </ProtectedRoute>
       </Route>
       <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard">
         <ProtectedRoute>
           <AdminDashboard />

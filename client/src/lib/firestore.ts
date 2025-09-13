@@ -10,6 +10,7 @@ import {
   where, 
   getDocs,
   orderBy,
+  limit,
   serverTimestamp,
   Timestamp 
 } from "firebase/firestore";
@@ -35,7 +36,9 @@ export const createUserProfile = async (uid: string, data: InsertUserProfile): P
     const userProfile: UserProfile = {
       uid,
       ...data,
+      fullName: `${data.firstName} ${data.lastName}`, // For better search functionality
       role: "customer", // Default role for new users
+      status: "active", // Default status
       createdAt: now,
       updatedAt: now,
     };
@@ -234,6 +237,7 @@ export const createAdminProfile = async (uid: string, email: string): Promise<vo
         city: "Lagos"
       },
       role: "admin",
+      status: "active",
       createdAt: now,
       updatedAt: now,
     };
@@ -270,5 +274,161 @@ export const getAllMerchants = async (): Promise<(Merchant & { uid: string })[]>
   } catch (error) {
     console.log('❌ Error loading merchants:', error);
     return [];
+  }
+};
+
+// Get all users for admin management
+export const getAllUsers = async (): Promise<UserProfile[]> => {
+  try {
+    console.log("🔍 Loading all users...");
+    const q = query(collection(db, USERS_COLLECTION), orderBy("createdAt", "desc"));
+    const querySnapshot = await getDocs(q);
+    
+    const users = querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as UserProfile));
+    console.log("📊 All users loaded:", users.length);
+    return users;
+  } catch (error) {
+    console.log('❌ Error loading users:', error);
+    return [];
+  }
+};
+
+// Suspend/Ban user
+export const suspendUser = async (uid: string, adminUid: string, reason: string): Promise<void> => {
+  try {
+    const userDocRef = doc(db, USERS_COLLECTION, uid);
+    await updateDoc(userDocRef, {
+      status: "suspended",
+      suspensionReason: reason,
+      suspendedBy: adminUid,
+      suspendedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    console.log(`✅ User ${uid} suspended successfully`);
+  } catch (error) {
+    console.error(`❌ Error suspending user:`, error);
+    throw error;
+  }
+};
+
+// Reactivate user
+export const reactivateUser = async (uid: string, adminUid: string): Promise<void> => {
+  try {
+    const userDocRef = doc(db, USERS_COLLECTION, uid);
+    await updateDoc(userDocRef, {
+      status: "active",
+      suspensionReason: null,
+      suspendedBy: null,
+      suspendedAt: null,
+      reactivatedBy: adminUid,
+      reactivatedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    console.log(`✅ User ${uid} reactivated successfully`);
+  } catch (error) {
+    console.error(`❌ Error reactivating user:`, error);
+    throw error;
+  }
+};
+
+// Suspend merchant
+export const suspendMerchant = async (merchantUid: string, adminUid: string, reason: string): Promise<void> => {
+  try {
+    const merchantDocRef = doc(db, MERCHANTS_COLLECTION, merchantUid);
+    await updateDoc(merchantDocRef, {
+      status: "suspended",
+      suspensionReason: reason,
+      suspendedBy: adminUid,
+      suspendedAt: new Date().toISOString(),
+    });
+    console.log(`✅ Merchant ${merchantUid} suspended successfully`);
+  } catch (error) {
+    console.error(`❌ Error suspending merchant:`, error);
+    throw error;
+  }
+};
+
+// Reactivate merchant
+export const reactivateMerchant = async (merchantUid: string, adminUid: string): Promise<void> => {
+  try {
+    const merchantDocRef = doc(db, MERCHANTS_COLLECTION, merchantUid);
+    await updateDoc(merchantDocRef, {
+      status: "active",
+      suspensionReason: null,
+      suspendedBy: null,
+      suspendedAt: null,
+      reactivatedBy: adminUid,
+      reactivatedAt: new Date().toISOString(),
+    });
+    console.log(`✅ Merchant ${merchantUid} reactivated successfully`);
+  } catch (error) {
+    console.error(`❌ Error reactivating merchant:`, error);
+    throw error;
+  }
+};
+
+// Search users by email, phone, or fullName (improved with fallback)
+export const searchUsers = async (searchTerm: string): Promise<UserProfile[]> => {
+  try {
+    if (!searchTerm) {
+      // Return all users when no search term
+      const usersQuery = query(
+        collection(db, USERS_COLLECTION),
+        orderBy("createdAt", "desc"),
+        limit(50)
+      );
+      const querySnapshot = await getDocs(usersQuery);
+      return querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as UserProfile));
+    }
+    
+    const usersRef = collection(db, USERS_COLLECTION);
+    const searchTermLower = searchTerm.toLowerCase();
+    
+    // Search by email, phone, and fullName
+    const emailQuery = query(usersRef, where("email", ">=", searchTermLower), where("email", "<=", searchTermLower + '\uf8ff'));
+    const phoneQuery = query(usersRef, where("phone", ">=", searchTerm), where("phone", "<=", searchTerm + '\uf8ff'));
+    
+    // Create promises array
+    const promises = [
+      getDocs(emailQuery),
+      getDocs(phoneQuery)
+    ];
+    
+    // Add fullName search if search term contains space (indicating full name search)
+    if (searchTerm.includes(" ")) {
+      const nameQuery = query(usersRef, where("fullName", ">=", searchTerm), where("fullName", "<=", searchTerm + '\uf8ff'));
+      promises.push(getDocs(nameQuery));
+    }
+    
+    const snapshots = await Promise.all(promises);
+    
+    // Combine all results
+    const allUsers: UserProfile[] = [];
+    snapshots.forEach(snapshot => {
+      snapshot.docs.forEach(doc => {
+        const userData = { uid: doc.id, ...doc.data() } as UserProfile;
+        // Check if user already exists to avoid duplicates
+        if (!allUsers.find(u => u.uid === userData.uid)) {
+          allUsers.push(userData);
+        }
+      });
+    });
+    
+    return allUsers;
+  } catch (error) {
+    console.error('❌ Error searching users:', error);
+    // Fallback to getting all users if search fails
+    try {
+      const allUsersQuery = query(
+        collection(db, USERS_COLLECTION),
+        orderBy("createdAt", "desc"),
+        limit(50)
+      );
+      const querySnapshot = await getDocs(allUsersQuery);
+      return querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as UserProfile));
+    } catch (fallbackError) {
+      console.error('❌ Error in fallback query:', fallbackError);
+      return [];
+    }
   }
 };
