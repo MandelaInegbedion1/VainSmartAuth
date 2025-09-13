@@ -2,7 +2,7 @@ import { useLocation } from "wouter";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { Link, useNavigate } from "wouter";
+import { Link } from "wouter";
 import Header from "@/components/marketplace/header";
 import Sidebar from "@/components/marketplace/sidebar";
 import ProductGrid from "@/components/marketplace/product-grid";
@@ -23,8 +23,7 @@ const categoryMap: Record<string, string> = {
 };
 
 export default function Category() {
-  const [location] = useLocation();
-  const navigate = useNavigate();
+  const [location, setLocation] = useLocation();
   
   // Extract category from current path
   const categorySlug = useMemo(() => {
@@ -54,7 +53,7 @@ export default function Category() {
     // Category change from sidebar - navigate to new category page using SPA navigation
     const categorySlug = Object.keys(categoryMap).find(key => categoryMap[key] === category);
     if (categorySlug) {
-      navigate(`/${categorySlug}`);
+      setLocation(`/${categorySlug}`);
     }
   };
 
