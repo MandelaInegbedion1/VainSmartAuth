@@ -37,6 +37,10 @@ function isValidWalletData(data: any): data is Omit<FirestoreWallet, 'id'> {
 }
 
 // Initialize Firebase Admin SDK if not already initialized and credentials are available
+let isFirebaseInitialized = false;
+let db: any = null;
+let auth: any = null;
+
 if (getApps().length === 0) {
   const projectId = process.env.FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
@@ -45,17 +49,18 @@ if (getApps().length === 0) {
   if (projectId && clientEmail && privateKey) {
     console.log('🔧 Initializing Firebase Admin SDK...');
     try {
-      // Handle different private key formats
+      // Handle different private key formats - ensure proper newline handling
       let formattedPrivateKey = privateKey;
       
-      // If the private key doesn't start with -----BEGIN, it might be base64 encoded
-      if (!privateKey.startsWith('-----BEGIN')) {
-        formattedPrivateKey = privateKey.replace(/\\n/g, '\n');
-      }
-      
-      // Also handle cases where newlines are literal \n strings
+      // Replace literal \n strings with actual newlines
       if (formattedPrivateKey.includes('\\n')) {
         formattedPrivateKey = formattedPrivateKey.replace(/\\n/g, '\n');
+      }
+      
+      // Ensure the key starts and ends properly if it doesn't already
+      if (!formattedPrivateKey.includes('-----BEGIN PRIVATE KEY-----')) {
+        console.log('🔧 Private key appears to be without headers, attempting to add them...');
+        formattedPrivateKey = `-----BEGIN PRIVATE KEY-----\n${formattedPrivateKey}\n-----END PRIVATE KEY-----`;
       }
       
       initializeApp({
@@ -67,24 +72,46 @@ if (getApps().length === 0) {
       });
       
       console.log('✅ Firebase Admin SDK initialized successfully');
+      isFirebaseInitialized = true;
+      db = getFirestore();
+      auth = getAuth();
     } catch (error) {
       console.error('❌ Failed to initialize Firebase Admin SDK:', error);
       console.error('Private key format issue. Please ensure FIREBASE_PRIVATE_KEY is properly formatted with actual newlines.');
-      throw error;
+      // Don't throw error to let the app start - Firebase will be needed only for wallet features
+      console.warn('⚠️ Continuing without Firebase Admin SDK - wallet features will not work');
+      isFirebaseInitialized = false;
     }
   } else {
     console.error('❌ Firebase Admin credentials missing. Required: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY');
-    throw new Error('Firebase Admin credentials required for wallet system');
+    console.warn('⚠️ Continuing without Firebase Admin SDK - wallet features will not work');
+    isFirebaseInitialized = false;
   }
+} else {
+  // Firebase already initialized
+  isFirebaseInitialized = true;
+  db = getFirestore();
+  auth = getAuth();
 }
-
-const db = getFirestore();
-const auth = getAuth();
 
 export const walletRouter = Router();
 
+// Helper function to check if Firebase is available
+function checkFirebaseAvailable(res: any) {
+  if (!isFirebaseInitialized || !db || !auth) {
+    res.status(503).json({ 
+      error: "Wallet services are currently unavailable due to configuration issues. Please contact support." 
+    });
+    return false;
+  }
+  return true;
+}
+
 // Helper function to verify authenticated user
 async function verifyAuth(idToken: string) {
+  if (!auth) {
+    throw new Error("Authentication service not available");
+  }
   try {
     const decodedToken = await auth.verifyIdToken(idToken);
     return decodedToken;
@@ -95,6 +122,9 @@ async function verifyAuth(idToken: string) {
 
 // Helper function to check if user is admin
 async function isAdmin(uid: string): Promise<boolean> {
+  if (!db) {
+    return false;
+  }
   try {
     const userDoc = await db.collection('users').doc(uid).get();
     return userDoc.exists && userDoc.data()?.role === 'admin';
@@ -115,6 +145,8 @@ function toMajorUnits(amount: number): number {
 
 // Create wallet endpoint
 walletRouter.post('/api/wallet/create', async (req, res) => {
+  if (!checkFirebaseAvailable(res)) return;
+  
   try {
     const authHeader = getHeaderString(req.headers.authorization);
     const idToken = authHeader?.replace('Bearer ', '');
@@ -198,6 +230,8 @@ walletRouter.post('/api/wallet/create', async (req, res) => {
 
 // P2P Transfer endpoint (atomic and secure)
 walletRouter.post('/api/wallet/transfer', async (req, res) => {
+  if (!checkFirebaseAvailable(res)) return;
+  
   try {
     const authHeader = getHeaderString(req.headers.authorization);
     const idToken = authHeader?.replace('Bearer ', '');
@@ -343,6 +377,8 @@ walletRouter.post('/api/wallet/transfer', async (req, res) => {
 
 // Platform wallet commission endpoint (admin only)
 walletRouter.post('/api/wallet/add-commission', async (req, res) => {
+  if (!checkFirebaseAvailable(res)) return;
+  
   try {
     const authHeader = getHeaderString(req.headers.authorization);
     const idToken = authHeader?.replace('Bearer ', '');
@@ -436,6 +472,8 @@ walletRouter.post('/api/wallet/add-commission', async (req, res) => {
 
 // Get wallet endpoint with proper currency conversion
 walletRouter.get('/api/wallet/:walletId', async (req, res) => {
+  if (!checkFirebaseAvailable(res)) return;
+  
   try {
     const { walletId } = req.params;
     const authHeader = getHeaderString(req.headers.authorization);
@@ -488,6 +526,8 @@ walletRouter.get('/api/wallet/:walletId', async (req, res) => {
 
 // Order checkout with commission splitting (as per original requirements)
 walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
+  if (!checkFirebaseAvailable(res)) return;
+  
   try {
     const idToken = getHeaderString(req.headers.authorization)?.replace('Bearer ', '');
     const idempotencyKey = getHeaderString(req.headers['idempotency-key']);
