@@ -26,11 +26,7 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
       <Route path="/reset-password" component={ResetPassword} />
-      <Route path="/merchant/register">
-        <ProtectedRoute>
-          <MerchantRegister />
-        </ProtectedRoute>
-      </Route>
+      <Route path="/merchant/register" component={MerchantRegister} />
       <Route path="/cart" component={Cart} />
       <Route path="/merchant/dashboard">
         <ProtectedRoute>

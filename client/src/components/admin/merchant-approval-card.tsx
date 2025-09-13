@@ -101,7 +101,12 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             </div>
             <div className="text-sm">
               <span className="font-medium">Government ID:</span>
-              <span className="ml-2">{merchant.governmentId.idType} - {merchant.governmentId.idNumber}</span>
+              <span className="ml-2">
+                {merchant.governmentId && typeof merchant.governmentId === 'object' 
+                  ? `${merchant.governmentId.idType} - ${merchant.governmentId.idNumber}`
+                  : merchant.governmentId || "Not provided"
+                }
+              </span>
             </div>
             {merchant.cacNumber && (
               <div className="text-sm">
@@ -142,29 +147,31 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             Verification
           </h4>
           <div className="flex gap-2 flex-wrap">
-            <Button
-              onClick={() => {
-                let url = "";
-                switch (merchant.governmentId.idType) {
-                  case "NIN":
-                    url = "https://nimc.gov.ng";
-                    break;
-                  case "Driver's License":
-                    url = "https://www.nigeriadriverslicence.org/dlnVerification.aspx";
-                    break;
-                  case "International Passport":
-                    url = "https://portal.immigration.gov.ng";
-                    break;
-                }
-                window.open(url, "_blank");
-              }}
-              variant="outline"
-              size="sm"
-              data-testid={`button-verify-id-${merchant.uid}`}
-            >
-              <ExternalLink className="w-3 h-3 mr-1" />
-              Verify ID
-            </Button>
+            {merchant.governmentId && typeof merchant.governmentId === 'object' && (
+              <Button
+                onClick={() => {
+                  let url = "";
+                  switch (merchant.governmentId.idType) {
+                    case "NIN":
+                      url = "https://nimc.gov.ng";
+                      break;
+                    case "Driver's License":
+                      url = "https://www.nigeriadriverslicence.org/dlnVerification.aspx";
+                      break;
+                    case "International Passport":
+                      url = "https://portal.immigration.gov.ng";
+                      break;
+                  }
+                  window.open(url, "_blank");
+                }}
+                variant="outline"
+                size="sm"
+                data-testid={`button-verify-id-${merchant.uid}`}
+              >
+                <ExternalLink className="w-3 h-3 mr-1" />
+                Verify ID
+              </Button>
+            )}
             
             {merchant.businessType === "Organization" && merchant.cacNumber && (
               <Button
