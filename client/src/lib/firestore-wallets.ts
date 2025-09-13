@@ -17,7 +17,7 @@ import {
   runTransaction
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Wallet, InsertWallet, Transaction, InsertTransaction } from "@shared/schema";
+import type { Wallet, InsertWallet, Transaction, InsertTransaction, PLATFORM_WALLET_ID } from "@shared/schema";
 
 const WALLETS_COLLECTION = "wallets";
 const TRANSACTIONS_COLLECTION = "transactions";
@@ -90,7 +90,7 @@ export const updateWalletBalance = async (userId: string, newBalance: number): P
 
 export const getPlatformWallet = async (): Promise<Wallet | null> => {
   console.log("🏛️ getPlatformWallet called");
-  return await getWallet("platformWallet");
+  return await getWallet(PLATFORM_WALLET_ID);
 };
 
 // ============ TRANSACTION OPERATIONS ============
@@ -205,9 +205,20 @@ export const performP2PTransfer = async (
   fromUserId: string,
   toUserId: string,
   amount: number,
-  description?: string
+  description?: string,
+  reference?: string
 ): Promise<string> => {
-  console.log("💸 performP2PTransfer called:", { fromUserId, toUserId, amount, description });
+  console.log("💸 performP2PTransfer called:", { fromUserId, toUserId, amount, description, reference });
+  
+  // Validation: Prevent self-transfers
+  if (fromUserId === toUserId) {
+    throw new Error("Cannot transfer to yourself");
+  }
+  
+  // Validation: Amount must be positive
+  if (amount <= 0) {
+    throw new Error("Transfer amount must be positive");
+  }
   
   try {
     // Use Firestore transaction to ensure atomicity
@@ -229,6 +240,11 @@ export const performP2PTransfer = async (
       
       const senderWallet = { id: senderDoc.id, ...senderDoc.data() } as Wallet;
       const receiverWallet = { id: receiverDoc.id, ...receiverDoc.data() } as Wallet;
+      
+      // Validation: Currency consistency
+      if (senderWallet.currency !== receiverWallet.currency) {
+        throw new Error("Currency mismatch between wallets");
+      }
       
       // Check if sender has sufficient balance
       if (senderWallet.balance < amount) {
@@ -259,8 +275,9 @@ export const performP2PTransfer = async (
         toWalletId: toUserId,
         amount,
         fee: 0, // No fee for P2P transfers
-        currency: "NGN",
+        currency: senderWallet.currency, // Use sender's currency (already validated to match)
         status: "completed",
+        reference: reference || `P2P-${Date.now()}-${fromUserId}-${toUserId}`, // For idempotency
         description: description || `P2P transfer from ${fromUserId} to ${toUserId}`,
         paymentMethod: "wallet",
       };
@@ -313,7 +330,7 @@ export const createPlatformWallet = async (): Promise<void> => {
       walletType: "platform",
     };
 
-    const docRef = doc(db, WALLETS_COLLECTION, "platformWallet");
+    const docRef = doc(db, WALLETS_COLLECTION, PLATFORM_WALLET_ID);
     await setDoc(docRef, {
       ...platformWalletData,
       createdAt: new Date().toISOString(),
@@ -331,7 +348,7 @@ export const addCommissionToPlatform = async (amount: number): Promise<void> => 
   console.log("💰 addCommissionToPlatform called with amount:", amount);
   
   try {
-    const platformWalletRef = doc(db, WALLETS_COLLECTION, "platformWallet");
+    const platformWalletRef = doc(db, WALLETS_COLLECTION, PLATFORM_WALLET_ID);
     const platformDoc = await getDoc(platformWalletRef);
     
     if (!platformDoc.exists()) {
