@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { suspendMerchant, reactivateMerchant } from "@/lib/firestore";
@@ -175,7 +175,7 @@ export default function MerchantsManagement({
                 View Details
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-2xl bg-white dark:bg-gray-900 border border-border">
               <DialogHeader>
                 <DialogTitle>Merchant Details</DialogTitle>
                 <DialogDescription>
@@ -183,7 +183,7 @@ export default function MerchantsManagement({
                 </DialogDescription>
               </DialogHeader>
               
-              <div className="space-y-6">
+              <div className="space-y-6 max-h-[70vh] overflow-y-auto">
                 {/* Business Information */}
                 <div>
                   <h4 className="font-medium mb-2">Business Information</h4>
@@ -273,6 +273,22 @@ export default function MerchantsManagement({
                     )}
                   </div>
                 )}
+              </div>
+              
+              {/* Dialog Footer with Close Button */}
+              <div className="flex justify-end pt-4 border-t">
+                <DialogClose asChild>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => {
+                      setSelectedMerchant(null);
+                      setMerchantProducts([]);
+                    }}
+                    data-testid={`button-close-merchant-details-${merchant.uid}`}
+                  >
+                    Close
+                  </Button>
+                </DialogClose>
               </div>
             </DialogContent>
           </Dialog>
