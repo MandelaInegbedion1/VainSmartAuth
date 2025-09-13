@@ -58,18 +58,16 @@ function Router() {
       <Route path="/shipping" component={Shipping} />
       <Route path="/size-guide" component={SizeGuide} />
       <Route path="/category/:category" component={Category} />
-      <Route path="/electronics">
-        <Category />
-      </Route>
-      <Route path="/fashion">
-        <Category />
-      </Route>
-      <Route path="/home-garden">
-        <Category />
-      </Route>
-      <Route path="/automotive">
-        <Category />
-      </Route>
+      <Route path="/electronics" component={Category} />
+      <Route path="/fashion" component={Category} />
+      <Route path="/home-garden" component={Category} />
+      <Route path="/automotive" component={Category} />
+      <Route path="/sports" component={Category} />
+      <Route path="/books" component={Category} />
+      <Route path="/beauty" component={Category} />
+      <Route path="/food" component={Category} />
+      <Route path="/health" component={Category} />
+      <Route path="/services" component={Category} />
       <Route path="/merchant/dashboard">
         <ProtectedRoute>
           <MerchantDashboard />

@@ -2,7 +2,7 @@ import { useLocation } from "wouter";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useNavigate } from "wouter";
 import Header from "@/components/marketplace/header";
 import Sidebar from "@/components/marketplace/sidebar";
 import ProductGrid from "@/components/marketplace/product-grid";
@@ -24,17 +24,21 @@ const categoryMap: Record<string, string> = {
 
 export default function Category() {
   const [location] = useLocation();
+  const navigate = useNavigate();
   
   // Extract category from current path
   const categorySlug = useMemo(() => {
-    const pathParts = location.split('/');
-    if (pathParts[1] === 'category') {
-      return pathParts[2]; // /category/electronics -> electronics
+    const pathParts = location.split('/').filter(Boolean);
+    if (pathParts[0] === 'category' && pathParts[1]) {
+      return pathParts[1]; // /category/electronics -> electronics
     }
-    return pathParts[1]; // /electronics -> electronics
+    if (pathParts[0]) {
+      return pathParts[0]; // /electronics -> electronics
+    }
+    return 'all';
   }, [location]);
   
-  const categoryName = categoryMap[categorySlug] || categorySlug;
+  const categoryName = categoryMap[categorySlug] || categorySlug || "Products";
   
   const [searchQuery, setSearchQuery] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -47,10 +51,10 @@ export default function Category() {
   };
 
   const handleCategoryChange = (category: string) => {
-    // Category change from sidebar - could navigate to new category page
+    // Category change from sidebar - navigate to new category page using SPA navigation
     const categorySlug = Object.keys(categoryMap).find(key => categoryMap[key] === category);
     if (categorySlug) {
-      window.location.href = `/category/${categorySlug}`;
+      navigate(`/${categorySlug}`);
     }
   };
 
