@@ -141,7 +141,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
                     <DropdownMenuItem asChild>
-                      <Link href="/">
+                      <Link href="/profile">
                         <User className="mr-2 h-4 w-4" />
                         Profile
                       </Link>

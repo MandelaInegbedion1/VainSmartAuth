@@ -11,6 +11,7 @@ import Homepage from "@/pages/homepage";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
+import Profile from "@/pages/profile";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -28,6 +29,11 @@ function Router() {
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/merchant/register" component={MerchantRegister} />
       <Route path="/cart" component={Cart} />
+      <Route path="/profile">
+        <ProtectedRoute>
+          <Profile />
+        </ProtectedRoute>
+      </Route>
       <Route path="/merchant/dashboard">
         <ProtectedRoute>
           <MerchantDashboard />
