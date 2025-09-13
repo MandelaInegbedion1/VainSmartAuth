@@ -19,6 +19,7 @@ import TrackOrder from "@/pages/track-order";
 import Returns from "@/pages/returns";
 import Shipping from "@/pages/shipping";
 import SizeGuide from "@/pages/size-guide";
+import Category from "@/pages/category";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -56,6 +57,19 @@ function Router() {
       <Route path="/returns" component={Returns} />
       <Route path="/shipping" component={Shipping} />
       <Route path="/size-guide" component={SizeGuide} />
+      <Route path="/category/:category" component={Category} />
+      <Route path="/electronics">
+        <Category />
+      </Route>
+      <Route path="/fashion">
+        <Category />
+      </Route>
+      <Route path="/home-garden">
+        <Category />
+      </Route>
+      <Route path="/automotive">
+        <Category />
+      </Route>
       <Route path="/merchant/dashboard">
         <ProtectedRoute>
           <MerchantDashboard />
