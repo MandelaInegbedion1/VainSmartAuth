@@ -22,21 +22,26 @@ export default function MerchantDashboard() {
   useEffect(() => {
     if (!loading && !user) {
       navigate("/login");
-    } else if (!loading && userProfile?.role !== "merchant") {
+    }
+  }, [loading, user, navigate]);
+
+  useEffect(() => {
+    // Check if merchant is approved after merchant data is loaded
+    if (merchant && !merchant.approved) {
       toast({
-        title: "Access denied",
-        description: "You need to be an approved merchant to access this dashboard.",
+        title: "Approval pending",
+        description: "Your merchant application is still under review. You'll get access once approved.",
         variant: "destructive",
       });
       navigate("/");
     }
-  }, [loading, user, userProfile, navigate, toast]);
+  }, [merchant, navigate, toast]);
 
   useEffect(() => {
-    if (user && userProfile?.role === "merchant") {
+    if (user) {
       loadMerchant();
     }
-  }, [user, userProfile]);
+  }, [user]);
 
   const loadMerchant = async () => {
     if (!user) return;
@@ -135,7 +140,7 @@ export default function MerchantDashboard() {
     );
   }
 
-  if (!user || userProfile?.role !== "merchant" || !merchant) {
+  if (!user || !merchant) {
     return null;
   }
 
@@ -190,12 +195,12 @@ export default function MerchantDashboard() {
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Revenue</CardTitle>
+                <CardTitle className="text-sm font-medium">Wallet Balance</CardTitle>
                 <BarChart3 className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">₦0</div>
-                <p className="text-xs text-muted-foreground">+0% from last month</p>
+                <div className="text-2xl font-bold">₦0.00</div>
+                <p className="text-xs text-muted-foreground">Available for withdrawal</p>
               </CardContent>
             </Card>
 

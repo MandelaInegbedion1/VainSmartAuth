@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle, Building, User, Upload, FileText } from "lucide-react";
+import { CheckCircle, Building, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { ObjectUploader } from "@/components/ObjectUploader";
 import { createMerchantApplication } from "@/lib/firestore";
 import { insertMerchantSchema } from "@shared/schema";
 
@@ -24,7 +23,6 @@ interface MerchantRegistrationFormProps {
 export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistrationFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
-  const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
   const { toast } = useToast();
   const { user } = useAuth();
 
@@ -32,17 +30,20 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
     resolver: zodResolver(insertMerchantSchema),
     defaultValues: {
       businessName: "",
-      businessType: "individual",
+      businessType: "Individual",
       contactFirstName: "",
       contactLastName: "",
       email: "",
       phone: "",
-      governmentId: "",
+      governmentId: {
+        idType: "NIN",
+        idNumber: "",
+      },
+      cacNumber: "",
       bankAccountDetails: {
         bankName: "",
         accountNumber: "",
         accountName: "",
-        routingNumber: "",
       },
     },
   });
@@ -57,10 +58,11 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
       return;
     }
 
-    if (!uploadedFileUrl) {
+    // Validate CAC number for organizations
+    if (data.businessType === "Organization" && !data.cacNumber) {
       toast({
-        title: "Government ID required",
-        description: "Please upload your government ID document.",
+        title: "CAC number required",
+        description: "CAC number is required for organizations.",
         variant: "destructive",
       });
       return;
@@ -68,10 +70,10 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
 
     setIsLoading(true);
     try {
-      // Include the uploaded file URL in the government ID field
       const submissionData = {
         ...data,
-        governmentId: uploadedFileUrl,
+        approved: false,
+        createdAt: new Date().toISOString(),
       };
       
       await createMerchantApplication(user.uid, submissionData);
@@ -164,8 +166,8 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="individual">Individual</SelectItem>
-                        <SelectItem value="organization">Organization</SelectItem>
+                        <SelectItem value="Individual">Individual</SelectItem>
+                        <SelectItem value="Organization">Organization</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -251,45 +253,76 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                 />
               </div>
 
+              {/* Government ID Section */}
               <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-medium">Government ID Document *</label>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Upload a clear photo or scan of your government-issued ID (National ID, Driver's License, or International Passport)
-                  </p>
-                  
-                  <ObjectUploader
-                    accept="image/*,.pdf"
-                    onGetUploadParameters={async () => {
-                      const response = await fetch('/api/objects/upload', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                      });
-                      if (!response.ok) throw new Error('Failed to get upload URL');
-                      const data = await response.json();
-                      return { method: 'PUT', url: data.uploadURL };
-                    }}
-                    onComplete={(url) => {
-                      setUploadedFileUrl(url);
-                      form.setValue('governmentId', url);
-                    }}
-                    buttonClassName="w-full"
-                  >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Government ID
-                  </ObjectUploader>
-                  
-                  {uploadedFileUrl && (
-                    <div className="mt-3 p-3 bg-muted rounded-md">
-                      <div className="flex items-center gap-2 text-sm">
-                        <FileText className="w-4 h-4 text-green-600" />
-                        <span className="text-green-600">Document uploaded successfully</span>
-                        <Badge variant="secondary">✓ Uploaded</Badge>
-                      </div>
-                    </div>
+                <h4 className="text-lg font-medium text-foreground">Government ID *</h4>
+                
+                <FormField
+                  control={form.control}
+                  name="governmentId.idType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ID Type</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger data-testid="select-id-type">
+                            <SelectValue placeholder="Select ID type" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="NIN">National ID (NIN)</SelectItem>
+                          <SelectItem value="Driver's License">Driver's License</SelectItem>
+                          <SelectItem value="International Passport">International Passport</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
                   )}
-                </div>
+                />
+
+                <FormField
+                  control={form.control}
+                  name="governmentId.idNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ID Number</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="Enter your ID number"
+                          data-testid="input-id-number"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
+
+              {/* CAC Section - Only for Organizations */}
+              {form.watch('businessType') === 'Organization' && (
+                <div className="space-y-4">
+                  <h4 className="text-lg font-medium text-foreground">CAC Information *</h4>
+                  
+                  <FormField
+                    control={form.control}
+                    name="cacNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>CAC Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="RC123456"
+                            data-testid="input-cac-number"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
             </div>
 
             {/* Bank Account Details */}
@@ -352,23 +385,6 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="bankAccountDetails.routingNumber"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Routing Number (Optional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Bank routing number (if applicable)"
-                        data-testid="input-routing-number"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
             </div>
 
             <Button

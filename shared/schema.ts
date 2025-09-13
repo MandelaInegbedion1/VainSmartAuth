@@ -23,12 +23,16 @@ export const userProfileSchema = z.object({
 // Document ID will be Firebase Auth UID
 export const merchantSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
-  businessType: z.string().min(1, "Business type is required"),
+  businessType: z.enum(["Individual", "Organization"]),
   contactFirstName: z.string().min(1, "Contact first name is required"),
   contactLastName: z.string().min(1, "Contact last name is required"),
   email: z.string().email("Valid email is required"),
   phone: z.string().min(1, "Phone number is required"),
-  governmentId: z.string().min(1, "Government ID is required"),
+  governmentId: z.object({
+    idType: z.enum(["NIN", "Driver's License", "International Passport"]),
+    idNumber: z.string().min(1, "ID number is required"),
+  }),
+  cacNumber: z.string().optional(),
   bankAccountDetails: z.object({
     bankName: z.string().min(1, "Bank name is required"),
     accountNumber: z.string().min(1, "Account number is required"),

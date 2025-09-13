@@ -1,0 +1,120 @@
+Replit Prompt — VainSmart Merchant Registration + Admin Verification (MVP)
+
+Extend VainSmart with merchant registration and admin verification.
+
+1. Merchant Registration Page (/merchant/register)
+
+Fields required:
+
+Business Name (text)
+
+Business Type (dropdown: Individual / Organization)
+
+Contact First Name (text)
+
+Contact Last Name (text)
+
+Email (unique, verified)
+
+Phone Number (validated)
+
+Government ID Section (Required):
+
+Dropdown → Select ID Type: National ID (NIN), Driver’s License, International Passport.
+
+Input → ID Number (text).
+
+CAC Section (Only if Organization):
+
+Input → CAC Number (RCxxxxx).
+
+Only visible when businessType == "Organization".
+
+Bank Details (Required):
+
+Bank Name
+
+Account Name
+
+Account Number
+
+On submit → save into Firestore merchants collection:
+
+{
+  "businessName": "Mandy Tech Ltd",
+  "businessType": "Organization",
+  "contactFirstName": "Mandela",
+  "contactLastName": "Inegbedion",
+  "email": "merchant@example.com",
+  "phone": "+2348123456789",
+  "governmentId": {
+    "idType": "NIN",
+    "idNumber": "12345678901"
+  },
+  "cacNumber": "RC123456", // only if Organization
+  "bankAccountDetails": {
+    "bankName": "UBA",
+    "accountName": "Mandela Inegbedion",
+    "accountNumber": "1234567890"
+  },
+  "approved": false,
+  "createdAt": "2025-09-13T10:00:00Z"
+}
+
+2. Admin Dashboard (/admin)
+
+Show all merchants in a list/table with:
+
+Business Name
+
+Business Type
+
+Contact Person
+
+Government ID Type + Number
+
+CAC Number (if Organization)
+
+Bank Details
+
+Each merchant row has actions:
+
+Verify ID → Button opens government portal in a new tab (for manual check):
+
+NIN → https://nimc.gov.ng
+
+Driver’s License → https://www.nigeriadriverslicence.org/dlnVerification.aspx
+
+Passport → https://portal.immigration.gov.ng
+
+Verify CAC → Button opens CAC search: https://search.cac.gov.ng
+
+Approve Merchant → Sets approved = true in Firestore.
+
+Reject Merchant → Deletes or disables merchant.
+
+3. Merchant Dashboard (/merchant/dashboard)
+
+Only available if approved == true.
+
+Merchants can:
+
+Add / Update / Delete Products.
+
+View Orders.
+
+View Wallet Balance.
+
+⚡ Instruction for Replit AI:
+
+Implement the merchant registration form with ID Number + CAC Number.
+
+Save all merchant data to Firestore.
+
+Build an Admin Panel that shows merchants with verification buttons and approve/reject.
+
+Verification buttons should open external portals (for now).
+
+Keep the design clean with TailwindCSS.
+
+Keep code future-ready for API integration (Smile Identity, CAC API).

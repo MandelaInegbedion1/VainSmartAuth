@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, X, Building, User, CreditCard } from "lucide-react";
+import { Check, X, Building, User, CreditCard, ExternalLink, Shield } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -77,7 +77,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             <Building className="w-5 h-5 text-primary" />
             {merchant.businessName}
           </CardTitle>
-          <Badge variant={merchant.businessType === "individual" ? "secondary" : "outline"}>
+          <Badge variant={merchant.businessType === "Individual" ? "secondary" : "outline"}>
             {merchant.businessType}
           </Badge>
         </div>
@@ -101,8 +101,14 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             </div>
             <div className="text-sm">
               <span className="font-medium">Government ID:</span>
-              <span className="ml-2">{merchant.governmentId}</span>
+              <span className="ml-2">{merchant.governmentId.idType} - {merchant.governmentId.idNumber}</span>
             </div>
+            {merchant.cacNumber && (
+              <div className="text-sm">
+                <span className="font-medium">CAC Number:</span>
+                <span className="ml-2">{merchant.cacNumber}</span>
+              </div>
+            )}
           </div>
           
           <div className="text-sm text-muted-foreground">
@@ -129,7 +135,54 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
           )}
         </div>
 
-        {/* Actions */}
+        {/* Verification Actions */}
+        <div className="space-y-2 pt-4">
+          <h4 className="text-sm font-medium flex items-center gap-2">
+            <Shield className="w-4 h-4" />
+            Verification
+          </h4>
+          <div className="flex gap-2 flex-wrap">
+            <Button
+              onClick={() => {
+                let url = "";
+                switch (merchant.governmentId.idType) {
+                  case "NIN":
+                    url = "https://nimc.gov.ng";
+                    break;
+                  case "Driver's License":
+                    url = "https://www.nigeriadriverslicence.org/dlnVerification.aspx";
+                    break;
+                  case "International Passport":
+                    url = "https://portal.immigration.gov.ng";
+                    break;
+                }
+                window.open(url, "_blank");
+              }}
+              variant="outline"
+              size="sm"
+              data-testid={`button-verify-id-${merchant.uid}`}
+            >
+              <ExternalLink className="w-3 h-3 mr-1" />
+              Verify ID
+            </Button>
+            
+            {merchant.businessType === "Organization" && merchant.cacNumber && (
+              <Button
+                onClick={() => {
+                  window.open("https://search.cac.gov.ng", "_blank");
+                }}
+                variant="outline"
+                size="sm"
+                data-testid={`button-verify-cac-${merchant.uid}`}
+              >
+                <ExternalLink className="w-3 h-3 mr-1" />
+                Verify CAC
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Approval Actions */}
         <div className="flex gap-2 pt-4">
           <Button
             onClick={handleApprove}
@@ -142,7 +195,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             ) : (
               <Check className="w-4 h-4 mr-2" />
             )}
-            Approve
+            Approve Merchant
           </Button>
           <Button
             onClick={handleReject}
@@ -152,7 +205,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
             data-testid={`button-reject-${merchant.uid}`}
           >
             <X className="w-4 h-4 mr-2" />
-            Reject
+            Reject Merchant
           </Button>
         </div>
       </CardContent>
