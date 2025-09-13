@@ -1,0 +1,125 @@
+Replit Prompt — VainSmart Wallets System
+
+Extend the VainSmart app with a complete wallet and commission system like Jumia.
+
+🔑 Requirements
+
+Automatic Wallet Creation
+
+Every registered user (customer or merchant) gets a wallet automatically on signup.
+
+Wallet schema (Firestore /wallets/{userId}):
+
+{
+  "balance": 0,
+  "currency": "NGN",
+  "role": "customer" | "merchant",
+  "createdAt": serverTimestamp(),
+  "updatedAt": serverTimestamp()
+}
+
+
+Merchant Wallet
+
+Merchants also get a wallet once their registration is approved by Admin.
+
+Their wallet receives sales earnings (after platform commission).
+
+Firestore /wallets/{merchantId} tracks:
+
+{
+  "balance": 0,
+  "pendingSettlement": 0,
+  "currency": "NGN",
+  "lastUpdated": serverTimestamp()
+}
+
+
+Platform Wallet (Commission / Escrow)
+
+Create a special wallet /wallets/platformWallet.
+
+Stores all commissions collected from every order.
+
+Schema:
+
+{
+  "balance": 0,
+  "totalCommissionEarned": 0,
+  "currency": "NGN",
+  "lastUpdated": serverTimestamp()
+}
+
+
+Funds Flow (Checkout)
+
+Customer pays via Paystack/Flutterwave.
+
+Firestore transaction must be atomic (all succeed or rollback):
+
+Deduct order amount from customer.
+
+Credit merchant’s wallet with (amount – commission).
+
+Credit platform wallet with commission.
+
+Example:
+
+Order ₦10,000
+
+Commission 15% (₦1,500)
+
+Merchant wallet → + ₦8,500
+
+Platform wallet → + ₦1,500
+
+Refunds
+
+If an order is cancelled, refund goes into customer wallet balance, not directly to bank.
+
+P2P Transfers (Optional)
+
+Users can transfer money to other users’ wallets.
+
+Use idempotency protection:
+
+Every transaction has a transactionId.
+
+If the same transfer request is repeated, don’t double-process.
+
+Transaction schema /transactions/{transactionId}:
+
+{
+  "type": "P2P",
+  "fromUserId": "userA",
+  "toUserId": "userB",
+  "amount": 2000,
+  "status": "completed",
+  "createdAt": serverTimestamp()
+}
+
+
+Admin Wallet Controls
+
+Admin can view:
+
+All user wallets
+
+Merchant balances
+
+Platform commission balance
+
+Admin can approve merchant withdrawals to their bank via Paystack/Flutterwave settlement.
+
+⚙️ Technical Notes
+
+Use Firestore transactions to ensure atomic updates.
+
+Wallets are created automatically after signup/merchant approval.
+
+Platform wallet is global and only Admin can see it in /admin/dashboard.
+
+⚡ Instruction for Replit AI:
+Implement the above wallet system in Firestore + backend logic.
+Ensure wallets update correctly during checkout, refunds, and transfers.
+All balances must always be consistent.
