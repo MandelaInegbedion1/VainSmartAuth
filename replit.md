@@ -1,6 +1,6 @@
 # Overview
 
-VainSmart is a full-stack web application built with React and Express, featuring Firebase authentication and a modern UI design system. The application provides a complete authentication flow with login, registration, and password reset functionality, leading to a dashboard interface. The project uses a monorepo structure with shared code between client and server, and is configured for PostgreSQL database integration through Drizzle ORM.
+VainSmart is a full-stack web application built with React and Express, featuring Firebase authentication and a modern UI design system. The application provides a complete authentication flow with login, registration, and password reset functionality, leading to a dashboard interface. The project uses a monorepo structure with shared code between client and server, and uses Firebase/Firestore as the primary database.
 
 # User Preferences
 
@@ -31,10 +31,10 @@ Preferred communication style: Simple, everyday language.
 - **Redirect Handling**: Automatic redirect management for OAuth flows
 
 ## Database Design
-- **Drizzle ORM**: Type-safe database interactions with schema-first approach
-- **PostgreSQL**: Primary database with Neon serverless integration
-- **Schema Management**: Centralized schema definitions in shared directory
-- **Migration System**: Database versioning through Drizzle Kit migrations
+- **Firebase/Firestore**: NoSQL document database for scalable cloud storage
+- **Schema Validation**: Type-safe data validation using Zod schemas
+- **Real-time Updates**: Live data synchronization across clients
+- **Security Rules**: Comprehensive Firestore security rules for data protection
 
 ## UI/UX Architecture
 - **Design System**: Consistent component library with variant-based styling
@@ -55,8 +55,9 @@ Preferred communication style: Simple, everyday language.
 - **Google OAuth**: Social login integration through Firebase Auth
 
 ## Database Services
-- **Neon Database**: Serverless PostgreSQL hosting platform
-- **Drizzle Kit**: Database migration and schema management tools
+- **Firebase/Firestore**: Google's NoSQL document database platform
+- **Firebase Admin SDK**: Server-side database operations and authentication
+- **Firestore Security Rules**: Client-side data access control
 
 ## UI Libraries
 - **Radix UI**: Unstyled, accessible component primitives
