@@ -17,7 +17,8 @@ import {
   runTransaction
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Wallet, InsertWallet, Transaction, InsertTransaction, PLATFORM_WALLET_ID } from "@shared/schema";
+import type { Wallet, InsertWallet, Transaction, InsertTransaction } from "@shared/schema";
+import { PLATFORM_WALLET_ID } from "@shared/schema";
 
 const WALLETS_COLLECTION = "wallets";
 const TRANSACTIONS_COLLECTION = "transactions";

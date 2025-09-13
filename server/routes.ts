@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { ObjectStorageService } from "./objectStorage";
 import { storage } from "./storage";
+import { walletRouter } from "./wallet-routes";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Object storage routes for file uploads
@@ -28,6 +29,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(404).json({ error: "File not found" });
     }
   });
+  // Wallet routes - secure server-side wallet operations
+  app.use(walletRouter);
+
   // put application routes here
   // prefix all routes with /api
 

@@ -3,13 +3,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { 
   getWallet, 
   createWallet, 
-  updateWalletBalance,
   performP2PTransfer,
   getTransactionsByUser,
   createPlatformWallet,
   getPlatformWallet,
   addCommissionToPlatform
-} from "@/lib/firestore-wallets";
+} from "@/lib/wallet-api";
 import type { Wallet, Transaction } from "@shared/schema";
 
 export function useWallet() {
@@ -28,19 +27,10 @@ export function useWallet() {
     enabled: !!user?.uid,
   });
 
-  // Create wallet mutation
+  // Create wallet mutation (server-side, secure)
   const createWalletMutation = useMutation({
-    mutationFn: ({ userId, walletType }: { userId: string; walletType: "customer" | "merchant" | "platform" }) =>
-      createWallet(userId, walletType),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['wallet', user?.uid] });
-    },
-  });
-
-  // Update wallet balance mutation  
-  const updateBalanceMutation = useMutation({
-    mutationFn: ({ userId, newBalance }: { userId: string; newBalance: number }) =>
-      updateWalletBalance(userId, newBalance),
+    mutationFn: ({ walletType }: { walletType: "customer" | "merchant" | "platform" }) =>
+      createWallet(walletType),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wallet', user?.uid] });
     },
@@ -52,9 +42,9 @@ export function useWallet() {
     walletError,
     refetchWallet,
     createWallet: createWalletMutation.mutateAsync,
-    updateBalance: updateBalanceMutation.mutateAsync,
     isCreatingWallet: createWalletMutation.isPending,
-    isUpdatingBalance: updateBalanceMutation.isPending,
+    // Note: Balance updates now happen through secure server endpoints only
+    // (P2P transfers, commission additions, etc.)
   };
 }
 
@@ -79,14 +69,15 @@ export function useTransactions() {
     mutationFn: ({ 
       toUserId, 
       amount, 
-      description 
+      description,
+      reference
     }: { 
       toUserId: string; 
       amount: number; 
-      description?: string; 
+      description?: string;
+      reference?: string;
     }) => {
-      if (!user?.uid) throw new Error("User not authenticated");
-      return performP2PTransfer(user.uid, toUserId, amount, description);
+      return performP2PTransfer(toUserId, amount, description, reference);
     },
     onSuccess: () => {
       // Invalidate both wallet and transactions queries
