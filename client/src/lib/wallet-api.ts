@@ -59,7 +59,7 @@ export const getWallet = async (walletId: string): Promise<Wallet | null> => {
     console.log("✅ Wallet retrieved:", data);
     return data as Wallet;
   } catch (error) {
-    if (error.message.includes('404')) {
+    if (error instanceof Error && error.message.includes('404')) {
       console.log("❌ No wallet found for:", walletId);
       return null;
     }
@@ -79,6 +79,8 @@ export const performP2PTransfer = async (
   
   try {
     // Generate deterministic idempotency key for mandatory duplicate prevention
+    // If reference provided, use it; otherwise create deterministic key based on transfer parameters
+    // Note: Without client-provided reference, each call will generate new key (allowing multiple identical transfers)
     const idempotencyKey = reference || `P2P-${Date.now()}-${Math.random().toString(36).substring(2)}`;
     
     const token = await getAuthToken();
@@ -124,6 +126,56 @@ export const addCommissionToPlatform = async (amount: number): Promise<void> => 
     console.log("✅ Commission added to platform wallet successfully");
   } catch (error) {
     console.error("❌ Error in addCommissionToPlatform:", error);
+    throw error;
+  }
+};
+
+// Order checkout with commission splitting (exactly as per user requirements)
+export const processOrderCheckout = async (
+  orderId: string,
+  merchantId: string, 
+  orderAmount: number,
+  commissionRate?: number
+): Promise<{
+  success: boolean;
+  orderAmount: number;
+  merchantAmount: number;
+  commissionAmount: number;
+  commissionRate: number;
+}> => {
+  console.log("💰 processOrderCheckout called:", { orderId, merchantId, orderAmount, commissionRate });
+  
+  try {
+    // Generate idempotency key for order safety (deterministic based on orderId only)
+    const idempotencyKey = `ORDER-CHECKOUT-${orderId}`;
+    
+    const token = await getAuthToken();
+    const response = await fetch(`${API_BASE}/order-checkout`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify({ 
+        orderId, 
+        merchantId, 
+        orderAmount,
+        commissionRate 
+      }),
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || `Order checkout failed: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    
+    console.log("✅ Order checkout completed successfully:", data);
+    return data;
+  } catch (error) {
+    console.error("❌ Error in processOrderCheckout:", error);
     throw error;
   }
 };

@@ -21,6 +21,7 @@ import type {
   Merchant, 
   InsertMerchant 
 } from "@shared/schema";
+import { createWallet } from "./wallet-api";
 
 // Collections
 const USERS_COLLECTION = "users";
@@ -162,6 +163,17 @@ export const approveMerchant = async (merchantUid: string, adminUid: string): Pr
     });
     
     console.log(`✅ User role updated to merchant successfully`);
+    
+    // Automatically create merchant wallet
+    console.log("🔄 Creating merchant wallet for approved merchant:", merchantUid);
+    try {
+      await createWallet("merchant");
+      console.log("✅ Merchant wallet created automatically");
+    } catch (error) {
+      console.error("❌ Error creating merchant wallet:", error);
+      // Don't throw error - merchant can create wallet manually later
+    }
+    
     console.log(`🎉 Merchant approval completed successfully!`);
   } catch (error) {
     console.error(`❌ Error approving merchant:`, error);

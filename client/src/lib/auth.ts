@@ -11,6 +11,7 @@ import {
 } from "firebase/auth";
 import { auth } from "./firebase";
 import { createUserProfile } from "./firestore";
+import { createWallet } from "./wallet-api";
 import type { InsertUserProfile } from "@shared/schema";
 
 export interface AuthError {
@@ -74,9 +75,20 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
       phone,
       dob,
       address,
+      status: "active", // Add required status field
     };
     
     await createUserProfile(result.user.uid, userProfile);
+    
+    // Automatically create wallet for new customer
+    console.log("🔄 Creating wallet for new user:", result.user.uid);
+    try {
+      await createWallet("customer");
+      console.log("✅ Wallet created automatically for new user");
+    } catch (error) {
+      console.error("❌ Error creating wallet for new user:", error);
+      // Don't throw error - user can create wallet manually later
+    }
     
     return result.user;
   } catch (error: any) {
@@ -124,9 +136,20 @@ export const handleRedirectResult = async (): Promise<User | null> => {
             country: "",
             city: "",
           },
+          status: "active",
         };
         
         await createUserProfile(result.user.uid, userProfile);
+        
+        // Automatically create wallet for Google sign-in user
+        console.log("🔄 Creating wallet for Google user:", result.user.uid);
+        try {
+          await createWallet("customer");
+          console.log("✅ Wallet created automatically for Google user");
+        } catch (error) {
+          console.error("❌ Error creating wallet for Google user:", error);
+          // Don't throw error - user can create wallet manually later
+        }
       }
       
       return result.user;

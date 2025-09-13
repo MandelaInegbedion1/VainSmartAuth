@@ -3,7 +3,38 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { initializeApp, getApps, cert } from "firebase-admin/app";
 import { PLATFORM_WALLET_ID } from "@shared/schema";
-import type { InsertWallet, InsertTransaction } from "@shared/schema";
+import type { InsertWallet, InsertTransaction, Wallet } from "@shared/schema";
+
+// Interface for wallet data as stored in Firestore (with timestamps)
+interface FirestoreWallet {
+  id: string;
+  balance: number;
+  pendingSettlement?: number;
+  totalCommissionEarned?: number;
+  currency: string;
+  walletType: "customer" | "merchant" | "platform";
+  lastUpdated: string;
+  createdAt: string;
+}
+
+// Utility function to safely extract string from headers
+function getHeaderString(headerValue: string | string[] | undefined): string | undefined {
+  if (Array.isArray(headerValue)) {
+    return headerValue[0];
+  }
+  return headerValue;
+}
+
+// Type guard for wallet data
+function isValidWalletData(data: any): data is Omit<FirestoreWallet, 'id'> {
+  return (
+    data &&
+    typeof data.balance === 'number' &&
+    typeof data.currency === 'string' &&
+    typeof data.walletType === 'string' &&
+    ['customer', 'merchant', 'platform'].includes(data.walletType)
+  );
+}
 
 // Initialize Firebase Admin SDK if not already initialized and credentials are available
 if (getApps().length === 0) {
@@ -44,7 +75,7 @@ async function verifyAuth(idToken: string) {
 // Helper function to check if user is admin
 async function isAdmin(uid: string): Promise<boolean> {
   try {
-    const userDoc = await db.collection('userProfiles').doc(uid).get();
+    const userDoc = await db.collection('users').doc(uid).get();
     return userDoc.exists && userDoc.data()?.role === 'admin';
   } catch {
     return false;
@@ -64,8 +95,9 @@ function toMajorUnits(amount: number): number {
 // Create wallet endpoint
 walletRouter.post('/api/wallet/create', async (req, res) => {
   try {
-    const idToken = req.headers.authorization?.replace('Bearer ', '');
-    const { walletType } = req.body;
+    const authHeader = getHeaderString(req.headers.authorization);
+    const idToken = authHeader?.replace('Bearer ', '');
+    const { walletType, targetUserId } = req.body;
     
     if (!idToken) {
       return res.status(401).json({ error: "Authentication required" });
@@ -76,11 +108,22 @@ walletRouter.post('/api/wallet/create', async (req, res) => {
     }
     
     const decodedToken = await verifyAuth(idToken);
-    const uid = decodedToken.uid;
+    const callerUid = decodedToken.uid;
+    
+    // Determine the target user ID for wallet creation
+    let targetUid = callerUid; // Default to caller creating their own wallet
+    
+    // If targetUserId is provided, verify admin permissions
+    if (targetUserId) {
+      if (!(await isAdmin(callerUid))) {
+        return res.status(403).json({ error: "Admin access required to create wallets for other users" });
+      }
+      targetUid = targetUserId;
+    }
     
     // Platform wallet creation requires admin access and uses special ID
     if (walletType === "platform") {
-      if (!(await isAdmin(uid))) {
+      if (!(await isAdmin(callerUid))) {
         return res.status(403).json({ error: "Admin access required to create platform wallet" });
       }
       
@@ -107,7 +150,7 @@ walletRouter.post('/api/wallet/create', async (req, res) => {
     }
     
     // Regular user/merchant wallet creation
-    const existingWallet = await db.collection('wallets').doc(uid).get();
+    const existingWallet = await db.collection('wallets').doc(targetUid).get();
     if (existingWallet.exists) {
       return res.status(409).json({ error: "Wallet already exists" });
     }
@@ -119,13 +162,13 @@ walletRouter.post('/api/wallet/create', async (req, res) => {
       ...(walletType === "merchant" && { pendingSettlement: 0 }),
     };
 
-    await db.collection('wallets').doc(uid).set({
+    await db.collection('wallets').doc(targetUid).set({
       ...walletData,
       createdAt: new Date().toISOString(),
       lastUpdated: new Date().toISOString(),
     });
     
-    res.json({ success: true, walletId: uid });
+    res.json({ success: true, walletId: targetUid });
   } catch (error) {
     console.error("Error creating wallet:", error);
     res.status(500).json({ error: "Failed to create wallet" });
@@ -135,8 +178,9 @@ walletRouter.post('/api/wallet/create', async (req, res) => {
 // P2P Transfer endpoint (atomic and secure)
 walletRouter.post('/api/wallet/transfer', async (req, res) => {
   try {
-    const idToken = req.headers.authorization?.replace('Bearer ', '');
-    const idempotencyKey = req.headers['idempotency-key'];
+    const authHeader = getHeaderString(req.headers.authorization);
+    const idToken = authHeader?.replace('Bearer ', '');
+    const idempotencyKey = getHeaderString(req.headers['idempotency-key']);
     const { toUserId, amount, description } = req.body;
     
     if (!idToken) {
@@ -165,7 +209,7 @@ walletRouter.post('/api/wallet/transfer', async (req, res) => {
     }
     
     // Use mandatory client-supplied idempotency key
-    const transferReference = idempotencyKey;
+    const transferReference = idempotencyKey as string;
     
     // Convert amount to minor units
     const amountInMinorUnits = toMinorUnits(amount);
@@ -204,8 +248,19 @@ walletRouter.post('/api/wallet/transfer', async (req, res) => {
         throw new Error("Receiver wallet not found");
       }
       
-      const senderWallet = { id: senderDoc.id, ...senderDoc.data() };
-      const receiverWallet = { id: receiverDoc.id, ...receiverDoc.data() };
+      const senderData = senderDoc.data();
+      const receiverData = receiverDoc.data();
+      
+      if (!isValidWalletData(senderData)) {
+        throw new Error("Invalid sender wallet data");
+      }
+      
+      if (!isValidWalletData(receiverData)) {
+        throw new Error("Invalid receiver wallet data");
+      }
+      
+      const senderWallet: FirestoreWallet = { id: senderDoc.id, ...senderData };
+      const receiverWallet: FirestoreWallet = { id: receiverDoc.id, ...receiverData };
       
       // Validation: Currency consistency
       if (senderWallet.currency !== receiverWallet.currency) {
@@ -243,7 +298,7 @@ walletRouter.post('/api/wallet/transfer', async (req, res) => {
         fee: 0, // No fee for P2P transfers
         currency: senderWallet.currency,
         status: "completed",
-        reference: transferReference,
+        reference: transferReference as string,
         description: description || `P2P transfer from ${fromUserId} to ${toUserId}`,
         paymentMethod: "wallet",
       };
@@ -260,14 +315,16 @@ walletRouter.post('/api/wallet/transfer', async (req, res) => {
     res.json({ success: true, transactionId: transactionResult });
   } catch (error) {
     console.error("Error in P2P transfer:", error);
-    res.status(400).json({ error: error.message || "Transfer failed" });
+    const errorMessage = error instanceof Error ? error.message : "Transfer failed";
+    res.status(400).json({ error: errorMessage });
   }
 });
 
 // Platform wallet commission endpoint (admin only)
 walletRouter.post('/api/wallet/add-commission', async (req, res) => {
   try {
-    const idToken = req.headers.authorization?.replace('Bearer ', '');
+    const authHeader = getHeaderString(req.headers.authorization);
+    const idToken = authHeader?.replace('Bearer ', '');
     const { amount } = req.body;
     
     if (!idToken) {
@@ -313,7 +370,13 @@ walletRouter.post('/api/wallet/add-commission', async (req, res) => {
           lastUpdated: new Date().toISOString(),
         });
       } else {
-        const platformWallet = { id: platformDoc.id, ...platformDoc.data() };
+        const platformData = platformDoc.data();
+        
+        if (!isValidWalletData(platformData)) {
+          throw new Error("Invalid platform wallet data");
+        }
+        
+        const platformWallet: FirestoreWallet = { id: platformDoc.id, ...platformData };
         
         transaction.update(platformWalletRef, {
           balance: platformWallet.balance + amountInMinorUnits,
@@ -354,7 +417,8 @@ walletRouter.post('/api/wallet/add-commission', async (req, res) => {
 walletRouter.get('/api/wallet/:walletId', async (req, res) => {
   try {
     const { walletId } = req.params;
-    const idToken = req.headers.authorization?.replace('Bearer ', '');
+    const authHeader = getHeaderString(req.headers.authorization);
+    const idToken = authHeader?.replace('Bearer ', '');
     
     if (!idToken) {
       return res.status(401).json({ error: "Authentication required" });
@@ -378,7 +442,13 @@ walletRouter.get('/api/wallet/:walletId', async (req, res) => {
       return res.status(404).json({ error: "Wallet not found" });
     }
     
-    const walletData = { id: walletDoc.id, ...walletDoc.data() };
+    const firestoreData = walletDoc.data();
+    
+    if (!isValidWalletData(firestoreData)) {
+      return res.status(500).json({ error: "Invalid wallet data" });
+    }
+    
+    const walletData: FirestoreWallet = { id: walletDoc.id, ...firestoreData };
     
     // Convert balance to major units for frontend
     const walletWithMajorUnits = {
@@ -392,5 +462,226 @@ walletRouter.get('/api/wallet/:walletId', async (req, res) => {
   } catch (error) {
     console.error("Error getting wallet:", error);
     res.status(500).json({ error: "Failed to get wallet" });
+  }
+});
+
+// Order checkout with commission splitting (as per original requirements)
+walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
+  try {
+    const idToken = getHeaderString(req.headers.authorization)?.replace('Bearer ', '');
+    const idempotencyKey = getHeaderString(req.headers['idempotency-key']);
+    const { orderId, merchantId, orderAmount, commissionRate = 0.15 } = req.body;
+    
+    if (!idToken) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+    
+    if (!orderId || !merchantId || !orderAmount) {
+      return res.status(400).json({ error: "Order ID, merchant ID, and order amount are required" });
+    }
+    
+    if (!idempotencyKey) {
+      return res.status(400).json({ error: "Idempotency-Key header is required for order checkout" });
+    }
+    
+    const decodedToken = await verifyAuth(idToken);
+    const customerId = decodedToken.uid;
+    
+    if (orderAmount <= 0) {
+      return res.status(400).json({ error: "Order amount must be positive" });
+    }
+    
+    if (commissionRate < 0 || commissionRate > 1) {
+      return res.status(400).json({ error: "Commission rate must be between 0 and 1" });
+    }
+    
+    // Check for duplicate idempotency key
+    const existingTransaction = await db.collection('transactions')
+      .where('reference', '==', idempotencyKey)
+      .limit(1)
+      .get();
+    
+    if (!existingTransaction.empty) {
+      return res.status(409).json({ error: "Order already processed (duplicate idempotency key)" });
+    }
+    
+    // Convert amounts to minor units
+    const orderAmountMinor = toMinorUnits(orderAmount);
+    const commissionAmountMinor = Math.round(orderAmountMinor * commissionRate);
+    const merchantAmountMinor = orderAmountMinor - commissionAmountMinor;
+    
+    console.log(`💰 Order Checkout: ₦${orderAmount} | Commission ${(commissionRate * 100).toFixed(1)}% (₦${toMajorUnits(commissionAmountMinor)}) | Merchant gets ₦${toMajorUnits(merchantAmountMinor)}`);
+    
+    // Use atomic transaction for commission splitting (exactly as specified in requirements)
+    await db.runTransaction(async (transaction) => {
+      const customerWalletRef = db.collection('wallets').doc(customerId);
+      const merchantWalletRef = db.collection('wallets').doc(merchantId);
+      const platformWalletRef = db.collection('wallets').doc(PLATFORM_WALLET_ID);
+      
+      // Get all wallet documents
+      const [customerDoc, merchantDoc, platformDoc] = await Promise.all([
+        transaction.get(customerWalletRef),
+        transaction.get(merchantWalletRef),
+        transaction.get(platformWalletRef),
+      ]);
+      
+      // Validate customer wallet exists and has sufficient balance
+      if (!customerDoc.exists) {
+        throw new Error("Customer wallet not found");
+      }
+      
+      const customerWallet = { id: customerDoc.id, ...customerDoc.data() };
+      if (!isValidWalletData(customerWallet)) {
+        throw new Error("Invalid customer wallet data");
+      }
+      
+      if (customerWallet.balance < orderAmountMinor) {
+        throw new Error("Insufficient balance for order");
+      }
+      
+      // Validate merchant wallet exists
+      if (!merchantDoc.exists) {
+        throw new Error("Merchant wallet not found");
+      }
+      
+      const merchantWallet = { id: merchantDoc.id, ...merchantDoc.data() };
+      if (!isValidWalletData(merchantWallet)) {
+        throw new Error("Invalid merchant wallet data");
+      }
+      
+      // Get or create platform wallet
+      let platformWallet;
+      if (!platformDoc.exists) {
+        // Create platform wallet if it doesn't exist
+        const platformWalletData: InsertWallet = {
+          balance: commissionAmountMinor,
+          totalCommissionEarned: commissionAmountMinor,
+          currency: "NGN",
+          walletType: "platform",
+        };
+        
+        transaction.set(platformWalletRef, {
+          ...platformWalletData,
+          createdAt: new Date().toISOString(),
+          lastUpdated: new Date().toISOString(),
+        });
+        
+        platformWallet = { id: PLATFORM_WALLET_ID, ...platformWalletData };
+      } else {
+        platformWallet = { id: platformDoc.id, ...platformDoc.data() };
+        if (!isValidWalletData(platformWallet)) {
+          throw new Error("Invalid platform wallet data");
+        }
+      }
+      
+      // Atomic updates (exactly as specified in requirements):
+      // 1. Deduct order amount from customer
+      transaction.update(customerWalletRef, {
+        balance: customerWallet.balance - orderAmountMinor,
+        lastUpdated: new Date().toISOString(),
+      });
+      
+      // 2. Credit merchant with (amount - commission)
+      transaction.update(merchantWalletRef, {
+        balance: merchantWallet.balance + merchantAmountMinor,
+        lastUpdated: new Date().toISOString(),
+      });
+      
+      // 3. Credit platform wallet with commission
+      if (platformDoc.exists) {
+        transaction.update(platformWalletRef, {
+          balance: platformWallet.balance + commissionAmountMinor,
+          totalCommissionEarned: (platformWallet.totalCommissionEarned || 0) + commissionAmountMinor,
+          lastUpdated: new Date().toISOString(),
+        });
+      }
+      
+      // Create transaction records
+      const now = new Date().toISOString();
+      const transactionId = `ORDER-${orderId}-${Date.now()}`;
+      
+      // Customer transaction (outgoing)
+      const customerTransactionRef = db.collection('transactions').doc(`${transactionId}-CUSTOMER`);
+      const customerTransactionData: InsertTransaction = {
+        type: "order_payment",
+        fromUserId: customerId,
+        toUserId: merchantId,
+        fromWalletId: customerId,
+        toWalletId: merchantId,
+        orderId: orderId,
+        amount: orderAmountMinor,
+        fee: commissionAmountMinor,
+        currency: "NGN",
+        status: "completed",
+        reference: idempotencyKey,
+        description: `Order payment for order #${orderId}`,
+        paymentMethod: "wallet",
+      };
+      
+      transaction.set(customerTransactionRef, {
+        ...customerTransactionData,
+        createdAt: now,
+        updatedAt: now,
+      });
+      
+      // Merchant transaction (incoming)
+      const merchantTransactionRef = db.collection('transactions').doc(`${transactionId}-MERCHANT`);
+      const merchantTransactionData: InsertTransaction = {
+        type: "order_payment",
+        fromUserId: customerId,
+        toUserId: merchantId,
+        fromWalletId: customerId,
+        toWalletId: merchantId,
+        orderId: orderId,
+        amount: merchantAmountMinor,
+        fee: 0,
+        currency: "NGN",
+        status: "completed",
+        reference: idempotencyKey,
+        description: `Payment received for order #${orderId} (after ${(commissionRate * 100).toFixed(1)}% commission)`,
+        paymentMethod: "wallet",
+      };
+      
+      transaction.set(merchantTransactionRef, {
+        ...merchantTransactionData,
+        createdAt: now,
+        updatedAt: now,
+      });
+      
+      // Platform commission transaction
+      const commissionTransactionRef = db.collection('transactions').doc(`${transactionId}-COMMISSION`);
+      const commissionTransactionData: InsertTransaction = {
+        type: "commission",
+        fromUserId: customerId,
+        toWalletId: PLATFORM_WALLET_ID,
+        orderId: orderId,
+        amount: commissionAmountMinor,
+        fee: 0,
+        currency: "NGN",
+        status: "completed",
+        reference: idempotencyKey,
+        description: `Platform commission (${(commissionRate * 100).toFixed(1)}%) for order #${orderId}`,
+        paymentMethod: "wallet",
+      };
+      
+      transaction.set(commissionTransactionRef, {
+        ...commissionTransactionData,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    
+    console.log(`✅ Order checkout completed successfully for order #${orderId}`);
+    res.json({ 
+      success: true,
+      orderAmount: toMajorUnits(orderAmountMinor),
+      merchantAmount: toMajorUnits(merchantAmountMinor),
+      commissionAmount: toMajorUnits(commissionAmountMinor),
+      commissionRate: commissionRate
+    });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+    console.error("Error processing order checkout:", errorMessage);
+    res.status(500).json({ error: errorMessage });
   }
 });
