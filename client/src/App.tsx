@@ -14,6 +14,11 @@ import ResetPassword from "@/pages/reset-password";
 import Profile from "@/pages/profile";
 import Wishlist from "@/pages/wishlist";
 import Orders from "@/pages/orders";
+import Help from "@/pages/help";
+import TrackOrder from "@/pages/track-order";
+import Returns from "@/pages/returns";
+import Shipping from "@/pages/shipping";
+import SizeGuide from "@/pages/size-guide";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -46,6 +51,11 @@ function Router() {
           <Orders />
         </ProtectedRoute>
       </Route>
+      <Route path="/help" component={Help} />
+      <Route path="/track-order" component={TrackOrder} />
+      <Route path="/returns" component={Returns} />
+      <Route path="/shipping" component={Shipping} />
+      <Route path="/size-guide" component={SizeGuide} />
       <Route path="/merchant/dashboard">
         <ProtectedRoute>
           <MerchantDashboard />
