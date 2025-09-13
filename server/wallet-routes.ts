@@ -43,17 +43,38 @@ if (getApps().length === 0) {
   const privateKey = process.env.FIREBASE_PRIVATE_KEY;
   
   if (projectId && clientEmail && privateKey) {
-    initializeApp({
-      credential: cert({
-        projectId,
-        clientEmail,
-        privateKey: privateKey.replace(/\\n/g, '\n'),
-      })
-    });
+    console.log('🔧 Initializing Firebase Admin SDK...');
+    try {
+      // Handle different private key formats
+      let formattedPrivateKey = privateKey;
+      
+      // If the private key doesn't start with -----BEGIN, it might be base64 encoded
+      if (!privateKey.startsWith('-----BEGIN')) {
+        formattedPrivateKey = privateKey.replace(/\\n/g, '\n');
+      }
+      
+      // Also handle cases where newlines are literal \n strings
+      if (formattedPrivateKey.includes('\\n')) {
+        formattedPrivateKey = formattedPrivateKey.replace(/\\n/g, '\n');
+      }
+      
+      initializeApp({
+        credential: cert({
+          projectId,
+          clientEmail,
+          privateKey: formattedPrivateKey,
+        })
+      });
+      
+      console.log('✅ Firebase Admin SDK initialized successfully');
+    } catch (error) {
+      console.error('❌ Failed to initialize Firebase Admin SDK:', error);
+      console.error('Private key format issue. Please ensure FIREBASE_PRIVATE_KEY is properly formatted with actual newlines.');
+      throw error;
+    }
   } else {
-    console.warn('⚠️ Firebase Admin credentials not found. Wallet API endpoints will be disabled.');
-    // Initialize with default credentials for development
-    initializeApp();
+    console.error('❌ Firebase Admin credentials missing. Required: FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY');
+    throw new Error('Firebase Admin credentials required for wallet system');
   }
 }
 
