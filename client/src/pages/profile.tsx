@@ -12,10 +12,11 @@ import { z } from "zod";
 import { useState, useEffect } from "react";
 import { updateUserProfile } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
-import { User, Mail, Phone, Calendar, MapPin, Edit3, Save, X } from "lucide-react";
+import { User, Mail, Phone, Calendar, MapPin, Edit3, Save, X, Wallet } from "lucide-react";
 import { getContinents, getRegions, getCountries, getCities } from "@/data/address-data";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Link } from "wouter";
 
 const profileSchema = insertUserProfileSchema.omit({ uid: true });
 
@@ -110,6 +111,12 @@ export default function Profile() {
           <p className="text-muted-foreground mt-1">Manage your personal information and preferences</p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/wallet">
+            <Button variant="outline" size="sm" className="flex items-center gap-2" data-testid="button-wallet">
+              <Wallet className="w-4 h-4" />
+              My Wallet
+            </Button>
+          </Link>
           <Badge variant="outline" data-testid={`badge-role-${userProfile.role}`}>
             {userProfile.role === "customer" ? "Customer" : userProfile.role === "merchant" ? "Merchant" : "Admin"}
           </Badge>

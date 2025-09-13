@@ -1,0 +1,89 @@
+just implement this,, dont go and be running my app Wallets & Transactions – VainSmart
+
+Customer Wallet
+Every registered user has a wallet in Firestore.
+
+Balance used for:
+
+Refunds (from cancelled orders).
+
+Optional top-ups via Paystack/Flutterwave.
+
+Peer-to-peer (P2P) transfers to other users.
+
+Firestore Example:
+
+/wallets/{customerId} {
+balance: 5000,
+currency: "NGN",
+lastUpdated: "2025-09-13T15:00:00Z"
+}
+
+Merchant Wallet
+Each merchant has a wallet linked to their merchantId.
+
+Receives earnings from sales (after platform commission).
+
+Settlement to merchant’s bank handled automatically through Paystack/Flutterwave subaccount split.
+
+Firestore Example:
+
+/wallets/{merchantId} {
+balance: 75000,
+pendingSettlement: 25000,
+currency: "NGN",
+lastUpdated: "2025-09-13T15:00:00Z"
+}
+
+Platform Wallet (Commission)
+Special wallet document for the platform owner.
+
+Stores all commissions collected from every transaction.
+
+Visible only in Admin Dashboard.
+
+Firestore Example:
+
+/wallets/platformWallet {
+balance: 120000,
+totalCommissionEarned: 500000,
+currency: "NGN",
+lastUpdated: "2025-09-13T15:00:00Z"
+}
+
+Peer-to-Peer (User → User) Transfers
+Any registered user can send money from their wallet to another user’s wallet.
+
+Transfer rules:
+
+Both users must be authenticated.
+
+Deduct balance from sender’s wallet.
+
+Add balance to receiver’s wallet.
+
+Record transaction in transactions collection with type: "P2P".
+
+Firestore Example:
+
+/transactions/{transactionId} {
+type: "P2P",
+fromUserId: "userA",
+toUserId: "userB",
+amount: 2000,
+status: "completed",
+createdAt: "2025-09-13T15:05:00Z"
+}
+
+Funds Flow (Checkout & Transfers)
+Customer Checkout → Payment gateway (Paystack/Flutterwave) processes payment.
+
+Merchant share → Merchant Wallet.
+
+Platform commission → Platform Wallet.
+
+Customer balance adjusted.
+
+Refunds → Credited back into Customer Wallet.
+
+User-to-User Transfer → Balance instantly moves from sender’s wallet to receiver’s wallet inside Firestore.

@@ -22,6 +22,7 @@ import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
 import UsersManagement from "@/components/admin/users-management.tsx";
 import MerchantsManagement from "@/components/admin/merchants-management.tsx";
 import PlatformControls from "@/components/admin/platform-controls.tsx";
+import PlatformWalletDashboard from "@/components/admin/platform-wallet-dashboard";
 import type { Merchant, UserProfile } from "@shared/schema";
 
 export default function AdminDashboard() {
@@ -184,7 +185,7 @@ export default function AdminDashboard() {
 
           {/* Main Admin Interface */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-5">
               <TabsTrigger value="overview" className="flex items-center gap-2">
                 <Shield className="w-4 h-4" />
                 Overview
@@ -200,6 +201,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="platform" className="flex items-center gap-2">
                 <Settings className="w-4 h-4" />
                 Platform
+              </TabsTrigger>
+              <TabsTrigger value="wallet" className="flex items-center gap-2" data-testid="tab-wallet">
+                <Settings className="w-4 h-4" />
+                Wallet
               </TabsTrigger>
             </TabsList>
 
@@ -262,6 +267,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="platform">
               <PlatformControls />
+            </TabsContent>
+            
+            <TabsContent value="wallet" data-testid="content-wallet">
+              <PlatformWalletDashboard />
             </TabsContent>
           </Tabs>
         </div>

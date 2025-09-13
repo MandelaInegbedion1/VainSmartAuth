@@ -191,6 +191,43 @@ export const categorySchema = z.object({
   updatedAt: z.string().optional(), // ISO date string
 });
 
+// Platform wallet constant
+export const PLATFORM_WALLET_ID = "platformWallet" as const;
+
+// Wallet schema for Firestore (Customer, Merchant, Platform wallets)
+export const walletSchema = z.object({
+  id: z.string(), // Firestore document ID (customerId, merchantId, or PLATFORM_WALLET_ID)
+  balance: z.number().int().min(0, "Balance cannot be negative").default(0), // Amount in minor units (kobo for NGN)
+  pendingSettlement: z.number().int().min(0).optional(), // For merchant wallets only, in minor units
+  totalCommissionEarned: z.number().int().min(0).optional(), // For platform wallet only, in minor units
+  currency: z.string().default("NGN"),
+  walletType: z.enum(["customer", "merchant", "platform"]),
+  lastUpdated: z.string(), // ISO date string
+  createdAt: z.string(), // ISO date string
+});
+
+// Transaction schema for Firestore
+export const transactionSchema = z.object({
+  id: z.string(), // Firestore document ID
+  type: z.enum(["P2P", "order_payment", "refund", "commission", "top_up", "withdrawal"]),
+  fromUserId: z.string().optional(), // Sender for P2P transfers
+  toUserId: z.string().optional(), // Receiver for P2P transfers
+  fromWalletId: z.string().optional(), // Source wallet ID
+  toWalletId: z.string().optional(), // Destination wallet ID
+  orderId: z.string().optional(), // Related order for order payments
+  amount: z.number().int().positive("Amount must be positive"), // Amount in minor units (kobo for NGN)
+  fee: z.number().int().min(0).default(0), // Transaction fee in minor units
+  currency: z.string().default("NGN"),
+  status: z.enum(["pending", "processing", "completed", "failed", "cancelled"]).default("pending"),
+  reference: z.string().optional(), // Payment gateway reference (for idempotency)
+  description: z.string().optional(),
+  metadata: z.record(z.any()).optional(), // Additional transaction data
+  paymentMethod: z.enum(["wallet", "paystack", "flutterwave", "bank_transfer"]).optional(),
+  gatewayResponse: z.record(z.any()).optional(), // Payment gateway response
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string().optional(), // ISO date string
+});
+
 // Product categories (for seeding)
 export const categories = [
   "Electronics",
@@ -241,6 +278,18 @@ export const insertOrderSchema = orderSchema.omit({
   updatedAt: true,
 });
 
+export const insertWalletSchema = walletSchema.omit({
+  id: true,
+  createdAt: true,
+  lastUpdated: true,
+});
+
+export const insertTransactionSchema = transactionSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type Category = z.infer<typeof categorySchema>;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
@@ -254,4 +303,8 @@ export type Review = z.infer<typeof reviewSchema>;
 export type InsertReview = z.infer<typeof insertReviewSchema>;
 export type Order = z.infer<typeof orderSchema>;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
+export type Wallet = z.infer<typeof walletSchema>;
+export type InsertWallet = z.infer<typeof insertWalletSchema>;
+export type Transaction = z.infer<typeof transactionSchema>;
+export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type ProductCategory = typeof categories[number];
