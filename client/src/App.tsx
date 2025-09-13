@@ -12,6 +12,8 @@ import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
 import Profile from "@/pages/profile";
+import Wishlist from "@/pages/wishlist";
+import Orders from "@/pages/orders";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -32,6 +34,16 @@ function Router() {
       <Route path="/profile">
         <ProtectedRoute>
           <Profile />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/wishlist">
+        <ProtectedRoute>
+          <Wishlist />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/orders">
+        <ProtectedRoute>
+          <Orders />
         </ProtectedRoute>
       </Route>
       <Route path="/merchant/dashboard">

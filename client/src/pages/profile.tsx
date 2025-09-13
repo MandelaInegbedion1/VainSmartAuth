@@ -110,9 +110,6 @@ export default function Profile() {
           <p className="text-muted-foreground mt-1">Manage your personal information and preferences</p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant={userProfile.status === "active" ? "default" : "destructive"} data-testid={`badge-status-${userProfile.status}`}>
-            {userProfile.status === "active" ? "Active" : "Suspended"}
-          </Badge>
           <Badge variant="outline" data-testid={`badge-role-${userProfile.role}`}>
             {userProfile.role === "customer" ? "Customer" : userProfile.role === "merchant" ? "Merchant" : "Admin"}
           </Badge>
@@ -438,18 +435,10 @@ export default function Profile() {
         <Card data-testid="card-account-info">
           <CardHeader>
             <CardTitle>Account Information</CardTitle>
-            <CardDescription>Your account status and registration details</CardDescription>
+            <CardDescription>Your account registration details</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <Label className="text-sm font-medium text-muted-foreground">Account Status</Label>
-                <p className="mt-1" data-testid="text-account-status">
-                  <Badge variant={userProfile.status === "active" ? "default" : "destructive"}>
-                    {userProfile.status === "active" ? "Active Account" : "Account Suspended"}
-                  </Badge>
-                </p>
-              </div>
               <div>
                 <Label className="text-sm font-medium text-muted-foreground">Account Role</Label>
                 <p className="mt-1" data-testid="text-account-role">
