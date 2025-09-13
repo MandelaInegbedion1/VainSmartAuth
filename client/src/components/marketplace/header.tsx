@@ -171,7 +171,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                       </DropdownMenuItem>
                     ) : (
                       <DropdownMenuItem asChild>
-                        <Link href="/merchant-register">
+                        <Link href="/merchant/register">
                           <Package className="mr-2 h-4 w-4" />
                           Apply to be a Merchant
                         </Link>

@@ -88,7 +88,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link 
-                  href="/merchant-register" 
+                  href="/merchant/register" 
                   className="text-gray-300 hover:text-white"
                   data-testid="link-become-merchant"
                 >
