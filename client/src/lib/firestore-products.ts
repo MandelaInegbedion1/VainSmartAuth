@@ -214,7 +214,8 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
   let q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
-    where("deleted", "==", false)
+    where("deleted", "==", false),
+    where("approved", "==", true)
   );
 
   if (categoryId && categoryId !== "all") {
@@ -223,6 +224,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
       collection(db, PRODUCTS_COLLECTION),
       where("country", "==", country),
       where("deleted", "==", false),
+      where("approved", "==", true),
       where("categoryId", "==", categoryId)
     );
   }
@@ -282,6 +284,7 @@ export const getFeaturedProductsByCountry = async (country: string, limitCount: 
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
+    where("approved", "==", true),
     where("deleted", "==", false),
     where("isFeatured", "==", true)
   );
