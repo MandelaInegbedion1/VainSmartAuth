@@ -26,20 +26,14 @@ export const userProfileSchema = z.object({
   updatedAt: z.string().optional(), // ISO date string
 });
 
-// Merchant Registration Schema for Firestore
-// Document ID will be Firebase Auth UID
-export const merchantSchema = z.object({
+// Base merchant schema with common fields
+const baseMerchantSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
-  businessType: z.enum(["Individual", "Organization"]),
+  businessType: z.enum(["Distributor", "Wholesaler", "Retailer"]),
   contactFirstName: z.string().min(1, "Contact first name is required"),
   contactLastName: z.string().min(1, "Contact last name is required"),
   email: z.string().email("Valid email is required"),
   phone: z.string().min(1, "Phone number is required"),
-  governmentId: z.object({
-    idType: z.enum(["NIN", "Driver's License", "International Passport"]),
-    idNumber: z.string().min(1, "ID number is required"),
-  }),
-  cacNumber: z.string().optional(),
   bankAccountDetails: z.object({
     bankName: z.string().min(1, "Bank name is required"),
     accountNumber: z.string().min(1, "Account number is required"),
@@ -56,6 +50,29 @@ export const merchantSchema = z.object({
   createdAt: z.string(), // ISO date string
 });
 
+// Merchant Registration Schema for Firestore - Discriminated Union
+// Document ID will be Firebase Auth UID
+export const merchantSchema = z.discriminatedUnion("merchantType", [
+  // Individual merchants need government ID, CAC is optional
+  baseMerchantSchema.extend({
+    merchantType: z.literal("Individual"),
+    governmentId: z.object({
+      idType: z.enum(["NIN", "Driver's License", "International Passport"]),
+      idNumber: z.string().min(1, "ID number is required"),
+    }),
+    cacNumber: z.string().optional(),
+  }),
+  // Organization merchants need CAC number, government ID is optional
+  baseMerchantSchema.extend({
+    merchantType: z.literal("Organization"),
+    cacNumber: z.string().min(1, "CAC number is required"),
+    governmentId: z.object({
+      idType: z.enum(["NIN", "Driver's License", "International Passport"]),
+      idNumber: z.string(),
+    }).optional(),
+  }),
+]);
+
 // Insert schemas for forms
 export const insertUserProfileSchema = userProfileSchema.omit({
   uid: true,
@@ -64,10 +81,33 @@ export const insertUserProfileSchema = userProfileSchema.omit({
   updatedAt: true,
 });
 
-export const insertMerchantSchema = merchantSchema.omit({
+// Base insert merchant schema without approved and createdAt fields
+const baseInsertMerchantSchema = baseMerchantSchema.omit({
   approved: true,
   createdAt: true,
 });
+
+// Insert merchant schema - discriminated union approach
+export const insertMerchantSchema = z.discriminatedUnion("merchantType", [
+  // Individual merchants insert schema
+  baseInsertMerchantSchema.extend({
+    merchantType: z.literal("Individual"),
+    governmentId: z.object({
+      idType: z.enum(["NIN", "Driver's License", "International Passport"]),
+      idNumber: z.string().min(1, "ID number is required"),
+    }),
+    cacNumber: z.string().optional(),
+  }),
+  // Organization merchants insert schema
+  baseInsertMerchantSchema.extend({
+    merchantType: z.literal("Organization"),
+    cacNumber: z.string().min(1, "CAC number is required"),
+    governmentId: z.object({
+      idType: z.enum(["NIN", "Driver's License", "International Passport"]),
+      idNumber: z.string(),
+    }).optional(),
+  }),
+]);
 
 // Types
 export type UserProfile = z.infer<typeof userProfileSchema>;

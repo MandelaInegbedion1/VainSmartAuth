@@ -28,9 +28,11 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
 
   const form = useForm<MerchantFormData>({
     resolver: zodResolver(insertMerchantSchema),
+    shouldUnregister: true, // Exclude unmounted conditional fields from validation
     defaultValues: {
       businessName: "",
-      businessType: "Individual",
+      businessType: "Distributor",
+      merchantType: "Individual",
       contactFirstName: "",
       contactLastName: "",
       email: "",
@@ -58,15 +60,7 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
       return;
     }
 
-    // Validate CAC number for organizations
-    if (data.businessType === "Organization" && !data.cacNumber) {
-      toast({
-        title: "CAC number required",
-        description: "CAC number is required for organizations.",
-        variant: "destructive",
-      });
-      return;
-    }
+    // No manual validation needed - Zod schema handles all validation
 
     setIsLoading(true);
     try {
@@ -166,6 +160,29 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
+                        <SelectItem value="Distributor">Distributor</SelectItem>
+                        <SelectItem value="Wholesaler">Wholesaler</SelectItem>
+                        <SelectItem value="Retailer">Retailer</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="merchantType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Merchant Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-merchant-type">
+                          <SelectValue placeholder="Select merchant type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
                         <SelectItem value="Individual">Individual</SelectItem>
                         <SelectItem value="Organization">Organization</SelectItem>
                       </SelectContent>
@@ -253,54 +270,56 @@ export default function MerchantRegistrationForm({ onSuccess }: MerchantRegistra
                 />
               </div>
 
-              {/* Government ID Section */}
-              <div className="space-y-4">
-                <h4 className="text-lg font-medium text-foreground">Government ID *</h4>
-                
-                <FormField
-                  control={form.control}
-                  name="governmentId.idType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ID Type</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-id-type">
-                            <SelectValue placeholder="Select ID type" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="NIN">National ID (NIN)</SelectItem>
-                          <SelectItem value="Driver's License">Driver's License</SelectItem>
-                          <SelectItem value="International Passport">International Passport</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              {/* Government ID Section - Only for Individuals */}
+              {form.watch('merchantType') === 'Individual' && (
+                <div className="space-y-4">
+                  <h4 className="text-lg font-medium text-foreground">Government ID *</h4>
+                  
+                  <FormField
+                    control={form.control}
+                    name="governmentId.idType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ID Type</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-id-type">
+                              <SelectValue placeholder="Select ID type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="NIN">National ID (NIN)</SelectItem>
+                            <SelectItem value="Driver's License">Driver's License</SelectItem>
+                            <SelectItem value="International Passport">International Passport</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="governmentId.idNumber"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ID Number</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Enter your ID number"
-                          data-testid="input-id-number"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                  <FormField
+                    control={form.control}
+                    name="governmentId.idNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ID Number</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="Enter your ID number"
+                            data-testid="input-id-number"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
 
               {/* CAC Section - Only for Organizations */}
-              {form.watch('businessType') === 'Organization' && (
+              {form.watch('merchantType') === 'Organization' && (
                 <div className="space-y-4">
                   <h4 className="text-lg font-medium text-foreground">CAC Information *</h4>
                   
