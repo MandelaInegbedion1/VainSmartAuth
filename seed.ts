@@ -1,10 +1,24 @@
 // seed.ts
 import { collection, getDocs, addDoc } from "firebase/firestore";
-import { db } from "./client/src/lib/firestore"; // your firebase config
+import { initializeApp } from "firebase/app";
+import { getFirestore } from "firebase/firestore";
+
+// Firebase config (same as in client)
+const firebaseConfig = {
+  apiKey: "AIzaSyBh9j6gXvTpNeDwJ7M13J5q9ClhqcgvSEE",
+  authDomain: "vainsmart-736d6.firebaseapp.com",
+  projectId: "vainsmart-736d6",
+  storageBucket: "vainsmart-736d6.firebasestorage.app",
+  messagingSenderId: "495706859808",
+  appId: "1:495706859808:web:b9576f6007aac0cf5c4f45"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
 async function seedDatabase() {
   try {
-    // 1. Create Merchant with new schema format
+    // 1. Create Individual Merchant with new schema format
     const merchantRef = await addDoc(collection(db, "merchants"), {
       businessName: "Demo Electronics Store",
       businessType: "Retailer", // New field: Distributor, Wholesaler, or Retailer
@@ -13,6 +27,7 @@ async function seedDatabase() {
       contactLastName: "Doe",
       email: "demo@merchant.com",
       phone: "+2349012345678",
+      country: "Nigeria",
       // Individual merchant requires governmentId
       governmentId: {
         idType: "National ID (NIN)",
@@ -31,6 +46,16 @@ async function seedDatabase() {
     const merchantId = merchantRef.id;
     console.log("✅ Individual Merchant created with ID:", merchantId);
 
+    // Create Wallet for Individual Merchant
+    await addDoc(collection(db, "wallets"), {
+      userId: merchantId,
+      role: "merchant", 
+      balance: 0,
+      currency: "NGN",
+      createdAt: new Date().toISOString(),
+    });
+    console.log("💰 Wallet created for individual merchant");
+
     // Create an Organization merchant as well
     const orgMerchantRef = await addDoc(collection(db, "merchants"), {
       businessName: "Demo Corp Ltd",
@@ -40,6 +65,7 @@ async function seedDatabase() {
       contactLastName: "Smith", 
       email: "jane@democorp.com",
       phone: "+2349087654321",
+      country: "Nigeria",
       // Organization merchant requires CAC number
       cacNumber: "RC123456",
       // Bank details
@@ -54,6 +80,26 @@ async function seedDatabase() {
 
     const orgMerchantId = orgMerchantRef.id;
     console.log("✅ Organization Merchant created with ID:", orgMerchantId);
+
+    // Create Wallet for Organization Merchant
+    await addDoc(collection(db, "wallets"), {
+      userId: orgMerchantId,
+      role: "merchant",
+      balance: 0,
+      currency: "NGN",
+      createdAt: new Date().toISOString(),
+    });
+    console.log("💰 Wallet created for organization merchant");
+
+    // Create Platform Wallet (if not already created)
+    await addDoc(collection(db, "wallets"), {
+      userId: "platform",
+      role: "platform",
+      balance: 0,
+      currency: "NGN",
+      createdAt: new Date().toISOString(),
+    });
+    console.log("🏦 Platform wallet created");
 
     // 2. Check if categories already exist
     const categoriesSnapshot = await getDocs(collection(db, "categories"));
@@ -109,6 +155,8 @@ async function seedDatabase() {
           categoryName: category.name,
           merchantId,
           country: "Nigeria",
+          approved: true,
+          deleted: false,
           images: [
             `https://via.placeholder.com/300?text=${encodeURIComponent(
               category.name
@@ -116,7 +164,6 @@ async function seedDatabase() {
           ],
           createdAt: new Date().toISOString(),
           isFeatured: i <= 2, // Make first 2 products featured
-          deleted: false,
         });
       }
 
@@ -130,6 +177,8 @@ async function seedDatabase() {
           categoryName: category.name,
           merchantId: orgMerchantId,
           country: "Nigeria",
+          approved: true,
+          deleted: false,
           images: [
             `https://via.placeholder.com/300?text=${encodeURIComponent(
               category.name
@@ -137,15 +186,14 @@ async function seedDatabase() {
           ],
           createdAt: new Date().toISOString(),
           isFeatured: i <= 7, // Make first 2 products featured
-          deleted: false,
         });
       }
 
       console.log(`✅ 10 products added under ${category.name}`);
     }
 
-    console.log("🎉 Database seeding complete!");
-    console.log(`📊 Created 2 merchants and ${categories.length * 10} products`);
+    console.log("🎉 Database seeding complete! Merchants + Products + Wallets ready.");
+    console.log(`📊 Created 2 merchants (Individual & Organization) and ${categories.length * 10} products`);
   } catch (error) {
     console.error("❌ Error seeding database:", error);
   }
