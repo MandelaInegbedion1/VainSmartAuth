@@ -50,15 +50,29 @@ interface CartProviderProps {
 // Helper functions for localStorage cart management
 const getLocalStorageCart = (): Array<{productId: string, quantity: number}> => {
   try {
+    if (typeof localStorage === 'undefined') {
+      console.warn('localStorage is not available');
+      return [];
+    }
     const stored = localStorage.getItem('cart');
     return stored ? JSON.parse(stored) : [];
-  } catch {
+  } catch (error) {
+    console.error('Error reading from localStorage:', error);
     return [];
   }
 };
 
 const setLocalStorageCart = (items: Array<{productId: string, quantity: number}>) => {
-  localStorage.setItem('cart', JSON.stringify(items));
+  try {
+    if (typeof localStorage === 'undefined') {
+      console.warn('localStorage is not available');
+      return;
+    }
+    localStorage.setItem('cart', JSON.stringify(items));
+  } catch (error) {
+    console.error('Error saving to localStorage:', error);
+    throw new Error('Failed to save cart data');
+  }
 };
 
 const loadLocalStorageCartWithProducts = async (): Promise<CartItemWithProduct[]> => {
@@ -155,6 +169,12 @@ export const CartProvider = ({ children }: CartProviderProps) => {
           variant: "default",
         });
       } else {
+        // First verify the product exists
+        const product = await getProduct(productId);
+        if (!product) {
+          throw new Error("Product not found");
+        }
+        
         // Guest user - save to localStorage
         const localCart = getLocalStorageCart();
         const existingItemIndex = localCart.findIndex(item => item.productId === productId);
@@ -169,9 +189,30 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         
         setLocalStorageCart(localCart);
         
-        // Reload cart from localStorage
-        const cartItems = await loadLocalStorageCartWithProducts();
-        setCartItems(cartItems);
+        // Immediately add to state without reloading
+        const newCartItem: CartItemWithProduct = {
+          id: `local-${productId}`,
+          productId,
+          quantity: existingItemIndex >= 0 ? localCart[existingItemIndex].quantity : quantity,
+          userId: 'guest',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          product
+        };
+        
+        if (existingItemIndex >= 0) {
+          // Update existing item in state
+          setCartItems(items => 
+            items.map(item => 
+              item.productId === productId 
+                ? { ...item, quantity: localCart[existingItemIndex].quantity }
+                : item
+            )
+          );
+        } else {
+          // Add new item to state
+          setCartItems(items => [...items, newCartItem]);
+        }
 
         toast({
           title: "Added to cart",
@@ -183,7 +224,7 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       console.error("Error adding to cart:", error);
       toast({
         title: "Error",
-        description: "Failed to add item to cart",
+        description: `Failed to add item to cart: ${error instanceof Error ? error.message : 'Unknown error'}`,
         variant: "destructive",
       });
     }
