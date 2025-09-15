@@ -17,13 +17,14 @@ import {
 } from "firebase/firestore";
 import { db } from "./firebase";
 import { categories } from "@shared/schema";
-import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview, Category, InsertCategory } from "@shared/schema";
+import type { Product, InsertProduct, CartItem, InsertCartItem, WishlistItem, InsertWishlistItem, Review, InsertReview, Category, InsertCategory, Order, InsertOrder } from "@shared/schema";
 
 const PRODUCTS_COLLECTION = "products";
 const CATEGORIES_COLLECTION = "categories";
 const CART_ITEMS_COLLECTION = "cart_items";
 const WISHLIST_COLLECTION = "wishlist";
 const REVIEWS_COLLECTION = "reviews";
+const ORDERS_COLLECTION = "orders";
 
 // ============ PRODUCTS ============
 
@@ -534,4 +535,88 @@ export const fixCorruptedProduct = async (): Promise<void> => {
     });
     throw error;
   }
+};
+
+// ============ ORDERS ============
+
+export const createOrder = async (orderData: InsertOrder): Promise<string> => {
+  console.log("🛒 Creating order:", orderData);
+  
+  try {
+    const docRef = await addDoc(collection(db, ORDERS_COLLECTION), {
+      ...orderData,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    
+    console.log("✅ Order created successfully with ID:", docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error("❌ Error creating order:", error);
+    throw error;
+  }
+};
+
+export const getOrdersByUser = async (userId: string): Promise<Order[]> => {
+  const q = query(
+    collection(db, ORDERS_COLLECTION),
+    where("customerId", "==", userId),
+    orderBy("createdAt", "desc")
+  );
+
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Order));
+};
+
+export const getOrder = async (orderId: string): Promise<Order | null> => {
+  const docRef = doc(db, ORDERS_COLLECTION, orderId);
+  const docSnap = await getDoc(docRef);
+  
+  if (docSnap.exists()) {
+    return { id: docSnap.id, ...docSnap.data() } as Order;
+  }
+  return null;
+};
+
+export const updateOrderStatus = async (orderId: string, status: "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled"): Promise<void> => {
+  const docRef = doc(db, ORDERS_COLLECTION, orderId);
+  await updateDoc(docRef, {
+    orderStatus: status,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+export const updatePaymentStatus = async (orderId: string, status: "pending" | "paid" | "failed" | "refunded", reference?: string): Promise<void> => {
+  const docRef = doc(db, ORDERS_COLLECTION, orderId);
+  const updateData: any = {
+    paymentStatus: status,
+    updatedAt: new Date().toISOString(),
+  };
+  
+  if (reference) {
+    updateData.paymentReference = reference;
+  }
+  
+  await updateDoc(docRef, updateData);
+};
+
+// Clear user's cart after successful order creation
+export const clearUserCart = async (userId: string): Promise<void> => {
+  const q = query(
+    collection(db, CART_ITEMS_COLLECTION),
+    where("userId", "==", userId)
+  );
+  
+  const querySnapshot = await getDocs(q);
+  const batch = writeBatch(db);
+  
+  querySnapshot.forEach((doc) => {
+    batch.delete(doc.ref);
+  });
+  
+  await batch.commit();
+  console.log("🗑️ Cleared cart for user:", userId);
 };

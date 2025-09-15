@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, CreditCard, MapPin, User, Package } from "lucide-react";
+import { ArrowLeft, CreditCard, MapPin, User, Package, ShoppingBag, AlertCircle } from "lucide-react";
 import { usePaystackPayment } from "react-paystack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { createOrder, clearUserCart } from "@/lib/firestore-products";
+import type { InsertOrder } from "@shared/schema";
 
 export default function Checkout() {
   const [, navigate] = useLocation();
@@ -44,6 +46,31 @@ export default function Checkout() {
       navigate("/");
     }
   }, [cartCount, navigate, toast]);
+
+  // Block guest users - show login prompt
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-2xl mx-auto text-center">
+            <AlertCircle className="w-16 h-16 mx-auto mb-6 text-destructive" />
+            <h1 className="text-3xl font-bold text-foreground mb-4">Sign In Required</h1>
+            <p className="text-foreground mb-8">
+              Please sign in to complete your purchase. Your cart items are safely saved.
+            </p>
+            <div className="flex gap-4 justify-center">
+              <Button onClick={() => navigate("/login")} data-testid="button-sign-in">
+                Sign In to Checkout
+              </Button>
+              <Button variant="outline" onClick={() => navigate("/")}>
+                Continue Shopping
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Calculate totals
   const subtotal = cartItems.reduce((total, item) => {
@@ -124,8 +151,40 @@ export default function Checkout() {
         body: JSON.stringify({ reference: reference.reference }),
       });
       
-      if (response.ok) {
-        // Clear cart after successful payment
+      if (response.ok && user) {
+        // Create order in Firestore
+        const orderData: InsertOrder = {
+          customerId: user.uid,
+          merchantId: cartItems[0]?.product?.merchantId || "", // For now, use first item's merchant
+          products: cartItems.map(item => ({
+            productId: item.productId,
+            productName: item.product?.name || "",
+            quantity: item.quantity,
+            price: item.product?.price || 0,
+            imageUrl: item.product?.imageUrl,
+          })),
+          totalAmount: total,
+          paymentStatus: "paid" as const,
+          orderStatus: "pending" as const,
+          paymentReference: reference.reference,
+          shippingAddress: {
+            firstName: shippingInfo.firstName,
+            lastName: shippingInfo.lastName,
+            phone: shippingInfo.phone,
+            address: shippingInfo.address,
+            city: shippingInfo.city,
+            country: shippingInfo.country,
+          },
+          notes: `Paid via Paystack: ${reference.reference}`,
+        };
+
+        const orderId = await createOrder(orderData);
+        console.log("Order created:", orderId);
+
+        // Clear user's cart from Firestore
+        await clearUserCart(user.uid);
+        
+        // Clear local cart state
         clearCart();
         
         toast({
@@ -185,14 +244,42 @@ export default function Checkout() {
         onSuccess: handlePaystackSuccess,
         onClose: handlePaystackClose
       });
-    } else {
+    } else if (user) {
       // Handle cash on delivery
       setIsProcessing(true);
       try {
-        // Simulate order processing for COD
-        await new Promise(resolve => setTimeout(resolve, 2000));
+        // Create order in Firestore for COD
+        const orderData: InsertOrder = {
+          customerId: user.uid,
+          merchantId: cartItems[0]?.product?.merchantId || "", // For now, use first item's merchant
+          products: cartItems.map(item => ({
+            productId: item.productId,
+            productName: item.product?.name || "",
+            quantity: item.quantity,
+            price: item.product?.price || 0,
+            imageUrl: item.product?.imageUrl,
+          })),
+          totalAmount: total,
+          paymentStatus: "pending" as const,
+          orderStatus: "pending" as const,
+          shippingAddress: {
+            firstName: shippingInfo.firstName,
+            lastName: shippingInfo.lastName,
+            phone: shippingInfo.phone,
+            address: shippingInfo.address,
+            city: shippingInfo.city,
+            country: shippingInfo.country,
+          },
+          notes: "Cash on Delivery order",
+        };
+
+        const orderId = await createOrder(orderData);
+        console.log("COD Order created:", orderId);
+
+        // Clear user's cart from Firestore
+        await clearUserCart(user.uid);
         
-        // Clear cart after successful order
+        // Clear local cart state
         clearCart();
         
         toast({
@@ -204,6 +291,7 @@ export default function Checkout() {
         // Navigate to orders page
         navigate("/orders");
       } catch (error) {
+        console.error("COD Order creation error:", error);
         toast({
           title: "Order Failed",
           description: "There was an error processing your order. Please try again.",

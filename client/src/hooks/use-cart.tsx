@@ -113,13 +113,54 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       setLoading(true);
       try {
         if (user) {
-          // For authenticated users, use localStorage fallback due to Firestore issues
-          console.log(`Using localStorage for cart (user: ${user.email})`);
-          const localCartItems = await loadLocalStorageCartWithProducts();
-          setCartItems(localCartItems);
+          // Load from Firestore for authenticated users
+          const firestoreItems = await getCartItems(user.uid);
+          const cartItemsWithProducts: CartItemWithProduct[] = [];
           
-          // Skip Firestore operations that are causing issues
-          console.log(`Loaded ${localCartItems.length} cart items from localStorage`);
+          // Load product data for each cart item
+          for (const item of firestoreItems) {
+            try {
+              const product = await getProduct(item.productId);
+              if (product) {
+                cartItemsWithProducts.push({
+                  ...item,
+                  product
+                });
+              }
+            } catch (error) {
+              console.error(`Failed to load product ${item.productId}:`, error);
+            }
+          }
+          
+          setCartItems(cartItemsWithProducts);
+          
+          // Migrate any localStorage cart items to Firestore
+          const localCart = getLocalStorageCart();
+          if (localCart.length > 0) {
+            for (const localItem of localCart) {
+              await addToCartFirestore(user.uid, localItem.productId, localItem.quantity);
+            }
+            // Clear localStorage after migration
+            localStorage.removeItem('cart');
+            // Reload cart items
+            const updatedItems = await getCartItems(user.uid);
+            const updatedCartItemsWithProducts: CartItemWithProduct[] = [];
+            
+            for (const item of updatedItems) {
+              try {
+                const product = await getProduct(item.productId);
+                if (product) {
+                  updatedCartItemsWithProducts.push({
+                    ...item,
+                    product
+                  });
+                }
+              } catch (error) {
+                console.error(`Failed to load product ${item.productId}:`, error);
+              }
+            }
+            setCartItems(updatedCartItemsWithProducts);
+          }
         } else {
           // Load from localStorage for guests
           const localCart = await loadLocalStorageCartWithProducts();
@@ -127,15 +168,11 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         }
       } catch (error) {
         console.error("Error loading cart items:", error);
-        // Don't show cart loading errors to admin users
-        const isCurrentlyOnAdminPage = window.location.pathname.startsWith('/admin');
-        if (!isCurrentlyOnAdminPage) {
-          toast({
-            title: "Error",
-            description: "Failed to load cart items",
-            variant: "destructive",
-          });
-        }
+        toast({
+          title: "Error",
+          description: "Failed to load cart items",
+          variant: "destructive",
+        });
       } finally {
         setLoading(false);
       }
@@ -147,53 +184,34 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   const addToCart = async (productId: string, quantity: number = 1) => {
     try {
       if (user) {
-        // For now, use localStorage for authenticated users too until Firestore issue is resolved
-        console.log(`Using localStorage for cart (user: ${user.email})`);
-        
         // First verify the product exists
         const product = await getProduct(productId);
         if (!product) {
           throw new Error("Product not found");
         }
         
-        // Use localStorage as fallback for authenticated users
-        const localCart = getLocalStorageCart();
-        const existingItemIndex = localCart.findIndex(item => item.productId === productId);
+        // Authenticated user - save to Firestore
+        await addToCartFirestore(user.uid, productId, quantity);
         
-        if (existingItemIndex >= 0) {
-          // Update existing item quantity
-          localCart[existingItemIndex].quantity += quantity;
-        } else {
-          // Add new item
-          localCart.push({ productId, quantity });
+        // Reload cart items from Firestore
+        const firestoreItems = await getCartItems(user.uid);
+        const cartItemsWithProducts: CartItemWithProduct[] = [];
+        
+        for (const item of firestoreItems) {
+          try {
+            const prod = await getProduct(item.productId);
+            if (prod) {
+              cartItemsWithProducts.push({
+                ...item,
+                product: prod
+              });
+            }
+          } catch (error) {
+            console.error(`Failed to load product ${item.productId}:`, error);
+          }
         }
         
-        setLocalStorageCart(localCart);
-        
-        // Immediately add to state
-        const newCartItem: CartItemWithProduct = {
-          id: `local-${productId}`,
-          productId,
-          quantity: existingItemIndex >= 0 ? localCart[existingItemIndex].quantity : quantity,
-          userId: user.uid,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          product
-        };
-        
-        if (existingItemIndex >= 0) {
-          // Update existing item in state
-          setCartItems(items => 
-            items.map(item => 
-              item.productId === productId 
-                ? { ...item, quantity: localCart[existingItemIndex].quantity }
-                : item
-            )
-          );
-        } else {
-          // Add new item to state
-          setCartItems(items => [...items, newCartItem]);
-        }
+        setCartItems(cartItemsWithProducts);
 
         toast({
           title: "Added to cart",
