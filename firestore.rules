@@ -9,19 +9,19 @@ service cloud.firestore {
     }
     
     // ============ MERCHANTS ============ 
-    // Anyone can read merchant profiles (public info)
+    // Anyone can read merchant profiles (public info for marketplace browsing)
     // Only the merchant owner can write their own merchant profile
     match /merchants/{merchantId} {
-      allow read: if request.auth != null;
+      allow read: if true; // Public marketplace browsing for guests
       allow write: if request.auth != null && 
         (request.auth.uid == resource.data.uid || request.auth.uid == request.resource.data.uid);
     }
     
     // ============ PRODUCTS ============
-    // Anyone can read products (public marketplace)
+    // Anyone can read products (public marketplace browsing for guests)
     // Only merchants can create/update their own products
     match /products/{productId} {
-      allow read: if request.auth != null;
+      allow read: if true; // Public marketplace browsing for guests
       allow create: if request.auth != null && 
         request.auth.uid == request.resource.data.merchantId;
       allow update, delete: if request.auth != null && 
@@ -30,7 +30,7 @@ service cloud.firestore {
     
     // ============ CART ITEMS ============
     // Users can only access their own cart items
-    match /cartItems/{cartItemId} {
+    match /cart_items/{cartItemId} {
       allow read, write: if request.auth != null && 
         request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && 
@@ -39,7 +39,7 @@ service cloud.firestore {
     
     // ============ WISHLIST ITEMS ============
     // Users can only access their own wishlist items
-    match /wishlistItems/{wishlistItemId} {
+    match /wishlist/{wishlistItemId} {
       allow read, write: if request.auth != null && 
         request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && 
@@ -54,17 +54,23 @@ service cloud.firestore {
         request.auth.uid == resource.data.customerId;
       allow create: if request.auth != null && 
         request.auth.uid == request.resource.data.customerId;
-      // Merchants can update order status for their products
+      
+      // Customers can only update non-sensitive fields (shipping address, notes)
       allow update: if request.auth != null && 
-        (request.auth.uid == resource.data.customerId || 
-         request.auth.uid == resource.data.merchantId);
+        request.auth.uid == resource.data.customerId &&
+        request.resource.data.diff(resource.data).changedKeys().hasOnly(['shippingAddress', 'notes']);
+      
+      // Merchants can only update order status, not payment status or total amount
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.merchantId &&
+        request.resource.data.diff(resource.data).changedKeys().hasOnly(['orderStatus']);
     }
     
-    // ============ CATEGORIES (if needed) ============
-    // Anyone can read categories
+    // ============ CATEGORIES ============
+    // Anyone can read categories (public for marketplace browsing)
     // Only admins can write categories (implement admin check if needed)
     match /categories/{categoryId} {
-      allow read: if request.auth != null;
+      allow read: if true; // Public categories for guest browsing
       // Uncomment if admin role check is implemented:
       // allow write: if request.auth != null && 
       //   get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';

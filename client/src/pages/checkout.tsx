@@ -152,34 +152,52 @@ export default function Checkout() {
       });
       
       if (response.ok && user) {
-        // Create order in Firestore
-        const orderData: InsertOrder = {
-          customerId: user.uid,
-          merchantId: cartItems[0]?.product?.merchantId || "", // For now, use first item's merchant
-          products: cartItems.map(item => ({
-            productId: item.productId,
-            productName: item.product?.name || "",
-            quantity: item.quantity,
-            price: item.product?.price || 0,
-            imageUrl: item.product?.imageUrl,
-          })),
-          totalAmount: total,
-          paymentStatus: "paid" as const,
-          orderStatus: "pending" as const,
-          paymentReference: reference.reference,
-          shippingAddress: {
-            firstName: shippingInfo.firstName,
-            lastName: shippingInfo.lastName,
-            phone: shippingInfo.phone,
-            address: shippingInfo.address,
-            city: shippingInfo.city,
-            country: shippingInfo.country,
-          },
-          notes: `Paid via Paystack: ${reference.reference}`,
-        };
+        // Group cart items by merchant
+        const itemsByMerchant = cartItems.reduce((groups, item) => {
+          const merchantId = item.product?.merchantId || "";
+          if (!groups[merchantId]) {
+            groups[merchantId] = [];
+          }
+          groups[merchantId].push(item);
+          return groups;
+        }, {} as Record<string, typeof cartItems>);
 
-        const orderId = await createOrder(orderData);
-        console.log("Order created:", orderId);
+        // Create separate orders for each merchant
+        const orderIds = [];
+        for (const [merchantId, merchantItems] of Object.entries(itemsByMerchant)) {
+          const merchantTotal = merchantItems.reduce((sum, item) => {
+            return sum + (item.product?.price || 0) * item.quantity;
+          }, 0);
+          
+          const orderData: InsertOrder = {
+            customerId: user.uid,
+            merchantId,
+            products: merchantItems.map(item => ({
+              productId: item.productId,
+              productName: item.product?.name || "",
+              quantity: item.quantity,
+              price: item.product?.price || 0,
+              imageUrl: item.product?.imageUrl,
+            })),
+            totalAmount: merchantTotal,
+            paymentStatus: "paid" as const,
+            orderStatus: "pending" as const,
+            paymentReference: reference.reference,
+            shippingAddress: {
+              firstName: shippingInfo.firstName,
+              lastName: shippingInfo.lastName,
+              phone: shippingInfo.phone,
+              address: shippingInfo.address,
+              city: shippingInfo.city,
+              country: shippingInfo.country,
+            },
+            notes: `Paid via Paystack: ${reference.reference}`,
+          };
+
+          const orderId = await createOrder(orderData);
+          orderIds.push(orderId);
+          console.log(`Order created for merchant ${merchantId}:`, orderId);
+        }
 
         // Clear user's cart from Firestore
         await clearUserCart(user.uid);
@@ -238,6 +256,21 @@ export default function Checkout() {
       return;
     }
 
+    // Validate cart items have valid merchantIds
+    const itemsWithoutMerchant = cartItems.filter(item => 
+      !item.product?.merchantId || item.product.merchantId.trim() === ''
+    );
+    
+    if (itemsWithoutMerchant.length > 0) {
+      console.error("Cart items without valid merchantId:", itemsWithoutMerchant);
+      toast({
+        title: "Invalid Cart Items",
+        description: "Some items in your cart have invalid merchant information. Please refresh your cart and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (paymentMethod === "paystack") {
       // Initialize Paystack payment
       initializePayment({
@@ -248,33 +281,51 @@ export default function Checkout() {
       // Handle cash on delivery
       setIsProcessing(true);
       try {
-        // Create order in Firestore for COD
-        const orderData: InsertOrder = {
-          customerId: user.uid,
-          merchantId: cartItems[0]?.product?.merchantId || "", // For now, use first item's merchant
-          products: cartItems.map(item => ({
-            productId: item.productId,
-            productName: item.product?.name || "",
-            quantity: item.quantity,
-            price: item.product?.price || 0,
-            imageUrl: item.product?.imageUrl,
-          })),
-          totalAmount: total,
-          paymentStatus: "pending" as const,
-          orderStatus: "pending" as const,
-          shippingAddress: {
-            firstName: shippingInfo.firstName,
-            lastName: shippingInfo.lastName,
-            phone: shippingInfo.phone,
-            address: shippingInfo.address,
-            city: shippingInfo.city,
-            country: shippingInfo.country,
-          },
-          notes: "Cash on Delivery order",
-        };
+        // Group cart items by merchant for COD orders
+        const itemsByMerchant = cartItems.reduce((groups, item) => {
+          const merchantId = item.product?.merchantId || "";
+          if (!groups[merchantId]) {
+            groups[merchantId] = [];
+          }
+          groups[merchantId].push(item);
+          return groups;
+        }, {} as Record<string, typeof cartItems>);
 
-        const orderId = await createOrder(orderData);
-        console.log("COD Order created:", orderId);
+        // Create separate COD orders for each merchant
+        const orderIds = [];
+        for (const [merchantId, merchantItems] of Object.entries(itemsByMerchant)) {
+          const merchantTotal = merchantItems.reduce((sum, item) => {
+            return sum + (item.product?.price || 0) * item.quantity;
+          }, 0);
+          
+          const orderData: InsertOrder = {
+            customerId: user.uid,
+            merchantId,
+            products: merchantItems.map(item => ({
+              productId: item.productId,
+              productName: item.product?.name || "",
+              quantity: item.quantity,
+              price: item.product?.price || 0,
+              imageUrl: item.product?.imageUrl,
+            })),
+            totalAmount: merchantTotal,
+            paymentStatus: "pending" as const,
+            orderStatus: "pending" as const,
+            shippingAddress: {
+              firstName: shippingInfo.firstName,
+              lastName: shippingInfo.lastName,
+              phone: shippingInfo.phone,
+              address: shippingInfo.address,
+              city: shippingInfo.city,
+              country: shippingInfo.country,
+            },
+            notes: "Cash on Delivery order",
+          };
+
+          const orderId = await createOrder(orderData);
+          orderIds.push(orderId);
+          console.log(`COD Order created for merchant ${merchantId}:`, orderId);
+        }
 
         // Clear user's cart from Firestore
         await clearUserCart(user.uid);

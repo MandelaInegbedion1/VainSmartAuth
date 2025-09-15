@@ -97,7 +97,21 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
         if (user) {
           // Load from Firestore for registered users
           const items = await getWishlistItems(user.uid);
-          setWishlistItems(items);
+          
+          // Hydrate each item with full product details
+          const hydratedItems: WishlistItemWithProduct[] = [];
+          for (const item of items) {
+            try {
+              const product = await getProduct(item.productId);
+              if (product) {
+                hydratedItems.push({ ...item, product });
+              }
+            } catch (error) {
+              console.error(`Failed to load product ${item.productId}:`, error);
+              hydratedItems.push({ ...item, product: undefined });
+            }
+          }
+          setWishlistItems(hydratedItems);
           
           // Migrate any localStorage wishlist items to Firestore
           const localWishlist = getLocalStorageWishlist();
@@ -107,9 +121,21 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
             }
             // Clear localStorage after migration
             localStorage.removeItem('wishlist');
-            // Reload wishlist items
+            // Reload wishlist items and hydrate with product details
             const updatedItems = await getWishlistItems(user.uid);
-            setWishlistItems(updatedItems);
+            const hydratedUpdatedItems: WishlistItemWithProduct[] = [];
+            for (const item of updatedItems) {
+              try {
+                const product = await getProduct(item.productId);
+                if (product) {
+                  hydratedUpdatedItems.push({ ...item, product });
+                }
+              } catch (error) {
+                console.error(`Failed to load product ${item.productId}:`, error);
+                hydratedUpdatedItems.push({ ...item, product: undefined });
+              }
+            }
+            setWishlistItems(hydratedUpdatedItems);
           }
         } else {
           // Load from localStorage for guests
@@ -137,9 +163,21 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
         // Authenticated user - save to Firestore
         await addToWishlistFirestore(user.uid, productId);
         
-        // Reload wishlist items
+        // Reload wishlist items and hydrate with product details
         const items = await getWishlistItems(user.uid);
-        setWishlistItems(items);
+        const hydratedItems: WishlistItemWithProduct[] = [];
+        for (const item of items) {
+          try {
+            const product = await getProduct(item.productId);
+            if (product) {
+              hydratedItems.push({ ...item, product });
+            }
+          } catch (error) {
+            console.error(`Failed to load product ${item.productId}:`, error);
+            hydratedItems.push({ ...item, product: undefined });
+          }
+        }
+        setWishlistItems(hydratedItems);
 
         toast({
           title: "Added to wishlist",
