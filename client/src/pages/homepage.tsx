@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import Header from "@/components/marketplace/header";
@@ -6,12 +6,21 @@ import Sidebar from "@/components/marketplace/sidebar";
 import HeroBanner from "@/components/marketplace/hero-banner";
 import ProductGrid from "@/components/marketplace/product-grid";
 import Footer from "@/components/marketplace/footer";
+import { useCategories } from "@/hooks/use-categories";
 
 export default function Homepage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showHeroBanner, setShowHeroBanner] = useState(true);
+  
+  const { categories } = useCategories();
+  
+  const selectedCategoryName = useMemo(() => {
+    if (selectedCategory === "all") return "All Products";
+    const category = categories.find(cat => cat.id === selectedCategory);
+    return category?.name || selectedCategory;
+  }, [selectedCategory, categories]);
 
   const handleSearch = () => {
     // Hide hero banner when searching
@@ -81,18 +90,14 @@ export default function Homepage() {
                     Showing products matching your search
                   </p>
                 </div>
-              ) : selectedCategory === "all" ? (
-                <div>
-                  <h2 className="text-2xl font-bold mb-2">All Products</h2>
-                  <p className="text-muted-foreground">
-                    Discover our complete collection of products
-                  </p>
-                </div>
               ) : (
                 <div>
-                  <h2 className="text-2xl font-bold mb-2">{selectedCategory}</h2>
+                  <h2 className="text-2xl font-bold mb-2">{selectedCategoryName}</h2>
                   <p className="text-muted-foreground">
-                    Explore products in {selectedCategory.toLowerCase()}
+                    {selectedCategory === "all" 
+                      ? "Discover our complete collection of products"
+                      : `Explore products in ${selectedCategoryName.toLowerCase()}`
+                    }
                   </p>
                 </div>
               )}

@@ -4,7 +4,8 @@ import {
   getCartItems, 
   addToCart as addToCartFirestore, 
   removeFromCart as removeFromCartFirestore,
-  updateCartItemQuantity as updateCartItemQuantityFirestore
+  updateCartItemQuantity as updateCartItemQuantityFirestore,
+  getProduct
 } from "@/lib/firestore-products";
 import type { CartItem, Product } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
@@ -50,15 +51,30 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   // Load cart items when user changes
   useEffect(() => {
     const loadCartItems = async () => {
-      if (!user) {
-        setCartItems([]);
-        return;
-      }
-
       setLoading(true);
       try {
-        const items = await getCartItems(user.uid);
-        setCartItems(items);
+        if (user) {
+          // Load from Firestore for registered users
+          const items = await getCartItems(user.uid);
+          setCartItems(items);
+          
+          // Migrate any localStorage cart items to Firestore
+          const localCart = getLocalStorageCart();
+          if (localCart.length > 0) {
+            for (const localItem of localCart) {
+              await addToCartFirestore(user.uid, localItem.productId, localItem.quantity);
+            }
+            // Clear localStorage after migration
+            localStorage.removeItem('cart');
+            // Reload cart items
+            const updatedItems = await getCartItems(user.uid);
+            setCartItems(updatedItems);
+          }
+        } else {
+          // Load from localStorage for guests
+          const localCart = await loadLocalStorageCartWithProducts();
+          setCartItems(localCart);
+        }
       } catch (error) {
         console.error("Error loading cart items:", error);
         // Don't show cart loading errors to admin users
