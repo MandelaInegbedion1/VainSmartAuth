@@ -38,15 +38,6 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    if (!user) {
-      toast({
-        title: "Sign in required",
-        description: "Please sign in to add items to your cart",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsAddingToCart(true);
     try {
       await addToCart(product.id);
@@ -58,24 +49,20 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
   const handleToggleWishlist = async (e: React.MouseEvent) => {
     e.stopPropagation();
     
-    if (!user) {
-      toast({
-        title: "Sign in required",
-        description: "Please sign in to manage your wishlist",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsTogglingWishlist(true);
     try {
       if (isWishlisted) {
         // Find wishlist item to remove
-        const { getWishlistItems } = await import("@/lib/firestore-products");
-        const wishlistItems = await getWishlistItems(user.uid);
-        const wishlistItem = wishlistItems.find(item => item.productId === product.id);
-        if (wishlistItem) {
-          await removeFromWishlist(wishlistItem.id);
+        if (user) {
+          const { getWishlistItems } = await import("@/lib/firestore-products");
+          const wishlistItems = await getWishlistItems(user.uid);
+          const wishlistItem = wishlistItems.find(item => item.productId === product.id);
+          if (wishlistItem) {
+            await removeFromWishlist(wishlistItem.id);
+          }
+        } else {
+          // For guests, use the local ID format
+          await removeFromWishlist(`local-${product.id}`);
         }
       } else {
         await addToWishlist(product.id);

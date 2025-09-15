@@ -4,13 +4,19 @@ import {
   getWishlistItems, 
   addToWishlist as addToWishlistFirestore, 
   removeFromWishlist as removeFromWishlistFirestore,
-  isInWishlist as isInWishlistFirestore
+  isInWishlist as isInWishlistFirestore,
+  getProduct
 } from "@/lib/firestore-products";
-import type { WishlistItem } from "@shared/schema";
+import type { WishlistItem, Product } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 
+// Extended type for wishlist items with product data
+interface WishlistItemWithProduct extends WishlistItem {
+  product?: Product;
+}
+
 interface WishlistContextType {
-  wishlistItems: WishlistItem[];
+  wishlistItems: WishlistItemWithProduct[];
   wishlistCount: number;
   addToWishlist: (productId: string) => Promise<void>;
   removeFromWishlist: (wishlistItemId: string) => Promise<void>;
@@ -39,24 +45,77 @@ interface WishlistProviderProps {
   children: ReactNode;
 }
 
+// Helper functions for localStorage wishlist management
+const getLocalStorageWishlist = (): Array<{productId: string}> => {
+  try {
+    const stored = localStorage.getItem('wishlist');
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+const setLocalStorageWishlist = (items: Array<{productId: string}>) => {
+  localStorage.setItem('wishlist', JSON.stringify(items));
+};
+
+const loadLocalStorageWishlistWithProducts = async (): Promise<WishlistItemWithProduct[]> => {
+  const localWishlist = getLocalStorageWishlist();
+  const wishlistItems: WishlistItemWithProduct[] = [];
+  
+  for (const item of localWishlist) {
+    try {
+      const product = await getProduct(item.productId);
+      if (product) {
+        wishlistItems.push({
+          id: `local-${item.productId}`, // Temporary ID for localStorage items
+          productId: item.productId,
+          userId: 'guest',
+          createdAt: new Date().toISOString(),
+          product
+        });
+      }
+    } catch (error) {
+      console.error(`Failed to load product ${item.productId}:`, error);
+    }
+  }
+  
+  return wishlistItems;
+};
+
 export const WishlistProvider = ({ children }: WishlistProviderProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [wishlistItems, setWishlistItems] = useState<WishlistItem[]>([]);
+  const [wishlistItems, setWishlistItems] = useState<WishlistItemWithProduct[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Load wishlist items when user changes
   useEffect(() => {
     const loadWishlistItems = async () => {
-      if (!user) {
-        setWishlistItems([]);
-        return;
-      }
-
       setLoading(true);
       try {
-        const items = await getWishlistItems(user.uid);
-        setWishlistItems(items);
+        if (user) {
+          // Load from Firestore for registered users
+          const items = await getWishlistItems(user.uid);
+          setWishlistItems(items);
+          
+          // Migrate any localStorage wishlist items to Firestore
+          const localWishlist = getLocalStorageWishlist();
+          if (localWishlist.length > 0) {
+            for (const localItem of localWishlist) {
+              await addToWishlistFirestore(user.uid, localItem.productId);
+            }
+            // Clear localStorage after migration
+            localStorage.removeItem('wishlist');
+            // Reload wishlist items
+            const updatedItems = await getWishlistItems(user.uid);
+            setWishlistItems(updatedItems);
+          }
+        } else {
+          // Load from localStorage for guests
+          const localWishlist = await loadLocalStorageWishlistWithProducts();
+          setWishlistItems(localWishlist);
+        }
       } catch (error) {
         console.error("Error loading wishlist items:", error);
         toast({
@@ -73,27 +132,47 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
   }, [user, toast]);
 
   const addToWishlist = async (productId: string) => {
-    if (!user) {
-      toast({
-        title: "Sign in required",
-        description: "Please sign in to add items to your wishlist",
-        variant: "destructive",
-      });
-      return;
-    }
-
     try {
-      await addToWishlistFirestore(user.uid, productId);
-      
-      // Reload wishlist items
-      const items = await getWishlistItems(user.uid);
-      setWishlistItems(items);
+      if (user) {
+        // Authenticated user - save to Firestore
+        await addToWishlistFirestore(user.uid, productId);
+        
+        // Reload wishlist items
+        const items = await getWishlistItems(user.uid);
+        setWishlistItems(items);
 
-      toast({
-        title: "Added to wishlist",
-        description: "Item has been added to your wishlist",
-        variant: "default",
-      });
+        toast({
+          title: "Added to wishlist",
+          description: "Item has been added to your wishlist",
+          variant: "default",
+        });
+      } else {
+        // Guest user - save to localStorage
+        const localWishlist = getLocalStorageWishlist();
+        const existingItem = localWishlist.find(item => item.productId === productId);
+        
+        if (!existingItem) {
+          // Add new item to wishlist
+          localWishlist.push({ productId });
+          setLocalStorageWishlist(localWishlist);
+          
+          // Reload wishlist from localStorage
+          const wishlistItems = await loadLocalStorageWishlistWithProducts();
+          setWishlistItems(wishlistItems);
+
+          toast({
+            title: "Added to wishlist",
+            description: "Item saved to your wishlist. Sign in to sync!",
+            variant: "default",
+          });
+        } else {
+          toast({
+            title: "Already in wishlist",
+            description: "This item is already in your wishlist",
+            variant: "default",
+          });
+        }
+      }
     } catch (error) {
       console.error("Error adding to wishlist:", error);
       toast({
@@ -105,13 +184,26 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
   };
 
   const removeFromWishlist = async (wishlistItemId: string) => {
-    if (!user) return;
-
     try {
-      await removeFromWishlistFirestore(wishlistItemId);
-      
-      // Remove from local state
-      setWishlistItems(items => items.filter(item => item.id !== wishlistItemId));
+      if (user) {
+        // Authenticated user - remove from Firestore
+        await removeFromWishlistFirestore(wishlistItemId);
+        
+        // Remove from local state
+        setWishlistItems(items => items.filter(item => item.id !== wishlistItemId));
+      } else {
+        // Guest user - remove from localStorage
+        // Extract productId from the wishlistItemId (format: "local-{productId}")
+        const productId = wishlistItemId.replace('local-', '');
+        const localWishlist = getLocalStorageWishlist();
+        const updatedWishlist = localWishlist.filter(item => item.productId !== productId);
+        
+        setLocalStorageWishlist(updatedWishlist);
+        
+        // Reload wishlist from localStorage
+        const wishlistItems = await loadLocalStorageWishlistWithProducts();
+        setWishlistItems(wishlistItems);
+      }
 
       toast({
         title: "Removed from wishlist",

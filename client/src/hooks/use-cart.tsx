@@ -8,10 +8,15 @@ import {
   getProduct
 } from "@/lib/firestore-products";
 import type { CartItem, Product } from "@shared/schema";
+
+// Extended type for cart items with product data
+interface CartItemWithProduct extends CartItem {
+  product?: Product;
+}
 import { useToast } from "@/hooks/use-toast";
 
 interface CartContextType {
-  cartItems: CartItem[];
+  cartItems: CartItemWithProduct[];
   cartCount: number;
   addToCart: (productId: string, quantity?: number) => Promise<void>;
   removeFromCart: (cartItemId: string) => Promise<void>;
@@ -42,10 +47,50 @@ interface CartProviderProps {
   children: ReactNode;
 }
 
+// Helper functions for localStorage cart management
+const getLocalStorageCart = (): Array<{productId: string, quantity: number}> => {
+  try {
+    const stored = localStorage.getItem('cart');
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+const setLocalStorageCart = (items: Array<{productId: string, quantity: number}>) => {
+  localStorage.setItem('cart', JSON.stringify(items));
+};
+
+const loadLocalStorageCartWithProducts = async (): Promise<CartItemWithProduct[]> => {
+  const localCart = getLocalStorageCart();
+  const cartItems: CartItemWithProduct[] = [];
+  
+  for (const item of localCart) {
+    try {
+      const product = await getProduct(item.productId);
+      if (product) {
+        cartItems.push({
+          id: `local-${item.productId}`, // Temporary ID for localStorage items
+          productId: item.productId,
+          quantity: item.quantity,
+          userId: 'guest',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          product
+        });
+      }
+    } catch (error) {
+      console.error(`Failed to load product ${item.productId}:`, error);
+    }
+  }
+  
+  return cartItems;
+};
+
 export const CartProvider = ({ children }: CartProviderProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [cartItems, setCartItems] = useState<CartItemWithProduct[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Load cart items when user changes
@@ -95,27 +140,45 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   }, [user, toast]);
 
   const addToCart = async (productId: string, quantity: number = 1) => {
-    if (!user) {
-      toast({
-        title: "Sign in required",
-        description: "Please sign in to add items to your cart",
-        variant: "destructive",
-      });
-      return;
-    }
-
     try {
-      await addToCartFirestore(user.uid, productId, quantity);
-      
-      // Reload cart items
-      const items = await getCartItems(user.uid);
-      setCartItems(items);
+      if (user) {
+        // Authenticated user - save to Firestore
+        await addToCartFirestore(user.uid, productId, quantity);
+        
+        // Reload cart items
+        const items = await getCartItems(user.uid);
+        setCartItems(items);
 
-      toast({
-        title: "Added to cart",
-        description: "Item has been added to your cart",
-        variant: "default",
-      });
+        toast({
+          title: "Added to cart",
+          description: "Item has been added to your cart",
+          variant: "default",
+        });
+      } else {
+        // Guest user - save to localStorage
+        const localCart = getLocalStorageCart();
+        const existingItemIndex = localCart.findIndex(item => item.productId === productId);
+        
+        if (existingItemIndex >= 0) {
+          // Update existing item quantity
+          localCart[existingItemIndex].quantity += quantity;
+        } else {
+          // Add new item
+          localCart.push({ productId, quantity });
+        }
+        
+        setLocalStorageCart(localCart);
+        
+        // Reload cart from localStorage
+        const cartItems = await loadLocalStorageCartWithProducts();
+        setCartItems(cartItems);
+
+        toast({
+          title: "Added to cart",
+          description: "Item saved to your cart. Sign in to checkout!",
+          variant: "default",
+        });
+      }
     } catch (error) {
       console.error("Error adding to cart:", error);
       toast({
@@ -127,13 +190,26 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   };
 
   const removeFromCart = async (cartItemId: string) => {
-    if (!user) return;
-
     try {
-      await removeFromCartFirestore(cartItemId);
-      
-      // Remove from local state
-      setCartItems(items => items.filter(item => item.id !== cartItemId));
+      if (user) {
+        // Authenticated user - remove from Firestore
+        await removeFromCartFirestore(cartItemId);
+        
+        // Remove from local state
+        setCartItems(items => items.filter(item => item.id !== cartItemId));
+      } else {
+        // Guest user - remove from localStorage
+        // Extract productId from the cartItemId (format: "local-{productId}")
+        const productId = cartItemId.replace('local-', '');
+        const localCart = getLocalStorageCart();
+        const updatedCart = localCart.filter(item => item.productId !== productId);
+        
+        setLocalStorageCart(updatedCart);
+        
+        // Reload cart from localStorage
+        const cartItems = await loadLocalStorageCartWithProducts();
+        setCartItems(cartItems);
+      }
 
       toast({
         title: "Removed from cart",
