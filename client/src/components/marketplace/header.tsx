@@ -129,9 +129,9 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-1 text-foreground" data-testid="button-account-menu">
-                    <User className="h-5 w-5" />
-                    <span className="text-sm">Account</span>
+                  <Button variant="ghost" className="flex items-center space-x-1 text-black" data-testid="button-account-menu">
+                    <User className="h-5 w-5 text-black" />
+                    <span className="text-sm text-black">Account</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end">
@@ -192,9 +192,9 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="flex items-center space-x-1 text-foreground" data-testid="button-account-menu">
-                    <User className="h-5 w-5" />
-                    <span className="text-sm">Account</span>
+                  <Button variant="ghost" className="flex items-center space-x-1 text-black" data-testid="button-account-menu">
+                    <User className="h-5 w-5 text-black" />
+                    <span className="text-sm text-black">Account</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="w-56" align="end">
@@ -219,10 +219,10 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             )}
 
             {/* Wishlist */}
-            <Button variant="ghost" className="flex items-center space-x-1 text-foreground" asChild data-testid="button-wishlist">
+            <Button variant="ghost" className="flex items-center space-x-1 text-black" asChild data-testid="button-wishlist">
               <Link href="/wishlist">
                 <div className="relative">
-                  <Heart className="h-5 w-5" />
+                  <Heart className="h-5 w-5 text-black" />
                   {wishlistCount > 0 && (
                     <Badge 
                       variant="destructive" 
@@ -232,15 +232,15 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     </Badge>
                   )}
                 </div>
-                <span className="text-sm">Wishlist</span>
+                <span className="text-sm text-black">Wishlist</span>
               </Link>
             </Button>
 
             {/* Cart */}
-            <Button variant="ghost" className="flex items-center space-x-1 text-foreground" asChild data-testid="button-cart">
+            <Button variant="ghost" className="flex items-center space-x-1 text-black" asChild data-testid="button-cart">
               <Link href="/cart">
                 <div className="relative">
-                  <ShoppingCart className="h-5 w-5" />
+                  <ShoppingCart className="h-5 w-5 text-black" />
                   {cartCount > 0 && (
                     <Badge 
                       variant="destructive" 
@@ -250,7 +250,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     </Badge>
                   )}
                 </div>
-                <span className="text-sm">Cart</span>
+                <span className="text-sm text-black">Cart</span>
               </Link>
             </Button>
           </div>
