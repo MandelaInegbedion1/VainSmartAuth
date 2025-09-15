@@ -24,7 +24,7 @@ export default function Cart() {
   const handleUpdateQuantity = async (cartItemId: string, newQuantity: number) => {
     if (newQuantity < 1) return;
     
-    setUpdatingItems(prev => new Set([...prev, cartItemId]));
+    setUpdatingItems(prev => new Set(Array.from(prev).concat(cartItemId)));
     try {
       await updateQuantity(cartItemId, newQuantity);
     } finally {
@@ -136,7 +136,7 @@ export default function Cart() {
                   </CardHeader>
                   <CardContent className="space-y-6">
                     {cartItems.map((item) => (
-                      <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg">
+                      <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg bg-white shadow-sm">
                         <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
                           <ShoppingBag className="w-8 h-8 text-muted-foreground" />
                         </div>

@@ -12,20 +12,22 @@ export default function Wishlist() {
   const { addToCart } = useCart();
   const { toast } = useToast();
 
-  const handleAddToCart = (item: any) => {
-    addToCart({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      imageUrl: item.imageUrl,
-      merchantId: item.merchantId,
-    });
-    
-    toast({
-      title: "Added to cart",
-      description: `${item.name} has been added to your cart.`,
-      variant: "default",
-    });
+  const handleAddToCart = async (item: any) => {
+    try {
+      await addToCart(item.productId);
+      
+      toast({
+        title: "Added to cart", 
+        description: `${item.product?.name || 'Item'} has been added to your cart.`,
+        variant: "default",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to add item to cart",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleRemoveFromWishlist = (itemId: string, itemName: string) => {
@@ -94,27 +96,27 @@ export default function Wishlist() {
             <CardHeader className="p-0">
               <div className="aspect-square relative overflow-hidden rounded-t-lg">
                 <img
-                  src={item.imageUrl || "/api/placeholder/300/300"}
-                  alt={item.name}
+                  src={item.product?.imageUrl || "/api/placeholder/300/300"}
+                  alt={item.product?.name || "Product"}
                   className="object-cover w-full h-full"
                   data-testid={`img-product-${item.id}`}
                 />
-                {item.status && (
+                {item.product?.status && (
                   <Badge 
                     className="absolute top-2 right-2" 
-                    variant={item.status === "active" ? "default" : "secondary"}
+                    variant={item.product.status === "active" ? "default" : "secondary"}
                   >
-                    {item.status}
+                    {item.product.status}
                   </Badge>
                 )}
               </div>
             </CardHeader>
-            <CardContent className="p-4">
+            <CardContent className="p-4 bg-white">
               <h3 className="font-semibold text-lg mb-2 line-clamp-2" data-testid={`text-product-name-${item.id}`}>
-                {item.name}
+                {item.product?.name || "Product"}
               </h3>
               <p className="text-2xl font-bold text-primary mb-4" data-testid={`text-price-${item.id}`}>
-                ${item.price.toFixed(2)}
+                ₦{item.product?.price?.toFixed(2) || "0.00"}
               </p>
               <div className="flex gap-2">
                 <Button 
@@ -128,7 +130,7 @@ export default function Wishlist() {
                 <Button 
                   variant="outline" 
                   size="icon"
-                  onClick={() => handleRemoveFromWishlist(item.id, item.name)}
+                  onClick={() => handleRemoveFromWishlist(item.id, item.product?.name || "Product")}
                   data-testid={`button-remove-wishlist-${item.id}`}
                 >
                   <Trash2 className="w-4 h-4" />
