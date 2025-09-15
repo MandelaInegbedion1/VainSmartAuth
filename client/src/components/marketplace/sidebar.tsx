@@ -52,7 +52,7 @@ export default function Sidebar({
       )}>
         {/* Mobile close button */}
         <div className="flex h-14 items-center justify-between px-4 md:hidden">
-          <h2 className="text-lg font-semibold">Categories</h2>
+          <h2 className="text-lg font-semibold text-foreground">Categories</h2>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
@@ -67,7 +67,7 @@ export default function Sidebar({
                 className={`w-full justify-start py-2 px-3 ${
                   selectedCategory === "all" 
                     ? "bg-green-100 text-green-800 hover:bg-green-200 border-l-1 border-green-500" 
-                    : "hover:bg-gray-100"
+                    : "hover:bg-gray-100 text-foreground"
                 }`}
                 onClick={() => {
                   onCategoryChange("all");
@@ -89,7 +89,7 @@ export default function Sidebar({
               {/* Show seed button only if using fallback categories */}
               {!isLoading && isUsingFallback && (
                 <div className="text-center py-2 mb-2">
-                  <p className="text-xs text-muted-foreground mb-2">
+                  <p className="text-xs text-foreground mb-2">
                     Using local categories
                   </p>
                   <Button 
@@ -126,7 +126,7 @@ export default function Sidebar({
                   <Button
                     key={category.id}
                     variant="ghost"
-                    className="w-full justify-start py-2 px-3 hover:bg-gray-100"
+                    className="w-full justify-start py-2 px-3 hover:bg-gray-100 text-foreground"
                     onClick={() => {
                       onCategoryChange(category.id);
                       onClose(); // Close mobile sidebar
