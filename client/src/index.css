@@ -435,6 +435,38 @@
   .button {
     color: #FFFFFF !important;
   }
+
+  /* Force BLACK text for sidebar categories and navbar */
+  aside button,
+  aside button span,
+  aside h2,
+  aside p,
+  aside [class*="text-"],
+  header button:not([type="submit"]),
+  header button:not([type="submit"]) span,
+  header [data-testid*="button"] span,
+  header [data-testid*="button"],
+  nav button,
+  nav button span,
+  .sidebar button,
+  .sidebar button span {
+    color: #000000 !important;
+    font-weight: 500 !important;
+  }
+
+  /* NUCLEAR OPTION - Force black text on ALL sidebar and header elements */
+  aside *,
+  header *:not([type="submit"]):not(.bg-primary):not(.bg-orange-500) {
+    color: #000000 !important;
+  }
+
+  /* Specific selectors for categories */
+  [data-testid*="category"] *,
+  [data-testid="button-account-menu"] *,
+  [data-testid="button-wishlist"] *,
+  [data-testid="button-cart"] * {
+    color: #000000 !important;
+  }
   
   .text-primary, [class*="text-primary"] {
     color: #1E90FF !important;
