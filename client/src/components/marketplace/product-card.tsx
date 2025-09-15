@@ -95,7 +95,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         />
       </Button>
 
-      <CardContent className="p-0">
+      <CardContent className="p-0 bg-white">
         {/* Product Image */}
         <div className="aspect-[4/3] overflow-hidden bg-gray-50">
           <img
@@ -112,7 +112,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         </div>
 
         {/* Product Info */}
-        <div className="p-3">
+        <div className="p-3 bg-white">
           {/* Product Name */}
           <h3 className="font-medium text-sm line-clamp-2 mb-2 text-gray-800">
             {product.name}

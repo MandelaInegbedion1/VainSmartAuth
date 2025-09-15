@@ -113,22 +113,13 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       setLoading(true);
       try {
         if (user) {
-          // Load from Firestore for registered users
-          const items = await getCartItems(user.uid);
-          setCartItems(items);
+          // For authenticated users, use localStorage fallback due to Firestore issues
+          console.log(`Using localStorage for cart (user: ${user.email})`);
+          const localCartItems = await loadLocalStorageCartWithProducts();
+          setCartItems(localCartItems);
           
-          // Migrate any localStorage cart items to Firestore
-          const localCart = getLocalStorageCart();
-          if (localCart.length > 0) {
-            for (const localItem of localCart) {
-              await addToCartFirestore(user.uid, localItem.productId, localItem.quantity);
-            }
-            // Clear localStorage after migration
-            localStorage.removeItem('cart');
-            // Reload cart items
-            const updatedItems = await getCartItems(user.uid);
-            setCartItems(updatedItems);
-          }
+          // Skip Firestore operations that are causing issues
+          console.log(`Loaded ${localCartItems.length} cart items from localStorage`);
         } else {
           // Load from localStorage for guests
           const localCart = await loadLocalStorageCartWithProducts();
