@@ -74,7 +74,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
   return (
     <Card 
-      className="group relative overflow-hidden hover-elevate cursor-pointer border-0 shadow-sm"
+      className="group relative overflow-hidden cursor-pointer border-0 shadow-sm hover:shadow-md transition-shadow"
       onClick={onClick}
       data-testid={`product-card-${product.id}`}
     >

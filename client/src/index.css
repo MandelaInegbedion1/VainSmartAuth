@@ -424,8 +424,14 @@
   button[class*="text-primary-foreground"],
   button.text-white,
   button[class*="text-white"],
-  [data-testid*="button"] {
+  [data-testid*="button"]:not([data-testid^="button-wishlist"]) {
     color: #FFFFFF !important;
+  }
+
+  /* Fix wishlist heart icon colors */
+  [data-testid^="button-wishlist"] svg,
+  .lucide-heart {
+    color: inherit !important;
   }
 
   /* Force white text on specific button types */
