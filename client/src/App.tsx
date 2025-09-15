@@ -26,6 +26,7 @@ import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
 import MerchantProductForm from "@/pages/merchant-product-form";
 import Cart from "@/pages/cart";
+import Checkout from "@/pages/checkout";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminLogin from "@/pages/admin-login";
 import NotFound from "@/pages/not-found";
@@ -38,6 +39,11 @@ function Router() {
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/merchant/register" component={MerchantRegister} />
       <Route path="/cart" component={Cart} />
+      <Route path="/checkout">
+        <ProtectedRoute>
+          <Checkout />
+        </ProtectedRoute>
+      </Route>
       <Route path="/profile">
         <ProtectedRoute>
           <Profile />
