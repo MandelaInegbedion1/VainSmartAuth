@@ -156,12 +156,53 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   const addToCart = async (productId: string, quantity: number = 1) => {
     try {
       if (user) {
-        // Authenticated user - save to Firestore
-        await addToCartFirestore(user.uid, productId, quantity);
+        // For now, use localStorage for authenticated users too until Firestore issue is resolved
+        console.log(`Using localStorage for cart (user: ${user.email})`);
         
-        // Reload cart items
-        const items = await getCartItems(user.uid);
-        setCartItems(items);
+        // First verify the product exists
+        const product = await getProduct(productId);
+        if (!product) {
+          throw new Error("Product not found");
+        }
+        
+        // Use localStorage as fallback for authenticated users
+        const localCart = getLocalStorageCart();
+        const existingItemIndex = localCart.findIndex(item => item.productId === productId);
+        
+        if (existingItemIndex >= 0) {
+          // Update existing item quantity
+          localCart[existingItemIndex].quantity += quantity;
+        } else {
+          // Add new item
+          localCart.push({ productId, quantity });
+        }
+        
+        setLocalStorageCart(localCart);
+        
+        // Immediately add to state
+        const newCartItem: CartItemWithProduct = {
+          id: `local-${productId}`,
+          productId,
+          quantity: existingItemIndex >= 0 ? localCart[existingItemIndex].quantity : quantity,
+          userId: user.uid,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          product
+        };
+        
+        if (existingItemIndex >= 0) {
+          // Update existing item in state
+          setCartItems(items => 
+            items.map(item => 
+              item.productId === productId 
+                ? { ...item, quantity: localCart[existingItemIndex].quantity }
+                : item
+            )
+          );
+        } else {
+          // Add new item to state
+          setCartItems(items => [...items, newCartItem]);
+        }
 
         toast({
           title: "Added to cart",
@@ -222,6 +263,19 @@ export const CartProvider = ({ children }: CartProviderProps) => {
       }
     } catch (error) {
       console.error("Error adding to cart:", error);
+      console.error("Error type:", typeof error);
+      console.error("Error constructor:", error?.constructor?.name);
+      if (error instanceof Error) {
+        console.error("Error message:", error.message);
+        console.error("Error stack:", error.stack);
+      }
+      
+      // Check if it's a Firebase auth error
+      if (error && typeof error === 'object' && 'code' in error) {
+        console.error("Firebase error code:", (error as any).code);
+        console.error("Firebase error message:", (error as any).message);
+      }
+      
       toast({
         title: "Error",
         description: `Failed to add item to cart: ${error instanceof Error ? error.message : 'Unknown error'}`,
