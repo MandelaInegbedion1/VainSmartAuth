@@ -476,9 +476,16 @@
   main,
   .main-content,
   [role="main"],
-  .container,
+  .container:not(footer .container),
   .page-content {
     background-color: #FFFFFF !important;
+  }
+
+  /* Restore footer's original dark background */
+  footer,
+  footer.bg-slate-800,
+  [class*="bg-slate-800"] {
+    background-color: #1e293b !important; /* slate-800 color */
   }
 
   /* Remove any background images or overlays that might cause confusion */
