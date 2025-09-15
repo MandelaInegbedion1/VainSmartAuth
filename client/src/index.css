@@ -467,6 +467,27 @@
   [data-testid="button-cart"] * {
     color: #000000 !important;
   }
+
+  /* Clean white background for main content areas */
+  body {
+    background-color: #FFFFFF !important;
+  }
+
+  main,
+  .main-content,
+  [role="main"],
+  .container,
+  .page-content {
+    background-color: #FFFFFF !important;
+  }
+
+  /* Remove any background images or overlays that might cause confusion */
+  body::before,
+  body::after,
+  main::before,
+  main::after {
+    display: none !important;
+  }
   
   .text-primary, [class*="text-primary"] {
     color: #1E90FF !important;
