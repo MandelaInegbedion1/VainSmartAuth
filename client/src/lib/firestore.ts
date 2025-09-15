@@ -201,11 +201,19 @@ export const rejectMerchant = async (merchantUid: string, reason: string): Promi
 
 // Admin Operations
 export const promoteToAdmin = async (uid: string): Promise<void> => {
-  const docRef = doc(db, USERS_COLLECTION, uid);
-  await updateDoc(docRef, {
-    role: "admin",
-    updatedAt: new Date().toISOString(),
-  });
+  console.log(`🔧 Promoting user ${uid} to admin role...`);
+  try {
+    const docRef = doc(db, USERS_COLLECTION, uid);
+    // Use setDoc with merge:true to handle missing user documents
+    await setDoc(docRef, {
+      role: "admin",
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+    console.log(`✅ User ${uid} promoted to admin successfully`);
+  } catch (error) {
+    console.error(`❌ Error promoting user to admin:`, error);
+    throw error;
+  }
 };
 
 // Check if user is admin

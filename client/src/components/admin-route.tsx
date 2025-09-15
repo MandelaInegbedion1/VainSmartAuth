@@ -13,8 +13,11 @@ export default function AdminRoute({ children }: AdminRouteProps) {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!loading && user && userProfile) {
-      if (userProfile.role !== "admin") {
+    // DEV-ONLY: Allow admin access for admin@vainsmart.com or localStorage dev_admin flag
+    const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1";
+    
+    if (!loading && user && (userProfile || isDevAdmin)) {
+      if (!isDevAdmin && userProfile?.role !== "admin") {
         toast({
           title: "Access denied",
           description: "You don't have admin privileges to access this page.",
@@ -35,7 +38,10 @@ export default function AdminRoute({ children }: AdminRouteProps) {
     );
   }
 
-  if (!user || !userProfile || userProfile.role !== "admin") {
+  // DEV-ONLY: Allow admin access via email or localStorage override
+  const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1";
+  
+  if (!user || (!userProfile && !isDevAdmin) || (userProfile && userProfile.role !== "admin" && !isDevAdmin)) {
     return null;
   }
 

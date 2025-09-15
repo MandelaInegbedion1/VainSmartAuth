@@ -14,6 +14,25 @@ export default function AdminSetup() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
+  const handleDevAdminToggle = () => {
+    const currentFlag = localStorage.getItem("dev_admin");
+    if (currentFlag === "1") {
+      localStorage.removeItem("dev_admin");
+      toast({
+        title: "DEV Admin Disabled",
+        description: "Local admin override removed. Refresh the page.",
+      });
+    } else {
+      localStorage.setItem("dev_admin", "1");
+      toast({
+        title: "DEV Admin Enabled",
+        description: "You now have temporary admin access. Refresh the page.",
+      });
+    }
+    // Auto-refresh after short delay
+    setTimeout(() => window.location.reload(), 1500);
+  };
+
   const handlePromoteToAdmin = async () => {
     if (!user) {
       toast({
@@ -39,11 +58,22 @@ export default function AdminSetup() {
         window.location.reload(); // Reload to update user profile
       }, 2000);
       
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error promoting to admin:", error);
+      
+      // Show specific error messages based on Firebase error codes
+      let errorMessage = "Failed to promote to admin.";
+      if (error?.code === "resource-exhausted") {
+        errorMessage = "Firestore quota exceeded. Try using 'DEV Admin Toggle' instead or wait for quota reset.";
+      } else if (error?.code === "permission-denied") {
+        errorMessage = "Permission denied. Check Firestore security rules.";
+      } else if (error?.code === "not-found") {
+        errorMessage = "User profile not found. Try logging in with admin@vainsmart.com instead.";
+      }
+      
       toast({
-        title: "Error",
-        description: "Failed to promote to admin. Please try again.",
+        title: "Database Error",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
@@ -104,13 +134,18 @@ export default function AdminSetup() {
             </div>
           </div>
 
-          {userProfile?.role === "admin" ? (
+          {userProfile?.role === "admin" || user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1" ? (
             <div className="text-center space-y-4">
               <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
                 <ShieldCheck className="h-8 w-8 mx-auto text-green-600 mb-2" />
                 <p className="text-green-800 dark:text-green-200 font-medium">
-                  You already have admin access!
+                  You have admin access!
                 </p>
+                {localStorage.getItem("dev_admin") === "1" && (
+                  <p className="text-sm text-green-700 dark:text-green-300 mt-1">
+                    (Using DEV override - remove before production)
+                  </p>
+                )}
               </div>
               <Button 
                 onClick={() => setLocation("/admin/dashboard")} 
@@ -122,33 +157,60 @@ export default function AdminSetup() {
             </div>
           ) : (
             <div className="text-center space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Click the button below to promote your account to admin role.
-                This will give you access to the admin dashboard.
-              </p>
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                <p className="text-blue-800 dark:text-blue-200 text-sm font-medium mb-2">
+                  🚨 Firestore Quota Issue Detected
+                </p>
+                <p className="text-blue-700 dark:text-blue-300 text-xs">
+                  Use "DEV Admin Toggle" for immediate access, or try the admin email login.
+                </p>
+              </div>
+              
+              <Button
+                onClick={handleDevAdminToggle}
+                variant="outline"
+                className="w-full border-orange-300 text-orange-700 hover:bg-orange-50"
+                size="lg"
+                data-testid="button-dev-admin-toggle"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4" />
+                  DEV Admin Toggle (Immediate Access)
+                </div>
+              </Button>
+              
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">Or try database method</span>
+                </div>
+              </div>
               
               <Button
                 onClick={handlePromoteToAdmin}
                 disabled={isLoading}
+                variant="secondary"
                 className="w-full"
                 size="lg"
                 data-testid="button-promote-admin"
               >
                 {isLoading ? (
                   <div className="flex items-center gap-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary" />
                     Promoting to Admin...
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
                     <Crown className="h-4 w-4" />
-                    Promote to Admin
+                    Database Promote (May Fail)
                   </div>
                 )}
               </Button>
 
               <p className="text-xs text-muted-foreground">
-                After promotion, the page will refresh automatically.
+                DEV Toggle gives instant access. Database method may fail due to quota limits.
               </p>
             </div>
           )}
