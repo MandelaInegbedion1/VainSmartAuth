@@ -13,8 +13,13 @@ export default function AdminRoute({ children }: AdminRouteProps) {
   const { toast } = useToast();
 
   useEffect(() => {
-    // DEV-ONLY: Allow admin access for admin@vainsmart.com or localStorage dev_admin flag
-    const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1";
+    // Admin access options (in order of precedence):
+    // 1. Environment variable admin emails (comma-separated)
+    // 2. Hardcoded admin@vainsmart.com 
+    // 3. localStorage dev_admin flag
+    const envAdminEmails = import.meta.env.VITE_ADMIN_EMAILS?.split(',').map((email: string) => email.trim()) || [];
+    const isEnvAdmin = user?.email && envAdminEmails.includes(user.email);
+    const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1" || isEnvAdmin;
     
     if (!loading && user && (userProfile || isDevAdmin)) {
       if (!isDevAdmin && userProfile?.role !== "admin") {
@@ -38,8 +43,10 @@ export default function AdminRoute({ children }: AdminRouteProps) {
     );
   }
 
-  // DEV-ONLY: Allow admin access via email or localStorage override
-  const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1";
+  // Admin access via multiple methods: env emails, hardcoded email, or localStorage override
+  const envAdminEmails = import.meta.env.VITE_ADMIN_EMAILS?.split(',').map((email: string) => email.trim()) || [];
+  const isEnvAdmin = user?.email && envAdminEmails.includes(user.email);
+  const isDevAdmin = user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1" || isEnvAdmin;
   
   if (!user || (!userProfile && !isDevAdmin) || (userProfile && userProfile.role !== "admin" && !isDevAdmin)) {
     return null;

@@ -131,10 +131,19 @@ export default function AdminSetup() {
                   {userProfile?.role || "Loading..."}
                 </Badge>
               </p>
+              {import.meta.env.VITE_ADMIN_EMAILS && (
+                <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                  <strong>Env Admin Emails:</strong> {import.meta.env.VITE_ADMIN_EMAILS}
+                </p>
+              )}
             </div>
           </div>
 
-          {userProfile?.role === "admin" || user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1" ? (
+          {(() => {
+            const envAdminEmails = import.meta.env.VITE_ADMIN_EMAILS?.split(',').map((email: string) => email.trim()) || [];
+            const isEnvAdmin = user?.email && envAdminEmails.includes(user.email);
+            return userProfile?.role === "admin" || user?.email === "admin@vainsmart.com" || localStorage.getItem("dev_admin") === "1" || isEnvAdmin;
+          })() ? (
             <div className="text-center space-y-4">
               <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4">
                 <ShieldCheck className="h-8 w-8 mx-auto text-green-600 mb-2" />
