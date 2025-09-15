@@ -4,8 +4,8 @@
 
 /* LIGHT MODE */
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
+  --button-outline: rgba(0,0,0, .20);
+  --badge-outline: rgba(0,0,0, .15);
 
   /* Automatic computation of border around primary / danger buttons */
   --opaque-button-border-intensity: -8; /* In terms of percentages */
@@ -33,10 +33,10 @@
   --popover-border: hsl(0, 0%, 90%);
   --primary: #1E90FF;
   --primary-foreground: #FFFFFF;
-  --secondary: #F8F9FA;
-  --secondary-foreground: #333333;
+  --secondary: #E8E9EA;
+  --secondary-foreground: #1a1a1a;
   --muted: hsl(0, 0%, 97%);
-  --muted-foreground: hsl(0, 0%, 60%);
+  --muted-foreground: hsl(0, 0%, 45%);
   --accent: hsl(0, 0%, 97%);
   --accent-foreground: hsl(0, 0%, 20%);
   --destructive: hsl(0, 84%, 60%);
@@ -102,8 +102,8 @@
 }
 
 .dark {
-  --button-outline: rgba(255,255,255, .10);
-  --badge-outline: rgba(255,255,255, .05);
+  --button-outline: rgba(255,255,255, .25);
+  --badge-outline: rgba(255,255,255, .20);
 
   --opaque-button-border-intensity: 9;  /* In terms of percentages */
 
@@ -130,10 +130,10 @@
   --popover-border: hsl(215, 25%, 20%);
   --primary: #1E90FF;
   --primary-foreground: #FFFFFF;
-  --secondary: #2A2A2A;
-  --secondary-foreground: #F0F0F0;
+  --secondary: #3A3A3A;
+  --secondary-foreground: #FFFFFF;
   --muted: hsl(215, 25%, 18%);
-  --muted-foreground: hsl(215, 15%, 65%);
+  --muted-foreground: hsl(215, 15%, 75%);
   --accent: hsl(215, 25%, 18%);
   --accent-foreground: hsl(210, 20%, 95%);
   --destructive: hsl(0, 84%, 60%);
