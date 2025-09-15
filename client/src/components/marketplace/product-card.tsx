@@ -82,7 +82,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-2 z-10 opacity-70 hover:opacity-100 transition-opacity bg-white/90 hover:bg-white rounded-full h-8 w-8 shadow-sm"
+        className="absolute right-2 top-2 z-20 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 bg-white/95 hover:bg-white rounded-full h-8 w-8 shadow-md hover:shadow-lg"
         onClick={handleToggleWishlist}
         disabled={isTogglingWishlist}
         data-testid={`button-wishlist-${product.id}`}
