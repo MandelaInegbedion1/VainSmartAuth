@@ -82,16 +82,21 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-2 z-20 opacity-90 hover:opacity-100 hover:scale-105 transition-all duration-200 bg-white/95 hover:bg-white rounded-full h-8 w-8 shadow-md hover:shadow-lg"
+        className="absolute right-2 top-2 z-30 bg-white rounded-full h-9 w-9 shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300"
         onClick={handleToggleWishlist}
         disabled={isTogglingWishlist}
         data-testid={`button-wishlist-${product.id}`}
+        style={{ pointerEvents: 'auto' }}
       >
         <Heart 
           className={cn(
-            "h-4 w-4",
-            isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"
-          )} 
+            "h-5 w-5",
+            isWishlisted ? "fill-red-500 text-red-500" : "text-gray-500"
+          )}
+          style={{
+            color: isWishlisted ? '#ef4444' : '#6b7280',
+            fill: isWishlisted ? '#ef4444' : 'none'
+          }}
         />
       </Button>
 
