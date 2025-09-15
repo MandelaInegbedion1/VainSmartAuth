@@ -24,10 +24,16 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
   const [isTogglingWishlist, setIsTogglingWishlist] = useState(false);
 
   const isWishlisted = isInWishlist(product.id);
-  const hasDiscount = product.originalPrice && product.originalPrice > product.price;
-  const discountPercent = hasDiscount 
-    ? Math.round(((product.originalPrice! - product.price) / product.originalPrice!) * 100)
-    : 0;
+
+  // Format price in Nigerian Naira
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat('en-NG', {
+      style: 'currency',
+      currency: 'NGN',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -81,29 +87,15 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
   return (
     <Card 
-      className="group relative overflow-hidden hover-elevate cursor-pointer"
+      className="group relative overflow-hidden hover-elevate cursor-pointer border-0 shadow-sm"
       onClick={onClick}
       data-testid={`product-card-${product.id}`}
     >
-      {/* Featured badge */}
-      {product.isFeatured && (
-        <Badge className="absolute left-2 top-2 z-10 bg-primary">
-          Featured
-        </Badge>
-      )}
-
-      {/* Discount badge */}
-      {hasDiscount && (
-        <Badge variant="destructive" className="absolute right-2 top-2 z-10">
-          -{discountPercent}%
-        </Badge>
-      )}
-
       {/* Wishlist button */}
       <Button
         variant="ghost"
         size="icon"
-        className="absolute right-2 top-12 z-10 opacity-100 transition-opacity bg-white/90 hover:bg-white"
+        className="absolute right-2 top-2 z-10 opacity-100 transition-opacity bg-white/90 hover:bg-white rounded-full h-8 w-8"
         onClick={handleToggleWishlist}
         disabled={isTogglingWishlist}
         data-testid={`button-wishlist-${product.id}`}
@@ -111,84 +103,47 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         <Heart 
           className={cn(
             "h-4 w-4",
-            isWishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+            isWishlisted ? "fill-red-500 text-red-500" : "text-gray-400"
           )} 
         />
       </Button>
 
       <CardContent className="p-0">
         {/* Product Image */}
-        <div className="aspect-square overflow-hidden bg-muted">
+        <div className="aspect-[4/3] overflow-hidden bg-gray-50">
           <img
-            src={product.imageUrl}
+            src={product.imageUrls?.[0] || product.imageUrl}
             alt={product.name}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             onError={(e) => {
               const img = e.target as HTMLImageElement;
-              img.src = "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=400&fit=crop&q=80";
+              img.src = "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&q=80";
             }}
           />
         </div>
 
         {/* Product Info */}
-        <div className="p-4">
-          {/* Category */}
-          <Badge variant="secondary" className="mb-2 text-xs">
-            {product.categoryName || "Uncategorized"}
-          </Badge>
-
+        <div className="p-3">
           {/* Product Name */}
-          <h3 className="font-semibold line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+          <h3 className="font-medium text-sm line-clamp-2 mb-2 text-gray-800">
             {product.name}
           </h3>
 
-          {/* Rating */}
-          <div className="flex items-center gap-1 mb-2">
-            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-            <span className="text-sm font-medium">{product.rating}</span>
-            <span className="text-xs text-muted-foreground">
-              ({product.reviewCount})
-            </span>
-          </div>
-
           {/* Price */}
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-lg font-bold text-primary">
-              ${product.price}
+          <div className="mb-3">
+            <span className="text-lg font-bold text-blue-600">
+              {formatPrice(product.price)}
             </span>
-            {hasDiscount && (
-              <span className="text-sm text-muted-foreground line-through">
-                ${product.originalPrice}
-              </span>
-            )}
           </div>
-
-          {/* Stock status */}
-          {product.stock > 0 ? (
-            <p className="text-xs text-green-600 mb-3">
-              {product.stock} in stock
-            </p>
-          ) : (
-            <p className="text-xs text-red-600 mb-3">
-              Out of stock
-            </p>
-          )}
 
           {/* Add to Cart Button */}
           <Button
-            className="w-full"
+            className="w-full bg-blue-500 hover:bg-blue-600 text-white rounded-md h-9"
             onClick={handleAddToCart}
-            disabled={isAddingToCart || product.stock === 0}
+            disabled={isAddingToCart}
             data-testid={`button-add-to-cart-${product.id}`}
           >
-            {isAddingToCart ? (
-              "Adding..."
-            ) : (
-              <>
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                Add to Cart
-              </>
-            )}
+            {isAddingToCart ? "Adding..." : "Add to Cart"}
           </Button>
         </div>
       </CardContent>
