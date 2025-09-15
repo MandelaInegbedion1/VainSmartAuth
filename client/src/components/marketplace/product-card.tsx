@@ -112,12 +112,14 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         {/* Product Image */}
         <div className="aspect-[4/3] overflow-hidden bg-gray-50">
           <img
-            src={product.imageUrls?.[0] || product.imageUrl}
+            src={product.images?.[0] || product.imageUrl}
             alt={product.name}
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             onError={(e) => {
               const img = e.target as HTMLImageElement;
-              img.src = "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop&q=80";
+              console.log('Image failed to load:', img.src);
+              // Use a more reliable placeholder service
+              img.src = "https://picsum.photos/400/300?random=" + Math.floor(Math.random() * 1000);
             }}
           />
         </div>
