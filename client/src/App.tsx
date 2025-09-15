@@ -29,6 +29,7 @@ import Cart from "@/pages/cart";
 import Checkout from "@/pages/checkout";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminLogin from "@/pages/admin-login";
+import AdminSetup from "@/pages/admin-setup";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -102,6 +103,7 @@ function Router() {
       </Route>
       <Route path="/admin" component={AdminLogin} />
       <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/setup" component={AdminSetup} />
       <Route path="/admin/dashboard">
         <ProtectedRoute>
           <AdminDashboard />

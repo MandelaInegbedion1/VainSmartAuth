@@ -323,7 +323,6 @@ export const suspendUser = async (uid: string, adminUid: string, reason: string)
   }
 };
 
-// Reactivate user
 export const reactivateUser = async (uid: string, adminUid: string): Promise<void> => {
   try {
     const userDocRef = doc(db, USERS_COLLECTION, uid);
