@@ -413,6 +413,27 @@
   
   button[type="submit"]:hover, .bg-primary:hover {
     background-color: #187CE6 !important;
+    color: white !important;
+  }
+
+  /* Force white text on ALL primary buttons */
+  button.bg-primary, 
+  button[class*="bg-primary"],
+  .bg-primary button,
+  button.text-primary-foreground,
+  button[class*="text-primary-foreground"],
+  button.text-white,
+  button[class*="text-white"],
+  [data-testid*="button"] {
+    color: #FFFFFF !important;
+  }
+
+  /* Force white text on specific button types */
+  button.inline-flex,
+  button[class*="inline-flex"],
+  .btn,
+  .button {
+    color: #FFFFFF !important;
   }
   
   .text-primary, [class*="text-primary"] {
