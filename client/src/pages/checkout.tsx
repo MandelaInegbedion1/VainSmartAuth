@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { ArrowLeft, CreditCard, MapPin, User, Package } from "lucide-react";
+import { usePaystackPayment } from "react-paystack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ export default function Checkout() {
 
   // Form states
   const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("paystack");
   const [shippingInfo, setShippingInfo] = useState({
     firstName: "",
     lastName: "",
@@ -68,6 +70,80 @@ export default function Checkout() {
     }));
   };
 
+  // Paystack configuration
+  const paystackConfig = {
+    reference: new Date().getTime().toString(),
+    email: shippingInfo.email,
+    amount: total * 100, // Amount in kobo
+    publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "",
+    currency: "NGN",
+    metadata: {
+      custom_fields: [
+        {
+          display_name: "Customer Name",
+          variable_name: "customer_name",
+          value: `${shippingInfo.firstName} ${shippingInfo.lastName}`
+        },
+        {
+          display_name: "Phone",
+          variable_name: "phone",
+          value: shippingInfo.phone
+        }
+      ]
+    }
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
+  const handlePaystackSuccess = async (reference: any) => {
+    console.log("Payment successful:", reference);
+    setIsProcessing(true);
+    
+    try {
+      // Verify payment with backend
+      const response = await fetch('/api/verify-payment', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reference: reference.reference }),
+      });
+      
+      if (response.ok) {
+        // Clear cart after successful payment
+        clearCart();
+        
+        toast({
+          title: "Payment Successful!",
+          description: `Your payment of ${formatPrice(total)} has been confirmed.`,
+          variant: "default",
+        });
+        
+        // Navigate to orders page
+        navigate("/orders");
+      } else {
+        throw new Error("Payment verification failed");
+      }
+    } catch (error) {
+      console.error("Payment verification error:", error);
+      toast({
+        title: "Payment Verification Failed",
+        description: "Please contact support with your transaction reference.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handlePaystackClose = () => {
+    toast({
+      title: "Payment Cancelled",
+      description: "Your payment was cancelled. You can try again.",
+      variant: "destructive",
+    });
+  };
+
   const handlePlaceOrder = async () => {
     // Validate required fields
     const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city', 'state'];
@@ -82,30 +158,39 @@ export default function Checkout() {
       return;
     }
 
-    setIsProcessing(true);
-    try {
-      // Simulate order processing
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Clear cart after successful order
-      clearCart();
-      
-      toast({
-        title: "Order Placed Successfully!",
-        description: `Your order totaling ${formatPrice(total)} has been confirmed.`,
-        variant: "default",
+    if (paymentMethod === "paystack") {
+      // Initialize Paystack payment
+      initializePayment({
+        onSuccess: handlePaystackSuccess,
+        onClose: handlePaystackClose
       });
-      
-      // Navigate to orders page or success page
-      navigate("/orders");
-    } catch (error) {
-      toast({
-        title: "Order Failed",
-        description: "There was an error processing your order. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsProcessing(false);
+    } else {
+      // Handle cash on delivery
+      setIsProcessing(true);
+      try {
+        // Simulate order processing for COD
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        
+        // Clear cart after successful order
+        clearCart();
+        
+        toast({
+          title: "Order Placed Successfully!",
+          description: `Your order totaling ${formatPrice(total)} has been confirmed for cash on delivery.`,
+          variant: "default",
+        });
+        
+        // Navigate to orders page
+        navigate("/orders");
+      } catch (error) {
+        toast({
+          title: "Order Failed",
+          description: "There was an error processing your order. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsProcessing(false);
+      }
     }
   };
 
@@ -236,11 +321,56 @@ export default function Checkout() {
                     Payment Method
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <Badge className="mb-4">Cash on Delivery Available</Badge>
-                  <p className="text-sm text-muted-foreground">
-                    Payment will be collected upon delivery. Please ensure you have the exact amount ready.
-                  </p>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="paystack"
+                        name="payment"
+                        value="paystack"
+                        checked={paymentMethod === "paystack"}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
+                        data-testid="radio-paystack"
+                      />
+                      <label htmlFor="paystack" className="text-sm font-medium text-foreground">
+                        Pay with Paystack (Card/Bank Transfer)
+                      </label>
+                    </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="cod"
+                        name="payment"
+                        value="cod"
+                        checked={paymentMethod === "cod"}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
+                        data-testid="radio-cod"
+                      />
+                      <label htmlFor="cod" className="text-sm font-medium text-foreground">
+                        Cash on Delivery
+                      </label>
+                    </div>
+                  </div>
+                  
+                  {paymentMethod === "paystack" && (
+                    <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                      <p className="text-sm text-blue-800">
+                        💳 You will be redirected to Paystack to complete your payment securely.
+                      </p>
+                    </div>
+                  )}
+                  
+                  {paymentMethod === "cod" && (
+                    <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                      <p className="text-sm text-orange-800">
+                        💰 Payment will be collected upon delivery. Please ensure you have the exact amount ready.
+                      </p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -313,10 +443,12 @@ export default function Checkout() {
                     className="w-full" 
                     size="lg" 
                     onClick={handlePlaceOrder}
-                    disabled={isProcessing}
+                    disabled={isProcessing || !shippingInfo.email}
                     data-testid="button-place-order"
                   >
-                    {isProcessing ? "Processing..." : `Place Order - ${formatPrice(total)}`}
+                    {isProcessing ? "Processing..." : 
+                     paymentMethod === "paystack" ? `Pay ${formatPrice(total)} with Paystack` :
+                     `Place Order - ${formatPrice(total)}`}
                   </Button>
 
                   <div className="text-center text-xs text-muted-foreground">
