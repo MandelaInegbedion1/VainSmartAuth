@@ -78,27 +78,43 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       onClick={onClick}
       data-testid={`product-card-${product.id}`}
     >
-      {/* Wishlist button */}
-      <Button
-        variant="ghost"
-        size="icon"
-        className="absolute right-2 top-2 z-30 bg-white rounded-full h-9 w-9 shadow-lg border border-gray-200 hover:shadow-xl hover:border-gray-300"
+      {/* Always visible wishlist heart */}
+      <div 
+        className="absolute right-3 top-3 z-50 cursor-pointer"
         onClick={handleToggleWishlist}
-        disabled={isTogglingWishlist}
         data-testid={`button-wishlist-${product.id}`}
-        style={{ pointerEvents: 'auto' }}
+        style={{ 
+          width: '32px', 
+          height: '32px', 
+          backgroundColor: 'white', 
+          borderRadius: '50%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
+          border: '1px solid #e5e7eb'
+        }}
       >
-        <Heart 
-          className={cn(
-            "h-5 w-5",
-            isWishlisted ? "fill-red-500 text-red-500" : "text-gray-500"
-          )}
-          style={{
-            color: isWishlisted ? '#ef4444' : '#6b7280',
-            fill: isWishlisted ? '#ef4444' : 'none'
-          }}
-        />
-      </Button>
+        {isWishlisted ? (
+          <Heart 
+            style={{ 
+              width: '18px', 
+              height: '18px', 
+              color: '#ef4444', 
+              fill: '#ef4444' 
+            }} 
+          />
+        ) : (
+          <Heart 
+            style={{ 
+              width: '18px', 
+              height: '18px', 
+              color: '#9ca3af', 
+              fill: 'none' 
+            }} 
+          />
+        )}
+      </div>
 
       <CardContent className="p-0 bg-white">
         {/* Product Image */}
