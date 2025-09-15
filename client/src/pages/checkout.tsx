@@ -231,7 +231,7 @@ export default function Checkout() {
             </Button>
             <div>
               <h1 className="text-3xl font-bold text-foreground">Checkout</h1>
-              <p className="text-muted-foreground">
+              <p className="text-foreground">
                 Complete your order - {cartCount} item{cartCount !== 1 ? 's' : ''} in your cart
               </p>
             </div>
@@ -452,13 +452,13 @@ export default function Checkout() {
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-3 p-3 border rounded-lg bg-white">
                         <div className="w-12 h-12 bg-muted rounded flex items-center justify-center flex-shrink-0">
-                          <Package className="w-6 h-6 text-muted-foreground" />
+                          <Package className="w-6 h-6 text-foreground" />
                         </div>
                         <div className="flex-grow min-w-0">
                           <h4 className="font-medium text-sm line-clamp-1">
                             {item.product?.name || `Product ${item.productId}`}
                           </h4>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs text-foreground">
                             Qty: {item.quantity} × {formatPrice(item.product?.price || 0)}
                           </p>
                         </div>
@@ -513,7 +513,7 @@ export default function Checkout() {
                      `Place Order - ${formatPrice(total)}`}
                   </Button>
 
-                  <div className="text-center text-xs text-muted-foreground">
+                  <div className="text-center text-xs text-foreground">
                     <p>By placing this order, you agree to our Terms of Service</p>
                   </div>
                 </CardContent>

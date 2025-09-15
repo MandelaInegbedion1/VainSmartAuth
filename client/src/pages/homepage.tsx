@@ -86,14 +86,14 @@ export default function Homepage() {
                   <h2 className="text-2xl font-bold mb-2">
                     Search Results for "{searchQuery}"
                   </h2>
-                  <p className="text-muted-foreground">
+                  <p className="text-foreground">
                     Showing products matching your search
                   </p>
                 </div>
               ) : (
                 <div>
                   <h2 className="text-2xl font-bold mb-2">{selectedCategoryName}</h2>
-                  <p className="text-muted-foreground">
+                  <p className="text-foreground">
                     {selectedCategory === "all" 
                       ? "Discover our complete collection of products"
                       : `Explore products in ${selectedCategoryName.toLowerCase()}`

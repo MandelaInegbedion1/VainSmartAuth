@@ -75,9 +75,9 @@ export default function Cart() {
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-2xl mx-auto text-center">
-            <ShoppingBag className="w-16 h-16 mx-auto mb-6 text-muted-foreground" />
+            <ShoppingBag className="w-16 h-16 mx-auto mb-6 text-foreground" />
             <h1 className="text-3xl font-bold text-foreground mb-4">Sign In Required</h1>
-            <p className="text-muted-foreground mb-8">
+            <p className="text-foreground mb-8">
               Please sign in to view and manage your shopping cart.
             </p>
             <Button onClick={() => navigate("/login")} data-testid="button-sign-in">
@@ -101,7 +101,7 @@ export default function Cart() {
             </Button>
             <div>
               <h1 className="text-3xl font-bold text-foreground">Shopping Cart</h1>
-              <p className="text-muted-foreground">
+              <p className="text-foreground">
                 {cartCount === 0 ? "Your cart is empty" : `${cartCount} item${cartCount !== 1 ? 's' : ''} in your cart`}
               </p>
             </div>
@@ -114,9 +114,9 @@ export default function Cart() {
           ) : cartItems.length === 0 ? (
             // Empty Cart State
             <div className="text-center py-16">
-              <ShoppingBag className="w-24 h-24 mx-auto mb-6 text-muted-foreground opacity-50" />
+              <ShoppingBag className="w-24 h-24 mx-auto mb-6 text-foreground opacity-50" />
               <h2 className="text-2xl font-semibold text-foreground mb-4">Your cart is empty</h2>
-              <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+              <p className="text-foreground mb-8 max-w-md mx-auto">
                 Looks like you haven't added any items to your cart yet. 
                 Start shopping to fill it up!
               </p>
@@ -138,14 +138,14 @@ export default function Cart() {
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg bg-white shadow-sm">
                         <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                          <ShoppingBag className="w-8 h-8 text-muted-foreground" />
+                          <ShoppingBag className="w-8 h-8 text-foreground" />
                         </div>
                         
                         <div className="flex-grow min-w-0">
                           <h3 className="font-semibold text-foreground truncate">
                             Product ID: {item.productId}
                           </h3>
-                          <p className="text-sm text-muted-foreground">
+                          <p className="text-sm text-foreground">
                             Added: {new Date(item.createdAt).toLocaleDateString()}
                           </p>
                           <div className="flex items-center mt-2">
@@ -238,7 +238,7 @@ export default function Cart() {
                       Proceed to Checkout
                     </Button>
 
-                    <div className="text-center text-sm text-muted-foreground">
+                    <div className="text-center text-sm text-foreground">
                       <p>Secure checkout with 256-bit SSL encryption</p>
                     </div>
                   </CardContent>
