@@ -70,6 +70,21 @@ export default function Checkout() {
     }));
   };
 
+  // Development helper to fill form with test data
+  const fillTestData = () => {
+    setShippingInfo(prev => ({
+      ...prev,
+      firstName: "John",
+      lastName: "Doe",
+      email: prev.email || "john.doe@example.com",
+      phone: "+234 800 123 4567",
+      address: "123 Test Street",
+      city: "Lagos",
+      state: "Lagos",
+      postalCode: "100001"
+    }));
+  };
+
   // Paystack configuration
   const paystackConfig = {
     reference: new Date().getTime().toString(),
@@ -147,12 +162,18 @@ export default function Checkout() {
   const handlePlaceOrder = async () => {
     // Validate required fields
     const requiredFields = ['firstName', 'lastName', 'email', 'phone', 'address', 'city', 'state'];
-    const missingFields = requiredFields.filter(field => !shippingInfo[field as keyof typeof shippingInfo]);
+    const missingFields = requiredFields.filter(field => {
+      const value = shippingInfo[field as keyof typeof shippingInfo];
+      return !value || value.toString().trim() === '';
+    });
+    
+    console.log("Shipping info:", shippingInfo);
+    console.log("Missing fields:", missingFields);
     
     if (missingFields.length > 0) {
       toast({
         title: "Missing Information",
-        description: "Please fill in all required shipping information",
+        description: `Please fill in the following required fields: ${missingFields.join(', ')}`,
         variant: "destructive",
       });
       return;
@@ -221,83 +242,124 @@ export default function Checkout() {
             <div className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="w-5 h-5" />
-                    Shipping Information
+                  <CardTitle className="flex items-center gap-2 justify-between">
+                    <div className="flex items-center gap-2">
+                      <User className="w-5 h-5" />
+                      Shipping Information
+                    </div>
+                    {import.meta.env.DEV && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={fillTestData}
+                        className="text-xs"
+                      >
+                        Fill Test Data
+                      </Button>
+                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="firstName">First Name *</Label>
+                      <Label htmlFor="firstName" className="text-foreground">
+                        First Name <span className="text-red-500">*</span>
+                      </Label>
                       <Input
                         id="firstName"
                         value={shippingInfo.firstName}
                         onChange={(e) => handleInputChange('firstName', e.target.value)}
                         data-testid="input-first-name"
+                        className={!shippingInfo.firstName.trim() ? "border-red-300" : ""}
+                        required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="lastName">Last Name *</Label>
+                      <Label htmlFor="lastName" className="text-foreground">
+                        Last Name <span className="text-red-500">*</span>
+                      </Label>
                       <Input
                         id="lastName"
                         value={shippingInfo.lastName}
                         onChange={(e) => handleInputChange('lastName', e.target.value)}
                         data-testid="input-last-name"
+                        className={!shippingInfo.lastName.trim() ? "border-red-300" : ""}
+                        required
                       />
                     </div>
                   </div>
                   
                   <div>
-                    <Label htmlFor="email">Email *</Label>
+                    <Label htmlFor="email" className="text-foreground">
+                      Email <span className="text-red-500">*</span>
+                    </Label>
                     <Input
                       id="email"
                       type="email"
                       value={shippingInfo.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       data-testid="input-email"
+                      className={!shippingInfo.email.trim() ? "border-red-300" : ""}
+                      required
                     />
                   </div>
                   
                   <div>
-                    <Label htmlFor="phone">Phone Number *</Label>
+                    <Label htmlFor="phone" className="text-foreground">
+                      Phone Number <span className="text-red-500">*</span>
+                    </Label>
                     <Input
                       id="phone"
                       value={shippingInfo.phone}
                       onChange={(e) => handleInputChange('phone', e.target.value)}
                       placeholder="+234 800 000 0000"
                       data-testid="input-phone"
+                      className={!shippingInfo.phone.trim() ? "border-red-300" : ""}
+                      required
                     />
                   </div>
                   
                   <div>
-                    <Label htmlFor="address">Address *</Label>
+                    <Label htmlFor="address" className="text-foreground">
+                      Address <span className="text-red-500">*</span>
+                    </Label>
                     <Input
                       id="address"
                       value={shippingInfo.address}
                       onChange={(e) => handleInputChange('address', e.target.value)}
                       placeholder="Street address"
                       data-testid="input-address"
+                      className={!shippingInfo.address.trim() ? "border-red-300" : ""}
+                      required
                     />
                   </div>
                   
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <Label htmlFor="city">City *</Label>
+                      <Label htmlFor="city" className="text-foreground">
+                        City <span className="text-red-500">*</span>
+                      </Label>
                       <Input
                         id="city"
                         value={shippingInfo.city}
                         onChange={(e) => handleInputChange('city', e.target.value)}
                         data-testid="input-city"
+                        className={!shippingInfo.city.trim() ? "border-red-300" : ""}
+                        required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="state">State *</Label>
+                      <Label htmlFor="state" className="text-foreground">
+                        State <span className="text-red-500">*</span>
+                      </Label>
                       <Input
                         id="state"
                         value={shippingInfo.state}
                         onChange={(e) => handleInputChange('state', e.target.value)}
                         data-testid="input-state"
+                        className={!shippingInfo.state.trim() ? "border-red-300" : ""}
+                        required
                       />
                     </div>
                     <div>
