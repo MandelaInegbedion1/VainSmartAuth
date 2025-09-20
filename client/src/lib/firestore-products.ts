@@ -792,6 +792,65 @@ export const removeDummyProducts = async (): Promise<{ removed: number; errors: 
 };
 
 /**
+ * Remove ALL products from the database (use with extreme caution)
+ */
+export const removeAllProducts = async (): Promise<{ removed: number; errors: string[] }> => {
+  console.log("🗑️ Starting complete product cleanup (ALL PRODUCTS)...");
+  
+  try {
+    // Get all products
+    const q = query(collection(db, PRODUCTS_COLLECTION));
+    const querySnapshot = await getDocs(q);
+    const allProducts = querySnapshot.docs;
+    
+    console.log(`🗑️ Found ${allProducts.length} total products to remove`);
+    
+    const errors: string[] = [];
+    let totalRemoved = 0;
+    
+    // Process in chunks of 450 (safe limit for Firestore batch)
+    const CHUNK_SIZE = 450;
+    for (let i = 0; i < allProducts.length; i += CHUNK_SIZE) {
+      const chunk = allProducts.slice(i, i + CHUNK_SIZE);
+      const batch = writeBatch(db);
+      
+      console.log(`🗑️ Processing chunk ${Math.floor(i/CHUNK_SIZE) + 1} of ${Math.ceil(allProducts.length/CHUNK_SIZE)} (${chunk.length} products)`);
+      
+      for (const productDoc of chunk) {
+        try {
+          batch.delete(productDoc.ref);
+          console.log(`📝 Queued for deletion: ${productDoc.id}`);
+        } catch (error) {
+          const errorMsg = `Failed to queue ${productDoc.id} for deletion: ${error}`;
+          errors.push(errorMsg);
+          console.error(`❌ ${errorMsg}`);
+        }
+      }
+      
+      try {
+        console.log(`💾 Committing batch deletion of ${chunk.length} products...`);
+        await batch.commit();
+        totalRemoved += chunk.length;
+        console.log(`✅ Successfully removed chunk ${Math.floor(i/CHUNK_SIZE) + 1} (${chunk.length} products)`);
+        
+        // Small delay between chunks to avoid overwhelming Firestore
+        await new Promise(resolve => setTimeout(resolve, 100));
+      } catch (error) {
+        const errorMsg = `Failed to commit batch ${Math.floor(i/CHUNK_SIZE) + 1}: ${error}`;
+        errors.push(errorMsg);
+        console.error(`❌ ${errorMsg}`);
+      }
+    }
+    
+    console.log(`✅ Complete cleanup finished. Removed ${totalRemoved} products total.`);
+    return { removed: totalRemoved, errors };
+  } catch (error) {
+    console.error("❌ Error in complete product cleanup:", error);
+    throw error;
+  }
+};
+
+/**
  * Get all products (admin only) - includes deleted and dummy products
  */
 export const getAllProductsAdmin = async (): Promise<Product[]> => {

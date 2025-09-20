@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { getAllProductsAdmin, identifyDummyProducts, removeDummyProducts } from "@/lib/firestore-products";
+import { getAllProductsAdmin, identifyDummyProducts, removeDummyProducts, removeAllProducts } from "@/lib/firestore-products";
 import type { Product } from "@shared/schema";
 
 export default function ProductsManagement() {
@@ -18,6 +18,7 @@ export default function ProductsManagement() {
   const [isIdentifying, setIsIdentifying] = useState(false);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
   const [cleanupDialog, setCleanupDialog] = useState(false);
+  const [isNuking, setIsNuking] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -104,6 +105,42 @@ export default function ProductsManagement() {
     }
   };
 
+  const handleNukeAllProducts = async () => {
+    console.log("🚨 NUCLEAR OPTION: Removing ALL products!");
+    setIsNuking(true);
+    
+    try {
+      const result = await removeAllProducts();
+      
+      toast({
+        title: "🚨 NUCLEAR CLEANUP COMPLETE",
+        description: `Permanently deleted ${result.removed} products from database.`,
+      });
+      
+      if (result.errors.length > 0) {
+        console.warn("Nuclear cleanup errors:", result.errors);
+        toast({
+          title: "Partial Nuclear Success",
+          description: `${result.errors.length} errors occurred during nuclear cleanup.`,
+          variant: "destructive",
+        });
+      }
+
+      // Refresh the data - should now show empty
+      await loadProducts();
+      await identifyDummies();
+    } catch (error) {
+      console.error("Error during nuclear cleanup:", error);
+      toast({
+        title: "Nuclear Cleanup Failed",
+        description: "Failed to remove all products.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsNuking(false);
+    }
+  };
+
   const filteredProducts = products.filter(product =>
     product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     product.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -174,11 +211,31 @@ export default function ProductsManagement() {
                 Refresh
               </Button>
 
+              <Button 
+                variant="destructive"
+                onClick={handleNukeAllProducts}
+                disabled={isNuking || products.length === 0}
+                data-testid="button-nuke-all-products"
+                className="bg-red-600 hover:bg-red-700"
+              >
+                {isNuking ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                    NUKING ALL PRODUCTS...
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="w-4 h-4 mr-2" />
+                    🚨 NUKE ALL ({products.length}) PRODUCTS
+                  </>
+                )}
+              </Button>
+
               {dummyProducts.length > 0 && (
                 <Dialog open={cleanupDialog} onOpenChange={setCleanupDialog}>
                   <DialogTrigger asChild>
                     <Button 
-                      variant="destructive"
+                      variant="outline"
                       data-testid="button-cleanup-dummies"
                     >
                       <Trash2 className="w-4 h-4 mr-2" />
