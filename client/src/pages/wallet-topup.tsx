@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { loadPaystackScript, initializeWalletTopUp, verifyWalletTopUpPayment, validateTopUpAmount, formatAmount } from '@/lib/paystack-utils';
+import { loadPaystackScript, initializeWalletTopUp, verifyWalletTopUpPayment, validateTopUpAmount, formatAmount, formatCurrency } from '@/lib/paystack-utils';
 import { useWallet } from '@/hooks/use-wallet';
 
 export default function WalletTopUpPage() {
@@ -196,7 +196,7 @@ export default function WalletTopUpPage() {
                 <div>
                   <CardTitle className="text-sm font-medium">Current Balance</CardTitle>
                   <p className="text-2xl font-bold" data-testid="text-current-balance">
-                    {wallet ? formatAmount(wallet.balance) : '₦0.00'}
+                    {wallet ? formatCurrency(wallet.balance) : '₦0.00'}
                   </p>
                 </div>
               </div>
@@ -280,7 +280,7 @@ export default function WalletTopUpPage() {
                   <div className="flex justify-between text-sm">
                     <span>New balance will be:</span>
                     <span className="font-medium text-primary" data-testid="text-new-balance">
-                      {wallet ? formatAmount(wallet.balance + (parseFloat(amount) * 100)) : '₦0.00'}
+                      {wallet ? formatCurrency(wallet.balance + parseFloat(amount)) : '₦0.00'}
                     </span>
                   </div>
                 </div>

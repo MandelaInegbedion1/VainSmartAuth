@@ -200,6 +200,16 @@ export const formatAmount = (amountInKobo: number): string => {
 };
 
 /**
+ * Format amount that's already in major units (NGN) with currency symbol
+ */
+export const formatCurrency = (amountInNGN: number): string => {
+  return `₦${amountInNGN.toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+};
+
+/**
  * Convert naira to kobo (minor currency units)
  */
 export const toKobo = (amountInNaira: number): number => {
