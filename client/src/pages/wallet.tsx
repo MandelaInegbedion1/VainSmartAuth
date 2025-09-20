@@ -8,7 +8,7 @@ export default function WalletPage() {
     <div className="container mx-auto px-4 py-8">
       <div className="flex items-center gap-4 mb-8">
         <Link href="/profile">
-          <Button variant="ghost" size="sm" data-testid="button-back-profile">
+          <Button variant="default" size="sm" className="bg-blue-500 hover:bg-blue-600 text-white" data-testid="button-back-profile">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Back to Profile
           </Button>
@@ -19,7 +19,7 @@ export default function WalletPage() {
             My Wallet
           </h1>
           <p className="text-muted-foreground mt-1">
-            Manage your funds, send money, and view transaction history
+            Manage your funds and view transaction history
           </p>
         </div>
       </div>

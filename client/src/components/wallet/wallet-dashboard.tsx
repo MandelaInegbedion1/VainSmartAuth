@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,6 @@ import { formatCurrency } from "@/lib/utils";
 import { 
   Wallet, 
   Plus, 
-  Send, 
   ArrowUpRight, 
   ArrowDownLeft, 
   Clock,
@@ -19,14 +17,12 @@ import {
   XCircle,
   AlertCircle
 } from "lucide-react";
-import P2PTransferDialog from "@/components/wallet/p2p-transfer-dialog";
 import type { Transaction } from "@shared/schema";
 
 export default function WalletDashboard() {
   const { user } = useAuth();
   const { wallet, isWalletLoading, createWallet, isCreatingWallet } = useWallet();
   const { transactions, isTransactionsLoading } = useTransactions();
-  const [isP2PDialogOpen, setIsP2PDialogOpen] = useState(false);
 
   const handleCreateWallet = async () => {
     if (!user?.uid) return;
@@ -131,19 +127,11 @@ export default function WalletDashboard() {
             </div>
             
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" asChild data-testid="button-top-up">
+              <Button size="sm" variant="default" className="bg-blue-500 hover:bg-blue-600 text-white" asChild data-testid="button-top-up">
                 <Link href="/wallet/topup">
                   <Plus className="w-4 h-4 mr-1" />
                   Top Up
                 </Link>
-              </Button>
-              <Button 
-                size="sm" 
-                onClick={() => setIsP2PDialogOpen(true)}
-                data-testid="button-send-money"
-              >
-                <Send className="w-4 h-4 mr-1" />
-                Send Money
               </Button>
             </div>
           </div>
@@ -172,7 +160,7 @@ export default function WalletDashboard() {
                 </div>
               ) : transactions.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground" data-testid="text-no-transactions">
-                  No transactions yet. Start by sending money or topping up your wallet.
+                  No transactions yet. Start by topping up your wallet.
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -272,12 +260,6 @@ export default function WalletDashboard() {
         </TabsContent>
       </Tabs>
 
-      {/* P2P Transfer Dialog */}
-      <P2PTransferDialog 
-        isOpen={isP2PDialogOpen}
-        onClose={() => setIsP2PDialogOpen(false)}
-        currentBalance={wallet.balance}
-      />
     </div>
   );
 }
