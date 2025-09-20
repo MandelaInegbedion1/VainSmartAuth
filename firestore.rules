@@ -47,11 +47,13 @@ service cloud.firestore {
     }
     
     // ============ ORDERS ============
-    // Users can only read their own orders
+    // Customers can read their own orders, merchants can read orders for their products
     // System can create orders (during checkout)
     match /orders/{orderId} {
-      allow read: if request.auth != null && 
-        request.auth.uid == resource.data.customerId;
+      allow read: if request.auth != null && (
+        request.auth.uid == resource.data.customerId ||  // Customer can read their orders
+        request.auth.uid == resource.data.merchantId     // Merchant can read orders for their products
+      );
       allow create: if request.auth != null && 
         request.auth.uid == request.resource.data.customerId;
       
