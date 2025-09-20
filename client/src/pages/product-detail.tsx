@@ -360,7 +360,12 @@ export default function ProductDetail() {
                 <p className="text-sm text-muted-foreground mb-3" data-testid="text-merchant-description">
                   {merchant.businessType} • {merchant.contactFirstName} {merchant.contactLastName}
                 </p>
-                <Button variant="default" className="w-full bg-blue-500 hover:bg-blue-600 text-white" data-testid="button-view-merchant">
+                <Button 
+                  variant="default" 
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white" 
+                  onClick={() => navigate(`/merchant/${merchant.id}`)}
+                  data-testid="button-view-merchant"
+                >
                   View Store
                 </Button>
               </CardContent>
