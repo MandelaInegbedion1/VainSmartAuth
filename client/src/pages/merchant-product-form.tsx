@@ -221,6 +221,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
       console.log("📂 Selected category:", selectedCategory, "categoryName:", categoryName);
       
       // Prepare product data
+      const primaryImageUrl = data.imageUrl || (uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : "");
       const productData: InsertProduct = {
         name: data.name,
         description: data.description,
@@ -229,7 +230,8 @@ const { categories = [] } = useCategories(); // Use the hook properly
         categoryId: categoryId,
         categoryName: categoryName,
         stock: data.stock,
-        imageUrl: data.imageUrl || (uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : ""),
+        imageUrl: primaryImageUrl, // Legacy field for compatibility
+        images: uploadedImageUrls.length > 0 ? uploadedImageUrls : [primaryImageUrl].filter(Boolean), // Required array field
         status: data.status,
         deleted: false, // Products are not deleted when created
         merchantId: user.uid, // Use auth.uid as merchantId
