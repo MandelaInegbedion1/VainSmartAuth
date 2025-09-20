@@ -252,16 +252,16 @@ export default function Orders() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="flex items-center gap-4 mb-6">
+    <div className="container mx-auto px-4 py-8 max-w-full overflow-x-hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
         <Link href="/">
           <Button variant="ghost" size="sm" data-testid="button-back-home">
             <ArrowLeft className="w-4 h-4 mr-1" />
             Back to Shop
           </Button>
         </Link>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
+        <div className="min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
           <p className="text-muted-foreground mt-1">
             {orders.length} {orders.length === 1 ? 'order' : 'orders'} placed
           </p>
@@ -272,12 +272,12 @@ export default function Orders() {
         {orders.map((order) => (
           <Card key={order.id} className="hover-elevate" data-testid={`card-order-${order.id}`}>
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-2">
-                  <Package className="w-5 h-5" />
-                  Order #{order.id.slice(-8).toUpperCase()}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <CardTitle className="flex items-center gap-2 min-w-0">
+                  <Package className="w-5 h-5 flex-shrink-0" />
+                  <span className="truncate">Order #{order.id.slice(-8).toUpperCase()}</span>
                 </CardTitle>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-shrink-0">
                   <Badge 
                     variant={getStatusVariant(order.orderStatus)}
                     data-testid={`badge-order-status-${order.id}`}
@@ -292,7 +292,7 @@ export default function Orders() {
                   </Badge>
                 </div>
               </div>
-              <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
                   {formatDate(order.createdAt)}
@@ -309,57 +309,57 @@ export default function Orders() {
                 {order.products.map((item, index) => (
                   <div 
                     key={index} 
-                    className="flex items-center justify-between py-2 border-b last:border-b-0"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 border-b last:border-b-0"
                     data-testid={`item-${order.id}-${index}`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       {item.imageUrl && (
                         <img 
                           src={item.imageUrl} 
                           alt={item.productName}
-                          className="w-12 h-12 rounded-md object-cover"
+                          className="w-12 h-12 rounded-md object-cover flex-shrink-0"
                         />
                       )}
-                      <div>
-                        <p className="font-medium">{item.productName}</p>
+                      <div className="min-w-0">
+                        <p className="font-medium break-words">{item.productName}</p>
                         <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
                       </div>
                     </div>
-                    <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
+                    <p className="font-medium flex-shrink-0 text-right">{formatCurrency(item.price * item.quantity)}</p>
                   </div>
                 ))}
               </div>
               
               <div className="bg-muted/50 p-4 rounded-lg mt-4">
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Shipping Address:</p>
                     <p className="font-medium">
                       {order.shippingAddress.firstName} {order.shippingAddress.lastName}
                     </p>
-                    <p>{order.shippingAddress.address}</p>
+                    <p className="break-words">{order.shippingAddress.address}</p>
                     <p>{order.shippingAddress.city}, {order.shippingAddress.country}</p>
-                    <p>{order.shippingAddress.phone}</p>
+                    <p className="break-words">{order.shippingAddress.phone}</p>
                   </div>
                   <div>
                     <p className="text-muted-foreground">Payment Details:</p>
                     <p className="font-medium">Status: {order.paymentStatus}</p>
                     {order.paymentReference && (
-                      <p className="text-xs text-muted-foreground">
-                        Ref: {order.paymentReference}
+                      <p className="text-xs text-muted-foreground break-all overflow-hidden">
+                        <span className="font-medium">Ref:</span> {order.paymentReference}
                       </p>
                     )}
                     {order.notes && (
                       <div className="mt-2">
                         <p className="text-muted-foreground">Notes:</p>
-                        <p className="text-sm">{order.notes}</p>
+                        <p className="text-sm break-words">{order.notes}</p>
                       </div>
                     )}
                   </div>
                 </div>
               </div>
               
-              <div className="flex gap-3 mt-6">
+              <div className="flex flex-wrap gap-2 mt-6">
                 <Button variant="outline" size="sm" data-testid={`button-view-order-${order.id}`}>
                   <Eye className="w-4 h-4 mr-1" />
                   View Details
