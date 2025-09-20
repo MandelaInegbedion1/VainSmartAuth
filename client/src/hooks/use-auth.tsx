@@ -1,7 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, type User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { handleRedirectResult } from "@/lib/auth";
 import { getUserProfile } from "@/lib/firestore";
 import type { UserProfile } from "@shared/schema";
 
@@ -75,16 +74,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       }
     });
 
-    // Handle redirect result on app load
-    const handleRedirect = async () => {
-      try {
-        await handleRedirectResult();
-      } catch (error) {
-        console.error("Error handling redirect result:", error);
-      }
-    };
-
-    handleRedirect();
 
     return unsubscribe;
   }, [initialized]);

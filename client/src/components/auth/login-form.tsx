@@ -4,14 +4,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link } from "wouter";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
-import { FaGoogle } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { signInWithEmail, signInWithGoogle, type AuthError } from "@/lib/auth";
+import { signInWithEmail, type AuthError } from "@/lib/auth";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -28,7 +27,6 @@ interface LoginFormProps {
 export default function LoginForm({ onSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<LoginFormData>({
@@ -65,52 +63,11 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setIsGoogleLoading(true);
-    
-    try {
-      await signInWithGoogle();
-      // Note: redirect will happen, success will be handled in redirect result
-    } catch (error) {
-      const authError = error as AuthError;
-      toast({
-        title: "Google sign in failed",
-        description: authError.message,
-        variant: "destructive",
-      });
-      setIsGoogleLoading(false);
-    }
-  };
 
   return (
     <>
-      {/* Google Sign In */}
-      <div className="space-y-3">
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full"
-          onClick={handleGoogleSignIn}
-          disabled={isGoogleLoading}
-          data-testid="button-google-signin"
-        >
-          {isGoogleLoading ? (
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary mr-2" />
-          ) : (
-            <FaGoogle className="mr-2 h-4 w-4 text-primary" />
-          )}
-          Continue with Google
-        </Button>
-      </div>
-
-      {/* Divider */}
-      <div className="mt-6">
-        <div className="w-full border-t border-border"></div>
-      </div>
-
-      {/* Email/Password Form */}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-6 space-y-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="email"

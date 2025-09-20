@@ -1,9 +1,6 @@
 import { 
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signInWithRedirect,
-  getRedirectResult,
-  GoogleAuthProvider,
   sendPasswordResetEmail,
   signOut,
   updateProfile,
@@ -39,10 +36,6 @@ export interface SignInData {
   password: string;
 }
 
-// Google Auth Provider
-const googleProvider = new GoogleAuthProvider();
-googleProvider.addScope('email');
-googleProvider.addScope('profile');
 
 // Sign in with email and password
 export const signInWithEmail = async ({ email, password }: SignInData): Promise<User> => {
@@ -99,70 +92,6 @@ export const signUpWithEmail = async ({ email, password, firstName, lastName, ph
   }
 };
 
-// Sign in with Google
-export const signInWithGoogle = async (): Promise<void> => {
-  try {
-    await signInWithRedirect(auth, googleProvider);
-  } catch (error: any) {
-    throw {
-      code: error.code,
-      message: getErrorMessage(error.code)
-    } as AuthError;
-  }
-};
-
-// Handle redirect result
-export const handleRedirectResult = async (): Promise<User | null> => {
-  try {
-    const result = await getRedirectResult(auth);
-    
-    if (result?.user) {
-      // Check if user profile exists, create if not
-      const { getUserProfile } = await import("./firestore");
-      const existingProfile = await getUserProfile(result.user.uid);
-      
-      if (!existingProfile) {
-        // Create basic profile for Google sign-in users (they'll need to complete later)
-        const names = result.user.displayName?.split(" ") || ["", ""];
-        const userProfile: InsertUserProfile = {
-          email: result.user.email!,
-          firstName: names[0] || "",
-          lastName: names.slice(1).join(" ") || "",
-          phone: "",
-          dob: "",
-          address: {
-            continent: "",
-            region: "",
-            country: "",
-            city: "",
-          },
-          status: "active",
-        };
-        
-        await createUserProfile(result.user.uid, userProfile);
-        
-        // Automatically create wallet for Google sign-in user
-        console.log("🔄 Creating wallet for Google user:", result.user.uid);
-        try {
-          await createWallet("customer");
-          console.log("✅ Wallet created automatically for Google user");
-        } catch (error) {
-          console.error("❌ Error creating wallet for Google user:", error);
-          // Don't throw error - user can create wallet manually later
-        }
-      }
-      
-      return result.user;
-    }
-    
-    return null;
-  } catch (error: any) {
-    throw {
-      code: error.code,
-      message: getErrorMessage(error.code)
-    } as AuthError;
-  }
-};
 
 // Reset password
 export const resetPassword = async (email: string): Promise<void> => {
