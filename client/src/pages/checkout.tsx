@@ -461,17 +461,6 @@ export default function Checkout() {
                       <User className="w-5 h-5" />
                       Shipping Information
                     </div>
-                    {import.meta.env.DEV && (
-                      <Button
-                        type="button"
-                        variant="default"
-                        size="sm"
-                        onClick={fillTestData}
-                        className="text-xs"
-                      >
-                        Fill Test Data
-                      </Button>
-                    )}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -716,11 +705,6 @@ export default function Checkout() {
                       <span>VAT (7.5%)</span>
                       <span>{formatPrice(tax)}</span>
                     </div>
-                    {shipping === 0 && (
-                      <p className="text-xs text-green-600">
-                        🎉 You qualify for free shipping!
-                      </p>
-                    )}
                   </div>
 
                   <Separator />
@@ -759,16 +743,8 @@ export default function Checkout() {
                 </CardHeader>
                 <CardContent className="text-sm space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                    <span>Free shipping on orders over ₦50,000</span>
-                  </div>
-                  <div className="flex items-center gap-2">
                     <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
                     <span>Standard delivery: 3-5 business days</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-orange-500 rounded-full"></span>
-                    <span>Cash on delivery available</span>
                   </div>
                 </CardContent>
               </Card>
