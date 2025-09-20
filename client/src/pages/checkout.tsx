@@ -379,26 +379,11 @@ export default function Checkout() {
 
             if (!walletPaymentResponse.ok) {
               const errorData = await walletPaymentResponse.json();
-              
-              // Update order status to failed
-              await updateDoc(doc(db, "orders", orderId), {
-                paymentStatus: "failed",
-                notes: `Payment failed: ${errorData.error || 'Unknown error'}`,
-                updatedAt: new Date().toISOString(),
-              });
-              
               throw new Error(`Wallet payment failed for order ${orderId}: ${errorData.error || 'Unknown error'}`);
             }
 
             const walletPaymentData = await walletPaymentResponse.json();
             console.log(`✅ Wallet payment successful for order ${orderId}:`, walletPaymentData);
-            
-            // Update order status to paid
-            await updateDoc(doc(db, "orders", orderId), {
-              paymentStatus: "paid",
-              notes: `Paid via wallet: ${walletPaymentData.reference || walletReference}`,
-              updatedAt: new Date().toISOString(),
-            });
             
             orderDetails.push({ orderId, merchantId, amount: merchantTotal });
             

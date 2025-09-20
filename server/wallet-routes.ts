@@ -730,6 +730,18 @@ walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
         createdAt: now,
         updatedAt: now,
       });
+      
+      // Update order status to paid (server-side to avoid frontend permissions issues)
+      const orderRef = db.collection('orders').doc(orderId);
+      const orderDoc = await transaction.get(orderRef);
+      
+      if (orderDoc.exists) {
+        transaction.update(orderRef, {
+          paymentStatus: "paid",
+          notes: `Paid via wallet: ${idempotencyKey}`,
+          updatedAt: now,
+        });
+      }
     });
     
     console.log(`✅ Order checkout completed successfully for order #${orderId}`);
