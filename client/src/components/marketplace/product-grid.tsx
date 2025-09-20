@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import ProductCard from "./product-card";
@@ -14,6 +15,7 @@ interface ProductGridProps {
 
 export default function ProductGrid({ category, searchQuery, showFeaturedOnly = false, country = "Nigeria" }: ProductGridProps) {
   const [products, setProducts] = useState<Product[]>([]);
+  const [, navigate] = useLocation();
 
   // Query for products
   const { data: fetchedProducts, isLoading, error } = useQuery({
@@ -34,8 +36,7 @@ export default function ProductGrid({ category, searchQuery, showFeaturedOnly = 
   }, [fetchedProducts]);
 
   const handleProductClick = (productId: string) => {
-    // TODO: Navigate to product detail page
-    console.log("Navigate to product:", productId);
+    navigate(`/product/${productId}`);
   };
 
   if (isLoading) {

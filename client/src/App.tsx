@@ -21,6 +21,7 @@ import Returns from "@/pages/returns";
 import Shipping from "@/pages/shipping";
 import SizeGuide from "@/pages/size-guide";
 import Category from "@/pages/category";
+import ProductDetail from "@/pages/product-detail";
 import Wallet from "@/pages/wallet";
 import WalletTopUpPage from "@/pages/wallet-topup";
 import MerchantRegister from "@/pages/merchant-register";
@@ -79,6 +80,7 @@ function Router() {
       <Route path="/shipping" component={Shipping} />
       <Route path="/size-guide" component={SizeGuide} />
       <Route path="/category/:category" component={Category} />
+      <Route path="/product/:id" component={ProductDetail} />
       <Route path="/electronics" component={Category} />
       <Route path="/fashion" component={Category} />
       <Route path="/home-garden" component={Category} />
