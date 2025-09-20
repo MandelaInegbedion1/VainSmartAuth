@@ -381,9 +381,6 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                     </button>
                   </div>
                 </FormControl>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  Password must be at least 8 characters long
-                </div>
                 <FormMessage />
               </FormItem>
             )}
