@@ -35,10 +35,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Payment verification endpoint for Paystack (Order payments and Wallet top-ups)
   app.post("/api/verify-payment", async (req, res) => {
     try {
-      const { reference, paymentType, userId } = req.body;
+      const { reference, paymentType } = req.body;
+      const authHeader = req.headers.authorization;
       
       if (!reference) {
         return res.status(400).json({ error: "Payment reference is required" });
+      }
+
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      // Import Firebase Admin SDK
+      const admin = require('firebase-admin');
+      const db = admin.firestore();
+      
+      // Verify Firebase ID token
+      let authenticatedUserId: string;
+      try {
+        const idToken = authHeader.split('Bearer ')[1];
+        const decodedToken = await admin.auth().verifyIdToken(idToken);
+        authenticatedUserId = decodedToken.uid;
+      } catch (authError) {
+        return res.status(401).json({ error: "Invalid authentication token" });
       }
 
       // Verify payment with Paystack
@@ -59,17 +78,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const amount = data.data.amount; // Amount in kobo (minor units)
         const customerEmail = data.data.customer?.email;
         
+        // Validate Paystack response
+        if (data.data.currency !== 'NGN' || amount <= 0) {
+          return res.status(400).json({ 
+            error: "Invalid payment currency or amount" 
+          });
+        }
+        
         // Handle different payment types
-        if (paymentType === 'wallet_topup' && userId) {
+        if (paymentType === 'wallet_topup') {
+          // Validate that the reference belongs to the authenticated user
+          // Expected format: wallet_topup_<userId>_<timestamp>
+          const referencePattern = /^wallet_topup_([^_]+)_(\d+)$/;
+          const match = reference.match(referencePattern);
+          
+          if (!match || match[1] !== authenticatedUserId) {
+            return res.status(403).json({ 
+              error: "Payment reference does not belong to authenticated user" 
+            });
+          }
+          
+          const userId = authenticatedUserId;
           console.log(`💰 Processing wallet top-up for user: ${userId}, amount: ₦${(amount / 100).toFixed(2)}`);
           
           try {
-            // Import Firebase Admin SDK
-            const admin = require('firebase-admin');
-            const db = admin.firestore();
-            
-            // Process wallet top-up in a Firestore transaction
+            // Process wallet top-up in a secure Firestore transaction with atomic idempotency
+            let newBalance: number;
             await db.runTransaction(async (transaction: any) => {
+              // Atomic idempotency check using the reference as a unique key
+              const paymentRecordRef = db.collection('processed_payments').doc(reference);
+              const paymentRecordDoc = await transaction.get(paymentRecordRef);
+              
+              if (paymentRecordDoc.exists) {
+                // Payment already processed - get the stored result
+                const existingData = paymentRecordDoc.data();
+                newBalance = existingData.newBalance;
+                console.log(`💫 Payment already processed for reference: ${reference}`);
+                return; // Exit transaction early
+              }
+              
               // Get or create user wallet
               const walletRef = db.collection('wallets').doc(userId);
               const walletDoc = await transaction.get(walletRef);
@@ -80,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               } else {
                 // Create new customer wallet
                 const now = new Date().toISOString();
-                await transaction.set(walletRef, {
+                transaction.set(walletRef, {
                   balance: 0,
                   currency: 'NGN',
                   walletType: 'customer',
@@ -91,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Update wallet balance
-              const newBalance = currentBalance + amount;
+              newBalance = currentBalance + amount;
               transaction.update(walletRef, {
                 balance: newBalance,
                 lastUpdated: new Date().toISOString(),
@@ -120,6 +167,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 updatedAt: new Date().toISOString(),
               });
               
+              // Mark payment as processed to prevent duplicate processing
+              transaction.set(paymentRecordRef, {
+                userId: userId,
+                reference: reference,
+                amount: amount,
+                newBalance: newBalance,
+                processedAt: new Date().toISOString(),
+              });
+              
               console.log(`✅ Wallet top-up completed - New balance: ₦${(newBalance / 100).toFixed(2)}`);
             });
             
@@ -128,12 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               message: 'Wallet top-up successful',
               data: {
                 ...data.data,
-                newBalance: await (async () => {
-                  const admin = require('firebase-admin');
-                  const db = admin.firestore();
-                  const walletDoc = await db.collection('wallets').doc(userId).get();
-                  return walletDoc.exists ? walletDoc.data().balance : 0;
-                })()
+                newBalance: newBalance
               }
             });
           } catch (walletError) {

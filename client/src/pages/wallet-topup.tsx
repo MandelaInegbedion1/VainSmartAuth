@@ -106,8 +106,11 @@ export default function WalletTopUpPage() {
         async (response) => {
           console.log('🎉 Payment initiated successfully:', response);
           
+          // Get Firebase auth token for authentication
+          const authToken = await user.getIdToken();
+          
           // Verify payment with backend
-          const verification = await verifyWalletTopUpPayment(response.reference, user.uid);
+          const verification = await verifyWalletTopUpPayment(response.reference, authToken);
           
           if (verification.success) {
             toast({

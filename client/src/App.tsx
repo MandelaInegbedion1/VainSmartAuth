@@ -22,7 +22,7 @@ import Shipping from "@/pages/shipping";
 import SizeGuide from "@/pages/size-guide";
 import Category from "@/pages/category";
 import Wallet from "@/pages/wallet";
-import WalletTopUp from "@/pages/wallet-topup";
+import WalletTopUpPage from "@/pages/wallet-topup";
 import MerchantRegister from "@/pages/merchant-register";
 import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
@@ -70,7 +70,7 @@ function Router() {
       </Route>
       <Route path="/wallet/topup">
         <ProtectedRoute>
-          <WalletTopUp />
+          <WalletTopUpPage />
         </ProtectedRoute>
       </Route>
       <Route path="/help" component={Help} />

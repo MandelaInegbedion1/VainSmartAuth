@@ -100,8 +100,8 @@ export const initializeWalletTopUp = (
     }
   };
 
-  window.PaystackPop.setup(paystackOptions);
-  window.PaystackPop.openIframe();
+  const handler = window.PaystackPop.setup(paystackOptions);
+  handler.openIframe();
 };
 
 /**
@@ -109,20 +109,20 @@ export const initializeWalletTopUp = (
  */
 export const verifyWalletTopUpPayment = async (
   reference: string,
-  userId: string
+  authToken: string
 ): Promise<{ success: boolean; newBalance?: number; error?: string }> => {
-  console.log('🔍 Verifying wallet top-up payment:', { reference, userId });
+  console.log('🔍 Verifying wallet top-up payment:', { reference });
 
   try {
     const response = await fetch('/api/verify-payment', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'Authorization': `Bearer ${authToken}`,
       },
       body: JSON.stringify({
         reference,
         paymentType: 'wallet_topup',
-        userId,
       }),
     });
 
