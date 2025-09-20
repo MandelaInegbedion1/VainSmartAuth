@@ -154,7 +154,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     </DropdownMenuItem>
                     {userProfile?.role === "merchant" ? (
                       <DropdownMenuItem asChild>
-                        <Link href="/merchant">
+                        <Link href="/merchant/dashboard">
                           <Package className="mr-2 h-4 w-4" />
                           Merchant Dashboard
                         </Link>
