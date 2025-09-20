@@ -27,7 +27,7 @@ export default function Checkout() {
 
   // Form states
   const [isProcessing, setIsProcessing] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState("paystack");
+  const [paymentMethod, setPaymentMethod] = useState("wallet");
   const [shippingInfo, setShippingInfo] = useState({
     firstName: "",
     lastName: "",
@@ -433,80 +433,12 @@ export default function Checkout() {
       } finally {
         setIsProcessing(false);
       }
-    } else if (user) {
-      // Handle cash on delivery
-      setIsProcessing(true);
-      try {
-        // Group cart items by merchant for COD orders
-        const itemsByMerchant = cartItems.reduce((groups, item) => {
-          const merchantId = item.product?.merchantId || "";
-          if (!groups[merchantId]) {
-            groups[merchantId] = [];
-          }
-          groups[merchantId].push(item);
-          return groups;
-        }, {} as Record<string, typeof cartItems>);
-
-        // Create separate COD orders for each merchant
-        const orderIds = [];
-        for (const [merchantId, merchantItems] of Object.entries(itemsByMerchant)) {
-          const merchantTotal = merchantItems.reduce((sum, item) => {
-            return sum + (item.product?.price || 0) * item.quantity;
-          }, 0);
-          
-          const orderData: InsertOrder = {
-            customerId: user.uid,
-            merchantId,
-            products: merchantItems.map(item => ({
-              productId: item.productId,
-              productName: item.product?.name || "",
-              quantity: item.quantity,
-              price: item.product?.price || 0,
-              imageUrl: item.product?.imageUrl,
-            })),
-            totalAmount: merchantTotal,
-            paymentStatus: "pending" as const,
-            orderStatus: "pending" as const,
-            shippingAddress: {
-              firstName: shippingInfo.firstName,
-              lastName: shippingInfo.lastName,
-              phone: shippingInfo.phone,
-              address: shippingInfo.address,
-              city: shippingInfo.city,
-              country: shippingInfo.country,
-            },
-            notes: "Cash on Delivery order",
-          };
-
-          const orderId = await createOrder(orderData);
-          orderIds.push(orderId);
-          console.log(`COD Order created for merchant ${merchantId}:`, orderId);
-        }
-
-        // Clear user's cart from Firestore
-        await clearUserCart(user.uid);
-        
-        // Clear local cart state
-        clearCart();
-        
-        toast({
-          title: "Order Placed Successfully!",
-          description: `Your order totaling ${formatPrice(total)} has been confirmed for cash on delivery.`,
-          variant: "default",
-        });
-        
-        // Navigate to orders page
-        navigate("/orders");
-      } catch (error) {
-        console.error("COD Order creation error:", error);
-        toast({
-          title: "Order Failed",
-          description: "There was an error processing your order. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsProcessing(false);
-      }
+    } else {
+      toast({
+        title: "Payment method not available",
+        description: "Please select a valid payment method.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -683,38 +615,6 @@ export default function Checkout() {
                     <div className="flex items-center space-x-2">
                       <input
                         type="radio"
-                        id="paystack"
-                        name="payment"
-                        value="paystack"
-                        checked={paymentMethod === "paystack"}
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
-                        data-testid="radio-paystack"
-                      />
-                      <label htmlFor="paystack" className="text-sm font-medium text-foreground">
-                        Pay with Paystack (Card/Bank Transfer)
-                      </label>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="radio"
-                        id="cod"
-                        name="payment"
-                        value="cod"
-                        checked={paymentMethod === "cod"}
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
-                        data-testid="radio-cod"
-                      />
-                      <label htmlFor="cod" className="text-sm font-medium text-foreground">
-                        Cash on Delivery
-                      </label>
-                    </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <input
-                        type="radio"
                         id="wallet"
                         name="payment"
                         value="wallet"
@@ -734,6 +634,23 @@ export default function Checkout() {
                         )}
                       </label>
                     </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="paystack"
+                        name="payment"
+                        value="paystack"
+                        checked={paymentMethod === "paystack"}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
+                        data-testid="radio-paystack"
+                        disabled={true}
+                      />
+                      <label htmlFor="paystack" className="text-sm font-medium text-muted-foreground">
+                        Pay with Paystack (Card/Bank Transfer) - Coming Soon
+                      </label>
+                    </div>
                   </div>
                   
                   {paymentMethod === "paystack" && (
@@ -744,13 +661,6 @@ export default function Checkout() {
                     </div>
                   )}
                   
-                  {paymentMethod === "cod" && (
-                    <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                      <p className="text-sm text-orange-800">
-                        💰 Payment will be collected upon delivery. Please ensure you have the exact amount ready.
-                      </p>
-                    </div>
-                  )}
                   
                   {paymentMethod === "wallet" && (
                     <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
