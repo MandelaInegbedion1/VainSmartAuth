@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, ChevronDown, Star, MessageSquare } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getOrdersByUser } from "@/lib/firestore-products";
-import type { Order } from "@shared/schema";
+import ProductReview from "@/components/ProductReview";
+import type { Order, Product } from "@shared/schema";
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -277,6 +279,67 @@ export default function Orders() {
                     <Truck className="w-4 h-4 mr-1" />
                     Track Package
                   </Button>
+                )}
+                {order.orderStatus === "delivered" && (
+                  <Collapsible>
+                    <CollapsibleTrigger asChild>
+                      <Button variant="outline" size="sm" data-testid={`button-review-order-${order.id}`}>
+                        <Star className="w-4 h-4 mr-1" />
+                        Review Products
+                        <ChevronDown className="w-4 h-4 ml-1" />
+                      </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="mt-4">
+                      <div className="space-y-4 border-t pt-4">
+                        <h4 className="flex items-center gap-2 font-medium text-foreground">
+                          <MessageSquare className="w-4 h-4" />
+                          Review Your Delivered Items
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          Share your experience with the products you received to help other customers make informed decisions.
+                        </p>
+                        {order.products.map((item, index) => {
+                          // Create a Product object for the review component
+                          const productForReview: Product = {
+                            id: item.productId,
+                            name: item.productName,
+                            description: "",
+                            price: item.price,
+                            originalPrice: item.price,
+                            categoryId: "",
+                            categoryName: "",
+                            country: "",
+                            imageUrl: item.imageUrl,
+                            images: item.imageUrl ? [item.imageUrl] : [],
+                            merchantId: "",
+                            stock: 0,
+                            rating: 0,
+                            reviewCount: 0,
+                            tags: [],
+                            status: "active" as const,
+                            deleted: false,
+                            isFeatured: false,
+                            createdAt: "",
+                            updatedAt: ""
+                          };
+
+                          return (
+                            <div key={`${order.id}-review-${index}`} className="space-y-3">
+                              <ProductReview 
+                                product={productForReview}
+                                onReviewSubmitted={() => {
+                                  toast({
+                                    title: "Review submitted",
+                                    description: `Your review for "${item.productName}" has been posted.`,
+                                  });
+                                }}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </CollapsibleContent>
+                  </Collapsible>
                 )}
               </div>
             </CardContent>

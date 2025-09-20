@@ -719,6 +719,184 @@ export const updateOrderStatus = async (orderId: string, status: "pending" | "co
   });
 };
 
+// ============ REVIEWS ============
+
+// Create a new review
+export const createReview = async (review: InsertReview): Promise<string> => {
+  console.log("🌟 Creating review:", review);
+  
+  try {
+    const reviewData = {
+      ...review,
+      createdAt: new Date().toISOString(),
+    };
+    
+    const docRef = await addDoc(collection(db, REVIEWS_COLLECTION), reviewData);
+    console.log("✅ Review created successfully with ID:", docRef.id);
+    
+    // Update product rating and review count
+    await updateProductRating(review.productId);
+    
+    return docRef.id;
+  } catch (error) {
+    console.error("❌ Error creating review:", error);
+    throw error;
+  }
+};
+
+// Get reviews for a specific product
+export const getProductReviews = async (productId: string): Promise<Review[]> => {
+  console.log("📖 Loading reviews for product:", productId);
+  
+  try {
+    const q = query(
+      collection(db, REVIEWS_COLLECTION),
+      where("productId", "==", productId),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const reviews = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Review));
+    
+    console.log("📊 Product reviews loaded:", reviews.length);
+    return reviews;
+  } catch (error) {
+    console.error("❌ Error loading product reviews:", error);
+    return [];
+  }
+};
+
+// Get reviews by a specific user
+export const getUserReviews = async (userId: string): Promise<Review[]> => {
+  console.log("👤 Loading reviews by user:", userId);
+  
+  try {
+    const q = query(
+      collection(db, REVIEWS_COLLECTION),
+      where("userId", "==", userId),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const reviews = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Review));
+    
+    console.log("📊 User reviews loaded:", reviews.length);
+    return reviews;
+  } catch (error) {
+    console.error("❌ Error loading user reviews:", error);
+    return [];
+  }
+};
+
+// Check if user has already reviewed a product
+export const hasUserReviewedProduct = async (userId: string, productId: string): Promise<boolean> => {
+  try {
+    const q = query(
+      collection(db, REVIEWS_COLLECTION),
+      where("userId", "==", userId),
+      where("productId", "==", productId)
+    );
+    
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty;
+  } catch (error) {
+    console.error("❌ Error checking user review:", error);
+    return false;
+  }
+};
+
+// Check if user can review a product (has purchased and order is delivered)
+export const canUserReviewProduct = async (userId: string, productId: string): Promise<boolean> => {
+  try {
+    // Check if user has a delivered order containing this product
+    const q = query(
+      collection(db, ORDERS_COLLECTION),
+      where("userId", "==", userId),
+      where("orderStatus", "==", "delivered")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    
+    // Check if any of the delivered orders contain the product
+    for (const orderDoc of querySnapshot.docs) {
+      const order = orderDoc.data() as Order;
+      const hasProduct = order.products.some(product => product.productId === productId);
+      if (hasProduct) {
+        return true;
+      }
+    }
+    
+    return false;
+  } catch (error) {
+    console.error("❌ Error checking if user can review product:", error);
+    return false;
+  }
+};
+
+// Update product rating and review count after a new review
+const updateProductRating = async (productId: string): Promise<void> => {
+  try {
+    // Get all reviews for this product
+    const reviews = await getProductReviews(productId);
+    
+    if (reviews.length === 0) {
+      return;
+    }
+    
+    // Calculate average rating
+    const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
+    const averageRating = totalRating / reviews.length;
+    
+    // Update product with new rating and review count
+    const productRef = doc(db, PRODUCTS_COLLECTION, productId);
+    await updateDoc(productRef, {
+      rating: Number(averageRating.toFixed(1)),
+      reviewCount: reviews.length,
+      updatedAt: new Date().toISOString(),
+    });
+    
+    console.log(`✅ Updated product ${productId} rating to ${averageRating.toFixed(1)} (${reviews.length} reviews)`);
+  } catch (error) {
+    console.error("❌ Error updating product rating:", error);
+    throw error;
+  }
+};
+
+// Delete a review (only by the user who created it)
+export const deleteReview = async (reviewId: string, userId: string): Promise<void> => {
+  try {
+    // First verify the review belongs to the user
+    const reviewRef = doc(db, REVIEWS_COLLECTION, reviewId);
+    const reviewSnap = await getDoc(reviewRef);
+    
+    if (!reviewSnap.exists()) {
+      throw new Error("Review not found");
+    }
+    
+    const review = reviewSnap.data() as Review;
+    if (review.userId !== userId) {
+      throw new Error("Not authorized to delete this review");
+    }
+    
+    // Delete the review
+    await deleteDoc(reviewRef);
+    
+    // Update product rating
+    await updateProductRating(review.productId);
+    
+    console.log("✅ Review deleted successfully");
+  } catch (error) {
+    console.error("❌ Error deleting review:", error);
+    throw error;
+  }
+};
+
 export const updatePaymentStatus = async (orderId: string, status: "pending" | "paid" | "failed" | "refunded", reference?: string): Promise<void> => {
   const docRef = doc(db, ORDERS_COLLECTION, orderId);
   const updateData: any = {
