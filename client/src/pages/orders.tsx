@@ -7,9 +7,9 @@ import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, ChevronDown, Star
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { getOrdersByUser } from "@/lib/firestore-products";
+import { getOrdersByUser, createOrder } from "@/lib/firestore-products";
 import ProductReview from "@/components/ProductReview";
-import type { Order, Product } from "@shared/schema";
+import type { Order, Product, InsertOrder } from "@shared/schema";
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -92,6 +92,70 @@ export default function Orders() {
     }
   };
 
+  const createTestOrder = async () => {
+    if (!user?.uid) {
+      toast({
+        title: "Authentication required",
+        description: "Please sign in to create a test order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      console.log("🧪 Creating test order for user:", user.uid);
+      
+      const testOrderData: InsertOrder = {
+        customerId: user.uid,
+        merchantId: "NHLEr9JedjWKPG3mSHfrzhjHUgr2", // Use a known merchant ID
+        products: [
+          {
+            productId: "test-product-1",
+            productName: "Test Product 1",
+            quantity: 1,
+            price: 10000,
+            imageUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop",
+          }
+        ],
+        totalAmount: 10000,
+        paymentStatus: "paid" as const,
+        orderStatus: "processing" as const,
+        paymentReference: `test-${Date.now()}`,
+        shippingAddress: {
+          firstName: "Test",
+          lastName: "User",
+          phone: "+234 800 000 0000",
+          address: "123 Test Street",
+          city: "Lagos",
+          country: "Nigeria",
+        },
+        notes: "Test order created for debugging",
+      };
+
+      const orderId = await createOrder(testOrderData);
+      console.log("✅ Test order created with ID:", orderId);
+      
+      toast({
+        title: "Test order created!",
+        description: `Order ID: ${orderId}`,
+        variant: "default",
+      });
+      
+      // Reload orders to show the new test order
+      await loadUserOrders();
+    } catch (error) {
+      console.error("❌ Error creating test order:", error);
+      toast({
+        title: "Failed to create test order",
+        description: "Check the console for detailed error information.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -145,15 +209,28 @@ export default function Orders() {
               <p className="text-muted-foreground mt-1">Track your purchase history</p>
             </div>
           </div>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={loadUserOrders}
-            disabled={isLoading}
-            data-testid="button-refresh-orders"
-          >
-            {isLoading ? "Refreshing..." : "Refresh"}
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={loadUserOrders}
+              disabled={isLoading}
+              data-testid="button-refresh-orders"
+            >
+              {isLoading ? "Refreshing..." : "Refresh"}
+            </Button>
+            {import.meta.env.DEV && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={createTestOrder}
+                disabled={isLoading}
+                data-testid="button-create-test-order"
+              >
+                Create Test Order
+              </Button>
+            )}
+          </div>
         </div>
 
         <Card className="max-w-md mx-auto text-center" data-testid="card-no-orders">
