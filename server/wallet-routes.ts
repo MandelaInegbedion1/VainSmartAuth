@@ -566,8 +566,8 @@ walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
       return res.status(409).json({ error: "Order already processed (duplicate idempotency key)" });
     }
     
-    // Convert amounts to minor units
-    const orderAmountMinor = toMinorUnits(orderAmount);
+    // Amount is already in minor units (kobo) from frontend
+    const orderAmountMinor = Math.round(orderAmount);
     const commissionAmountMinor = Math.round(orderAmountMinor * commissionRate);
     const merchantAmountMinor = orderAmountMinor - commissionAmountMinor;
     
