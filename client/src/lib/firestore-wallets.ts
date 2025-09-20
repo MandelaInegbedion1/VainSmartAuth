@@ -200,6 +200,32 @@ export const updateTransactionStatus = async (transactionId: string, status: Tra
   }
 };
 
+// Get all transactions (admin access)
+export const getAllTransactions = async (limitCount = 100): Promise<Transaction[]> => {
+  console.log("📄 getAllTransactions called");
+  
+  try {
+    const q = query(
+      collection(db, TRANSACTIONS_COLLECTION),
+      orderBy("createdAt", "desc"),
+      limit(limitCount)
+    );
+    
+    const querySnapshot = await getDocs(q);
+    
+    const transactions: Transaction[] = [];
+    querySnapshot.forEach(doc => {
+      transactions.push({ id: doc.id, ...doc.data() } as Transaction);
+    });
+    
+    console.log("✅ Retrieved", transactions.length, "transactions");
+    return transactions;
+  } catch (error) {
+    console.error("❌ Error in getAllTransactions:", error);
+    return [];
+  }
+};
+
 // ============ P2P TRANSFER OPERATIONS ============
 
 export const performP2PTransfer = async (

@@ -24,6 +24,7 @@ import PlatformControls from "@/components/admin/platform-controls";
 import PlatformWalletDashboard from "@/components/admin/platform-wallet-dashboard";
 import CategoriesManagement from "@/components/admin/categories-management";
 import OrdersManagement from "@/components/admin/orders-management";
+import WalletsManagement from "@/components/admin/wallets-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
 
 export default function AdminDashboard() {
@@ -301,19 +302,7 @@ export default function AdminDashboard() {
           </Card>
         );
       case 'transactions':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Transaction History</CardTitle>
-              <CardDescription>Complete transaction history from Firestore</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                Transaction history functionality coming soon
-              </div>
-            </CardContent>
-          </Card>
-        );
+        return <WalletsManagement />;
       case 'disputes':
         return (
           <Card>
