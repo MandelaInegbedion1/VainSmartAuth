@@ -1,0 +1,40 @@
+HLEr9JedjWKPG3mSHfrzhjHUgr2
+firestore.ts:60 🔍 getUserProfile called with UID: "NHLEr9JedjWKPG3mSHfrzhjHUgr2"
+firestore.ts:62 📄 Looking for document: users/NHLEr9JedjWKPG3mSHfrzhjHUgr2
+firestore-products.ts:731  ❌ Error loading merchant orders: FirebaseError: Missing or insufficient permissions.
+getOrdersByMerchant @ firestore-products.ts:731
+await in getOrdersByMerchant
+loadMerchantOrders @ merchant-orders.tsx:64
+(anonymous) @ merchant-orders.tsx:55
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+(anonymous) @ react-dom.development.js:26808
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+performWorkUntilDeadline @ scheduler.development.js:533
+merchant-orders.tsx:67  Error loading merchant orders: FirebaseError: Missing or insufficient permissions.
+loadMerchantOrders @ merchant-orders.tsx:67
+await in loadMerchantOrders
+(anonymous) @ merchant-orders.tsx:55
+commitHookEffectListMount @ react-dom.development.js:23189
+commitPassiveMountOnFiber @ react-dom.development.js:24965
+commitPassiveMountEffects_complete @ react-dom.development.js:24930
+commitPassiveMountEffects_begin @ react-dom.development.js:24917
+commitPassiveMountEffects @ react-dom.development.js:24905
+flushPassiveEffectsImpl @ react-dom.development.js:27078
+flushPassiveEffects @ react-dom.development.js:27023
+(anonymous) @ react-dom.development.js:26808
+workLoop @ scheduler.development.js:266
+flushWork @ scheduler.development.js:239
+performWorkUntilDeadline @ scheduler.development.js:533
+[NEW] Explain Console errors by using Copilot in Edge: click
+         
+         to explain an error. 
+        Learn more
+        Don't show again
+firestore.ts:67 ✅ Profile found: {dob: '1111-11-11', uid: 'NHLEr9JedjWKPG3mSHfrzhjHUgr2', address: {…}, phone: '08164116884', lastName: 'Kennedy', …}
