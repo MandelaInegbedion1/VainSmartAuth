@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, Upload, X } from "lucide-react";
+import { ObjectUploader } from "@/components/ObjectUploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
   const [merchant, setMerchant] = useState<Merchant | null>(null);
   const [existingProduct, setExistingProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [uploadedImageUrls, setUploadedImageUrls] = useState<string[]>([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
 
   const form = useForm<ProductFormData>({
@@ -147,56 +148,52 @@ const { categories = [] } = useCategories(); // Use the hook properly
     }
   };
 
-  // Simple image URL handling
-  const handleImageUrlChange = (url: string) => {
-    form.setValue("imageUrl", url);
+  // Real image upload handling with cloud storage
+  const handleImageUploadSuccess = (uploadedUrl: string) => {
+    console.log("✅ Image uploaded successfully:", uploadedUrl);
+    setUploadedImageUrls(prev => {
+      const newUrls = [...prev, uploadedUrl];
+      // Auto-set the first image as the product image URL
+      if (newUrls.length === 1) {
+        form.setValue("imageUrl", uploadedUrl);
+        console.log("Set primary image URL:", uploadedUrl);
+      }
+      return newUrls;
+    });
+    setIsUploadingImages(false);
   };
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    console.log("File input changed!", event.target.files);
-    const files = event.target.files;
-    if (!files || files.length === 0) {
-      console.log("No files selected");
-      return;
-    }
-
-    console.log("Files selected:", files.length);
-    const newImages = Array.from(files).slice(0, 5 - uploadedImages.length);
-    setUploadedImages(prev => [...prev, ...newImages]);
+  const getUploadParameters = async () => {
+    setIsUploadingImages(true);
+    const response = await fetch('/api/objects/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
     
-    // Auto-set the first image as the product image URL
-    if (newImages.length > 0) {
-      // Use a placeholder URL for now - in a real app, you'd upload to cloud storage
-      const placeholderUrl = `https://via.placeholder.com/400x300.png?text=${encodeURIComponent(newImages[0].name)}`;
-      form.setValue("imageUrl", placeholderUrl);
-      console.log("Set placeholder image URL:", placeholderUrl);
+    if (!response.ok) {
+      setIsUploadingImages(false);
+      throw new Error('Failed to get upload URL');
     }
     
-    // Reset the input value so the same file can be selected again
-    event.target.value = '';
-  };
-
-  const triggerFileUpload = () => {
-    console.log("Button clicked, triggering file upload");
-    const fileInput = document.getElementById("image-upload") as HTMLInputElement;
-    if (fileInput) {
-      fileInput.click();
-    } else {
-      console.log("File input not found!");
-    }
+    const { uploadURL } = await response.json();
+    return {
+      method: 'PUT' as const,
+      url: uploadURL,
+    };
   };
 
   const removeImage = (index: number) => {
-    setUploadedImages(prev => {
-      const newImages = prev.filter((_, i) => i !== index);
+    setUploadedImageUrls(prev => {
+      const newUrls = prev.filter((_, i) => i !== index);
       // Update the form's imageUrl if we removed the primary image
-      if (index === 0 && newImages.length > 0) {
-        const placeholderUrl = `https://via.placeholder.com/400x300.png?text=${encodeURIComponent(newImages[0].name)}`;
-        form.setValue("imageUrl", placeholderUrl);
-      } else if (newImages.length === 0) {
+      if (index === 0 && newUrls.length > 0) {
+        form.setValue("imageUrl", newUrls[0]);
+      } else if (newUrls.length === 0) {
         form.setValue("imageUrl", "");
       }
-      return newImages;
+      return newUrls;
     });
   };
 
@@ -232,9 +229,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
         categoryId: categoryId,
         categoryName: categoryName,
         stock: data.stock,
-        imageUrl: (data.imageUrl && !data.imageUrl.startsWith("blob:")) 
-          ? data.imageUrl 
-          : "https://images.unsplash.com/photo-1560472354-b43ff0c44a43?w=400&h=300&fit=crop", // Block blob URLs
+        imageUrl: data.imageUrl || (uploadedImageUrls.length > 0 ? uploadedImageUrls[0] : ""),
         status: data.status,
         deleted: false, // Products are not deleted when created
         merchantId: user.uid, // Use auth.uid as merchantId
@@ -494,33 +489,27 @@ const { categories = [] } = useCategories(); // Use the hook properly
                         </p>
                       </div>
                       <div className="mt-4">
-                        <Button 
-                          type="button" 
-                          variant="outline" 
-                          onClick={triggerFileUpload}
-                          className="cursor-pointer"
+                        <ObjectUploader
+                          maxNumberOfFiles={1}
+                          maxFileSize={10 * 1024 * 1024} // 10MB
+                          onGetUploadParameters={getUploadParameters}
+                          onComplete={handleImageUploadSuccess}
+                          accept="image/*"
+                          buttonClassName="cursor-pointer"
                         >
                           <Upload className="w-4 h-4 mr-2" />
-                          Choose Images
-                        </Button>
-                        <input
-                          id="image-upload"
-                          type="file"
-                          multiple
-                          accept="image/*"
-                          style={{ display: 'none' }}
-                          onChange={handleImageUpload}
-                        />
+                          {isUploadingImages ? "Uploading..." : "Choose Images"}
+                        </ObjectUploader>
                       </div>
                     </div>
                   </div>
 
-                  {uploadedImages.length > 0 && (
+                  {uploadedImageUrls.length > 0 && (
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {uploadedImages.map((image, index) => (
+                      {uploadedImageUrls.map((imageUrl, index) => (
                         <div key={index} className="relative group">
                           <img
-                            src={URL.createObjectURL(image)}
+                            src={imageUrl}
                             alt={`Product image ${index + 1}`}
                             className="w-full h-24 object-cover rounded-md border"
                           />
