@@ -190,34 +190,79 @@ export const CartProvider = ({ children }: CartProviderProps) => {
           throw new Error("Product not found");
         }
         
-        // Authenticated user - save to Firestore
-        await addToCartFirestore(user.uid, productId, quantity);
+        // Optimistic update - immediately add to state
+        const existingItem = cartItems.find(item => item.productId === productId);
+        const tempId = `temp-${Date.now()}`;
         
-        // Reload cart items from Firestore
-        const firestoreItems = await getCartItems(user.uid);
-        const cartItemsWithProducts: CartItemWithProduct[] = [];
-        
-        for (const item of firestoreItems) {
-          try {
-            const prod = await getProduct(item.productId);
-            if (prod) {
-              cartItemsWithProducts.push({
-                ...item,
-                product: prod
-              });
-            }
-          } catch (error) {
-            console.error(`Failed to load product ${item.productId}:`, error);
-          }
+        if (existingItem) {
+          // Update existing item quantity immediately
+          setCartItems(items => 
+            items.map(item => 
+              item.productId === productId 
+                ? { ...item, quantity: item.quantity + quantity }
+                : item
+            )
+          );
+        } else {
+          // Add new item immediately with temporary ID
+          const newCartItem: CartItemWithProduct = {
+            id: tempId,
+            productId,
+            quantity,
+            userId: user.uid,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            product
+          };
+          setCartItems(items => [...items, newCartItem]);
         }
         
-        setCartItems(cartItemsWithProducts);
-
+        // Show success message immediately
         toast({
           title: "Added to cart",
           description: "Item has been added to your cart",
           variant: "default",
         });
+        
+        // Save to Firestore in background
+        try {
+          await addToCartFirestore(user.uid, productId, quantity);
+          
+          // Get the real cart item data from Firestore to replace temp ID
+          if (!existingItem) {
+            const firestoreItems = await getCartItems(user.uid);
+            const realItem = firestoreItems.find(item => item.productId === productId);
+            if (realItem) {
+              setCartItems(items => 
+                items.map(item => 
+                  item.id === tempId 
+                    ? { ...item, id: realItem.id }
+                    : item
+                )
+              );
+            }
+          }
+        } catch (firestoreError) {
+          // Revert optimistic update on failure
+          if (existingItem) {
+            setCartItems(items => 
+              items.map(item => 
+                item.productId === productId 
+                  ? { ...item, quantity: item.quantity - quantity }
+                  : item
+              )
+            );
+          } else {
+            setCartItems(items => items.filter(item => item.id !== tempId));
+          }
+          
+          toast({
+            title: "Error",
+            description: "Failed to add item to cart",
+            variant: "destructive",
+          });
+          throw firestoreError;
+        }
       } else {
         // First verify the product exists
         const product = await getProduct(productId);
