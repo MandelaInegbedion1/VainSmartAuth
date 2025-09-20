@@ -665,17 +665,37 @@ export const createOrder = async (orderData: InsertOrder): Promise<string> => {
 };
 
 export const getOrdersByUser = async (userId: string): Promise<Order[]> => {
-  const q = query(
-    collection(db, ORDERS_COLLECTION),
-    where("customerId", "==", userId),
-    orderBy("createdAt", "desc")
-  );
+  console.log("🔍 getOrdersByUser called for:", userId);
+  
+  try {
+    // First try with simple filter only (no orderBy to avoid index requirement)
+    const q = query(
+      collection(db, ORDERS_COLLECTION),
+      where("customerId", "==", userId)
+    );
 
-  const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({
-    id: doc.id,
-    ...doc.data()
-  } as Order));
+    const querySnapshot = await getDocs(q);
+    console.log("📦 Found orders in Firestore:", querySnapshot.docs.length);
+    
+    const orders = querySnapshot.docs.map(doc => {
+      const orderData = { id: doc.id, ...doc.data() } as Order;
+      console.log("📋 Order:", orderData.id, orderData.createdAt);
+      return orderData;
+    });
+    
+    // Sort manually in JavaScript to avoid index requirement
+    const sortedOrders = orders.sort((a, b) => {
+      const aTime = new Date(a.createdAt || "").getTime();
+      const bTime = new Date(b.createdAt || "").getTime();
+      return bTime - aTime; // Descending order (newest first)
+    });
+    
+    console.log("✅ Returning sorted orders:", sortedOrders.length);
+    return sortedOrders;
+  } catch (error) {
+    console.error("❌ Error in getOrdersByUser:", error);
+    throw error;
+  }
 };
 
 // Get orders by merchant (for merchant dashboard)

@@ -1,0 +1,22 @@
+firebase.ts:16 Firebase Config DEBUG: Object
+firebase.ts:26 Environment variables check: Object
+vendors.bundle.js:2 Download the React DevTools for a better development experience: https://reactjs.org/link/react-devtools
+firestore.ts:60 🔍 getUserProfile called with UID: "x3NVtIKOeMWaLunQjJzbVTGVymJ2"
+firestore.ts:62 📄 Looking for document: users/x3NVtIKOeMWaLunQjJzbVTGVymJ2
+firestore.ts:67 ✅ Profile found: Object
+orders.tsx:79 🔍 Loading orders for user: x3NVtIKOeMWaLunQjJzbVTGVymJ2
+firestore.ts:60 🔍 getUserProfile called with UID: "x3NVtIKOeMWaLunQjJzbVTGVymJ2"
+firestore.ts:62 📄 Looking for document: users/x3NVtIKOeMWaLunQjJzbVTGVymJ2
+hook.js:608 ❌ Error loading orders: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=Ck5wcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL29yZGVycy9pbmRleGVzL18QARoOCgpjdXN0b21lcklkEAEaDQoJY3JlYXRlZEF0EAIaDAoIX19uYW1lX18QAg
+overrideMethod @ hook.js:608Understand this error
+firestore.ts:67 ✅ Profile found: Object
+orders.tsx:107 🧪 Creating test order for user: x3NVtIKOeMWaLunQjJzbVTGVymJ2
+firestore-products.ts:624 🛒 Creating order: Object
+firestore-products.ts:625 🛒 Order data structure check: Object
+firestore-products.ts:640 🛒 Full order data to save: Object
+firestore-products.ts:644 ✅ Order created successfully with ID: EmrZfvSOQy2XLfjVwUEx
+firestore-products.ts:645 ✅ Order collection: orders
+firestore-products.ts:651 ✅ Order verification successful: Object
+orders.tsx:137 ✅ Test order created with ID: EmrZfvSOQy2XLfjVwUEx
+orders.tsx:79 🔍 Loading orders for user: x3NVtIKOeMWaLunQjJzbVTGVymJ2
+hook.js:608 ❌ Error loading orders: FirebaseError: The query requires an index. You can create it here: https://console.firebase.google.com/v1/r/project/vainsmart-736d6/firestore/indexes?create_composite=Ck5wcm9qZWN0cy92YWluc21hcnQtNzM2ZDYvZGF0YWJhc2VzLyhkZWZhdWx0KS9jb2xsZWN0aW9uR3JvdXBzL29yZGVycy9pbmRleGVzL18QARoOCgpjdXN0b21lcklkEAEaDQoJY3JlYXRlZEF0EAIaDAoIX19uYW1lX18QAg
