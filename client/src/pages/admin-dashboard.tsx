@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
-import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign } from "lucide-react";
+import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +28,7 @@ import WalletsManagement from "@/components/admin/wallets-management";
 import DisputesReviewsManagement from "@/components/admin/disputes-reviews-management";
 import ProductsManagement from "@/components/admin/products-management";
 import WithdrawalsManagement from "@/components/admin/withdrawals-management";
+import { RefundsManagement } from "@/components/admin/refunds-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
 
 export default function AdminDashboard() {
@@ -308,6 +309,8 @@ export default function AdminDashboard() {
         return <WalletsManagement />;
       case 'withdrawals':
         return <WithdrawalsManagement />;
+      case 'refunds':
+        return <RefundsManagement />;
       case 'disputes':
         return <DisputesReviewsManagement />;
       case 'reviews':
@@ -384,6 +387,7 @@ export default function AdminDashboard() {
                       { path: 'wallets', label: 'Wallets', icon: Wallet },
                       { path: 'transactions', label: 'Transactions', icon: BarChart3 },
                       { path: 'withdrawals', label: 'Withdrawals', icon: DollarSign },
+                      { path: 'refunds', label: 'Refunds', icon: RefreshCw },
                       { path: 'disputes', label: 'Disputes', icon: AlertTriangle },
                       { path: 'reviews', label: 'Reviews', icon: Star },
                     ].map((item) => {

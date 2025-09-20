@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getOrdersByUser, createOrder } from "@/lib/firestore-products";
 import ProductReview from "@/components/ProductReview";
+import { CustomerRefundDialog } from "@/components/refund/customer-refund-dialog";
 import type { Order, Product, InsertOrder } from "@shared/schema";
 
 const getStatusVariant = (status: string) => {
@@ -115,6 +116,7 @@ export default function Orders() {
             productName: "Test Product 1",
             quantity: 1,
             price: 10000,
+            subtotal: 10000,
             imageUrl: "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop",
           }
         ],
@@ -431,6 +433,12 @@ export default function Orders() {
                     </CollapsibleContent>
                   </Collapsible>
                 )}
+                
+                {/* Refund button for eligible orders */}
+                <CustomerRefundDialog 
+                  order={order} 
+                  onRefundCreated={() => loadUserOrders()}
+                />
               </div>
             </CardContent>
           </Card>

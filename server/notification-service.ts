@@ -34,7 +34,7 @@ interface EmailParams {
 
 interface NotificationData {
   userId: string;
-  type: "withdrawal_approved" | "withdrawal_rejected" | "order_status" | "payment" | "system" | "marketing";
+  type: "withdrawal_approved" | "withdrawal_rejected" | "refund_approved" | "refund_rejected" | "refund_processed" | "order_status" | "payment" | "system" | "marketing";
   title: string;
   message: string;
   data?: Record<string, any>;
@@ -300,4 +300,118 @@ export async function getUnreadNotificationCount(userId: string): Promise<number
     console.error('Error getting unread notification count:', error);
     return 0;
   }
+}
+
+// Refund-specific notification functions
+
+// Notify customer when refund is approved
+export async function notifyRefundApproved(customerId: string, refundAmount: number, orderId: string): Promise<void> {
+  const notificationData: NotificationData = {
+    userId: customerId,
+    type: 'refund_approved',
+    title: 'Refund Approved',
+    message: `Your refund of ₦${refundAmount.toFixed(2)} for Order #${orderId.slice(-8)} has been approved and processed to your wallet.`,
+    data: { orderId, refundAmount },
+    priority: 'high',
+    emailTemplate: {
+      subject: `Refund Approved - Order #${orderId.slice(-8)}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #22c55e;">Refund Approved</h2>
+          <p>Dear Valued Customer,</p>
+          <p>Great news! Your refund request has been approved and processed.</p>
+          
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="margin-top: 0;">Refund Details:</h3>
+            <p><strong>Order:</strong> #${orderId.slice(-8)}</p>
+            <p><strong>Refund Amount:</strong> ₦${refundAmount.toFixed(2)}</p>
+            <p><strong>Processed to:</strong> Your VainSmart Wallet</p>
+          </div>
+          
+          <p>The refund amount has been credited to your VainSmart wallet and is available for immediate use.</p>
+          <p>Thank you for your patience during the refund process.</p>
+          
+          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5;">
+            <p style="color: #666; font-size: 14px;">Best regards,<br>VainSmart Support Team</p>
+          </div>
+        </div>
+      `
+    }
+  };
+
+  await createNotification(notificationData);
+}
+
+// Notify customer when refund is rejected
+export async function notifyRefundRejected(customerId: string, refundAmount: number, orderId: string, reason: string): Promise<void> {
+  const notificationData: NotificationData = {
+    userId: customerId,
+    type: 'refund_rejected',
+    title: 'Refund Request Rejected',
+    message: `Your refund request of ₦${refundAmount.toFixed(2)} for Order #${orderId.slice(-8)} has been rejected.`,
+    data: { orderId, refundAmount, reason },
+    priority: 'high',
+    emailTemplate: {
+      subject: `Refund Request Rejected - Order #${orderId.slice(-8)}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #dc2626;">Refund Request Rejected</h2>
+          <p>Dear Valued Customer,</p>
+          <p>We regret to inform you that your refund request has been rejected after careful review.</p>
+          
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="margin-top: 0;">Request Details:</h3>
+            <p><strong>Order:</strong> #${orderId.slice(-8)}</p>
+            <p><strong>Requested Amount:</strong> ₦${refundAmount.toFixed(2)}</p>
+            <p><strong>Reason for Rejection:</strong> ${reason}</p>
+          </div>
+          
+          <p>If you believe this decision was made in error or have additional information to support your request, please contact our customer support team.</p>
+          
+          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5;">
+            <p style="color: #666; font-size: 14px;">Best regards,<br>VainSmart Support Team</p>
+          </div>
+        </div>
+      `
+    }
+  };
+
+  await createNotification(notificationData);
+}
+
+// Notify merchant when refund is processed
+export async function notifyRefundProcessed(merchantId: string, refundAmount: number, orderId: string): Promise<void> {
+  const notificationData: NotificationData = {
+    userId: merchantId,
+    type: 'refund_processed',
+    title: 'Refund Processed',
+    message: `A refund of ₦${refundAmount.toFixed(2)} has been processed for Order #${orderId.slice(-8)}. Your wallet has been adjusted accordingly.`,
+    data: { orderId, refundAmount },
+    priority: 'medium',
+    emailTemplate: {
+      subject: `Refund Processed - Order #${orderId.slice(-8)}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #f59e0b;">Refund Processed</h2>
+          <p>Dear Merchant,</p>
+          <p>A refund has been processed for one of your orders.</p>
+          
+          <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <h3 style="margin-top: 0;">Refund Details:</h3>
+            <p><strong>Order:</strong> #${orderId.slice(-8)}</p>
+            <p><strong>Refund Amount:</strong> ₦${refundAmount.toFixed(2)}</p>
+            <p><strong>Action:</strong> Amount deducted from your earnings</p>
+          </div>
+          
+          <p>Your wallet balance has been adjusted to reflect this refund. You can view the updated balance in your merchant dashboard.</p>
+          
+          <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e5e5;">
+            <p style="color: #666; font-size: 14px;">Best regards,<br>VainSmart Team</p>
+          </div>
+        </div>
+      `
+    }
+  };
+
+  await createNotification(notificationData);
 }

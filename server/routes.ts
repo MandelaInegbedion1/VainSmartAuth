@@ -4,6 +4,7 @@ import { ObjectStorageService } from "./objectStorage";
 import { storage } from "./storage";
 import { walletRouter } from "./wallet-routes";
 import withdrawalRouter from "./withdrawal-routes";
+import * as refundRoutes from "./refund-routes";
 import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 
@@ -37,6 +38,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Withdrawal routes - merchant withdrawal management
   app.use(withdrawalRouter);
+  
+  // Refund routes - customer refund requests and admin approval
+  app.post("/api/refund/request", refundRoutes.createRefundRequest);
+  app.get("/api/refund/customer", refundRoutes.getCustomerRefunds);
+  app.get("/api/refund/merchant", refundRoutes.getMerchantRefunds);
+  app.get("/api/refund/admin/requests", refundRoutes.getAllRefunds);
+  app.post("/api/refund/admin/approve/:refundId", refundRoutes.approveRefund);
+  app.post("/api/refund/admin/reject/:refundId", refundRoutes.rejectRefund);
 
   // Payment verification endpoint for Paystack (Order payments and Wallet top-ups)
   app.post("/api/verify-payment", async (req, res) => {

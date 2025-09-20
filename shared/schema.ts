@@ -206,7 +206,8 @@ export const orderSchema = z.object({
   platformEarnings: z.number().min(0, "Platform earnings cannot be negative"), // Commission amount
   commissionRate: z.number().min(0).max(1).default(0.10), // Commission rate (default 10%)
   paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).default("pending"),
-  orderStatus: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]).default("pending"),
+  orderStatus: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled", "rejected"]).default("pending"),
+  refundStatus: z.enum(["none", "requested", "approved", "rejected", "completed"]).default("none"),
   paymentReference: z.string().optional(), // Paystack payment reference
   shippingAddress: z.object({
     firstName: z.string(),
@@ -354,11 +355,33 @@ export const withdrawalRequestSchema = z.object({
   updatedAt: z.string().optional(), // ISO date string
 });
 
+// Refund schema for Firestore (/refunds/{refundId})
+export const refundSchema = z.object({
+  id: z.string(), // Firestore document ID
+  orderId: z.string().min(1, "Order ID is required"),
+  customerId: z.string().min(1, "Customer ID is required"),
+  merchantId: z.string().min(1, "Merchant ID is required"),
+  refundAmount: z.number().int().positive("Refund amount must be positive"), // Amount in minor units (kobo)
+  commissionReversed: z.number().int().min(0, "Commission reversed cannot be negative"), // Platform commission to reverse (kobo)
+  reason: z.string().min(1, "Refund reason is required"),
+  status: z.enum(["pending", "approved", "rejected", "completed"]).default("pending"),
+  rejectionReason: z.string().optional(), // Reason for rejection if status is rejected
+  requestedBy: z.enum(["customer", "admin"]), // Who initiated the refund
+  processedBy: z.string().optional(), // Admin ID who processed the refund
+  processedAt: z.string().optional(), // ISO date string when processed
+  originalOrderAmount: z.number().int().positive(), // Original order amount for reference (kobo)
+  merchantDeduction: z.number().int().min(0), // Amount to deduct from merchant wallet (kobo)
+  customerCredit: z.number().int().positive(), // Amount to credit to customer wallet (kobo)
+  transactionId: z.string().optional(), // Transaction ID for atomic refund operation
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string(), // ISO date string
+});
+
 // Notifications schema for Firestore
 export const notificationSchema = z.object({
   id: z.string(), // Firestore document ID
   userId: z.string().min(1, "User ID is required"), // Recipient user ID
-  type: z.enum(["withdrawal_approved", "withdrawal_rejected", "order_status", "payment", "system", "marketing"]),
+  type: z.enum(["withdrawal_approved", "withdrawal_rejected", "refund_approved", "refund_rejected", "refund_processed", "order_status", "payment", "system", "marketing"]),
   title: z.string().min(1, "Title is required"),
   message: z.string().min(1, "Message is required"),
   data: z.record(z.any()).optional(), // Additional notification data
@@ -380,6 +403,15 @@ export const insertWithdrawalRequestSchema = withdrawalRequestSchema.omit({
   requestedAt: true,
   processedAt: true,
   processedBy: true,
+});
+
+export const insertRefundSchema = refundSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  processedAt: true,
+  processedBy: true,
+  transactionId: true,
 });
 
 export const insertNotificationSchema = notificationSchema.omit({
@@ -407,6 +439,8 @@ export type Transaction = z.infer<typeof transactionSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
 export type WithdrawalRequest = z.infer<typeof withdrawalRequestSchema>;
 export type InsertWithdrawalRequest = z.infer<typeof insertWithdrawalRequestSchema>;
+export type Refund = z.infer<typeof refundSchema>;
+export type InsertRefund = z.infer<typeof insertRefundSchema>;
 export type Notification = z.infer<typeof notificationSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type ProductCategory = typeof categories[number];
