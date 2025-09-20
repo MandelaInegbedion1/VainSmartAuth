@@ -7,8 +7,9 @@ import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getMerchantByUid } from "@/lib/firestore";
-import { getProductsByMerchant, deleteProduct, seedCategoriesForCountries } from "@/lib/firestore-products";
-import type { Merchant, Product } from "@shared/schema";
+import { getProductsByMerchant, deleteProduct, seedCategoriesForCountries, getOrdersByMerchant } from "@/lib/firestore-products";
+import { getWallet } from "@/lib/wallet-api";
+import type { Merchant, Product, Order } from "@shared/schema";
 
 export default function MerchantDashboard() {
   const [, navigate] = useLocation();
@@ -18,6 +19,9 @@ export default function MerchantDashboard() {
   const [isLoadingMerchant, setIsLoadingMerchant] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoadingProducts, setIsLoadingProducts] = useState(false);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [walletBalance, setWalletBalance] = useState(0);
+  const [isLoadingStats, setIsLoadingStats] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -51,9 +55,10 @@ export default function MerchantDashboard() {
       const merchantData = await getMerchantByUid(user.uid);
       setMerchant(merchantData);
       
-      // Also load merchant's products using auth.uid as merchantId
+      // Also load merchant's products and stats using auth.uid as merchantId
       if (merchantData) {
         loadProducts(user.uid);
+        loadMerchantStats(user.uid);
       }
     } catch (error) {
       console.error("Error loading merchant data:", error);
@@ -84,6 +89,38 @@ export default function MerchantDashboard() {
     }
   };
 
+  const loadMerchantStats = async (merchantId: string) => {
+    setIsLoadingStats(true);
+    try {
+      console.log("📊 Loading merchant stats for:", merchantId);
+      
+      // Load orders for this merchant
+      const merchantOrders = await getOrdersByMerchant(merchantId);
+      setOrders(merchantOrders);
+      console.log("📦 Found merchant orders:", merchantOrders.length);
+      
+      // Load wallet balance
+      try {
+        const wallet = await getWallet(merchantId);
+        if (wallet) {
+          setWalletBalance(wallet.balance);
+          console.log("💰 Wallet balance:", wallet.balance);
+        } else {
+          console.log("💰 No wallet found, setting balance to 0");
+          setWalletBalance(0);
+        }
+      } catch (walletError) {
+        console.log("💰 Wallet error, setting balance to 0:", walletError);
+        setWalletBalance(0);
+      }
+      
+    } catch (error) {
+      console.error("❌ Error loading merchant stats:", error);
+    } finally {
+      setIsLoadingStats(false);
+    }
+  };
+
   const handleDeleteProduct = async (productId: string) => {
     try {
       await deleteProduct(productId);
@@ -92,9 +129,10 @@ export default function MerchantDashboard() {
         description: "Product has been successfully deleted.",
       });
       
-      // Reload products using auth.uid as merchantId
+      // Reload products and stats using auth.uid as merchantId
       if (merchant && user) {
         loadProducts(user.uid);
+        loadMerchantStats(user.uid);
       }
     } catch (error) {
       console.error("Error deleting product:", error);
@@ -140,6 +178,18 @@ export default function MerchantDashboard() {
     );
   }
 
+  // Calculate real stats
+  const totalProducts = products.length;
+  const totalOrders = orders.length;
+  const activeProducts = products.filter(p => p.status === "active").length;
+  const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+  
+  // Calculate monthly growth (orders from last 30 days)
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const recentOrders = orders.filter(order => new Date(order.createdAt) > thirtyDaysAgo);
+  const monthlyOrderGrowth = recentOrders.length;
+
   if (!user || !merchant) {
     return null;
   }
@@ -177,8 +227,12 @@ export default function MerchantDashboard() {
                 <Package className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">+0 from last month</p>
+                <div className="text-2xl font-bold" data-testid="text-total-products">
+                  {isLoadingProducts ? "-" : totalProducts}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {isLoadingProducts ? "Loading..." : `${activeProducts} currently active`}
+                </p>
               </CardContent>
             </Card>
 
@@ -188,8 +242,12 @@ export default function MerchantDashboard() {
                 <ShoppingBag className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">+0 from last month</p>
+                <div className="text-2xl font-bold" data-testid="text-total-orders">
+                  {isLoadingStats ? "-" : totalOrders}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {isLoadingStats ? "Loading..." : `+${monthlyOrderGrowth} in last 30 days`}
+                </p>
               </CardContent>
             </Card>
 
@@ -199,19 +257,23 @@ export default function MerchantDashboard() {
                 <BarChart3 className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">₦0.00</div>
+                <div className="text-2xl font-bold" data-testid="text-wallet-balance">
+                  {isLoadingStats ? "-" : `₦${walletBalance.toLocaleString()}`}
+                </div>
                 <p className="text-xs text-muted-foreground">Available for withdrawal</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Active Products</CardTitle>
-                <Package className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                <BarChart3 className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">Currently listed</p>
+                <div className="text-2xl font-bold" data-testid="text-total-revenue">
+                  {isLoadingStats ? "-" : `₦${totalRevenue.toLocaleString()}`}
+                </div>
+                <p className="text-xs text-muted-foreground">From all completed orders</p>
               </CardContent>
             </Card>
           </div>
