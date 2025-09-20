@@ -105,7 +105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           try {
             // Process wallet top-up in a secure Firestore transaction with atomic idempotency
-            let newBalance: number;
+            let newBalance: number = 0;
             await db.runTransaction(async (transaction: any) => {
               // Atomic idempotency check using the reference as a unique key
               const paymentRecordRef = db.collection('processed_payments').doc(reference);
