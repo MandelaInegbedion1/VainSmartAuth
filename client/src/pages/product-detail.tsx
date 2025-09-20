@@ -315,13 +315,13 @@ export default function ProductDetail() {
               </Button>
               
               <Button
-                variant="outline"
+                variant="default"
                 onClick={handleToggleWishlist}
                 disabled={isTogglingWishlist}
-                className="px-4"
+                className="px-4 bg-blue-500 hover:bg-blue-600 text-white"
                 data-testid="button-toggle-wishlist"
               >
-                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-red-500' : ''}`} />
+                <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current text-red-500' : 'text-white'}`} />
               </Button>
             </div>
 
