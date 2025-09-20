@@ -160,30 +160,69 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
   const addToWishlist = async (productId: string) => {
     try {
       if (user) {
-        // Authenticated user - save to Firestore
-        await addToWishlistFirestore(user.uid, productId);
-        
-        // Reload wishlist items and hydrate with product details
-        const items = await getWishlistItems(user.uid);
-        const hydratedItems: WishlistItemWithProduct[] = [];
-        for (const item of items) {
-          try {
-            const product = await getProduct(item.productId);
-            if (product) {
-              hydratedItems.push({ ...item, product });
-            }
-          } catch (error) {
-            console.error(`Failed to load product ${item.productId}:`, error);
-            hydratedItems.push({ ...item, product: undefined });
-          }
+        // Check if item already exists
+        const existingItem = wishlistItems.find(item => item.productId === productId);
+        if (existingItem) {
+          toast({
+            title: "Already in wishlist",
+            description: "This item is already in your wishlist",
+            variant: "default",
+          });
+          return;
         }
-        setWishlistItems(hydratedItems);
-
+        
+        // Get product data for optimistic update
+        const product = await getProduct(productId);
+        if (!product) {
+          throw new Error("Product not found");
+        }
+        
+        // Optimistic update - immediately add to state
+        const tempId = `temp-${Date.now()}`;
+        const newWishlistItem: WishlistItemWithProduct = {
+          id: tempId,
+          productId,
+          userId: user.uid,
+          createdAt: new Date().toISOString(),
+          product
+        };
+        
+        setWishlistItems(items => [...items, newWishlistItem]);
+        
+        // Show success message immediately
         toast({
           title: "Added to wishlist",
           description: "Item has been added to your wishlist",
           variant: "default",
         });
+        
+        // Save to Firestore in background
+        try {
+          await addToWishlistFirestore(user.uid, productId);
+          
+          // Get the real wishlist item data from Firestore to replace temp ID
+          const firestoreItems = await getWishlistItems(user.uid);
+          const realItem = firestoreItems.find(item => item.productId === productId);
+          if (realItem) {
+            setWishlistItems(items => 
+              items.map(item => 
+                item.id === tempId 
+                  ? { ...item, id: realItem.id }
+                  : item
+              )
+            );
+          }
+        } catch (firestoreError) {
+          // Revert optimistic update on failure
+          setWishlistItems(items => items.filter(item => item.id !== tempId));
+          
+          toast({
+            title: "Error",
+            description: "Failed to add item to wishlist",
+            variant: "destructive",
+          });
+          throw firestoreError;
+        }
       } else {
         // Guest user - save to localStorage
         const localWishlist = getLocalStorageWishlist();
