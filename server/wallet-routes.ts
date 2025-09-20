@@ -578,12 +578,14 @@ walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
       const customerWalletRef = db.collection('wallets').doc(customerId);
       const merchantWalletRef = db.collection('wallets').doc(merchantId);
       const platformWalletRef = db.collection('wallets').doc(PLATFORM_WALLET_ID);
+      const orderRef = db.collection('orders').doc(orderId);
       
-      // Get all wallet documents
-      const [customerDoc, merchantDoc, platformDoc] = await Promise.all([
+      // Get all documents (ALL READS FIRST before any writes)
+      const [customerDoc, merchantDoc, platformDoc, orderDoc] = await Promise.all([
         transaction.get(customerWalletRef),
         transaction.get(merchantWalletRef),
         transaction.get(platformWalletRef),
+        transaction.get(orderRef),
       ]);
       
       // Validate customer wallet exists and has sufficient balance
@@ -732,9 +734,6 @@ walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
       });
       
       // Update order status to paid (server-side to avoid frontend permissions issues)
-      const orderRef = db.collection('orders').doc(orderId);
-      const orderDoc = await transaction.get(orderRef);
-      
       if (orderDoc.exists) {
         transaction.update(orderRef, {
           paymentStatus: "paid",
