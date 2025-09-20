@@ -128,8 +128,9 @@ export default function Wishlist() {
                   Add to Cart
                 </Button>
                 <Button 
-                  variant="outline" 
+                  variant="default" 
                   size="icon"
+                  className="bg-blue-500 hover:bg-blue-600 text-white"
                   onClick={() => handleRemoveFromWishlist(item.id, item.product?.name || "Product")}
                   data-testid={`button-remove-wishlist-${item.id}`}
                 >
