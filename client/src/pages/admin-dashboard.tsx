@@ -25,6 +25,7 @@ import PlatformWalletDashboard from "@/components/admin/platform-wallet-dashboar
 import CategoriesManagement from "@/components/admin/categories-management";
 import OrdersManagement from "@/components/admin/orders-management";
 import WalletsManagement from "@/components/admin/wallets-management";
+import DisputesReviewsManagement from "@/components/admin/disputes-reviews-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
 
 export default function AdminDashboard() {
@@ -304,33 +305,9 @@ export default function AdminDashboard() {
       case 'transactions':
         return <WalletsManagement />;
       case 'disputes':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Dispute Management</CardTitle>
-              <CardDescription>Manage user and merchant complaints</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                Dispute management functionality coming soon
-              </div>
-            </CardContent>
-          </Card>
-        );
+        return <DisputesReviewsManagement />;
       case 'reviews':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Review Moderation</CardTitle>
-              <CardDescription>Moderate product reviews</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                Review moderation functionality coming soon
-              </div>
-            </CardContent>
-          </Card>
-        );
+        return <DisputesReviewsManagement />;
       default:
         return renderDashboardOverview();
     }
