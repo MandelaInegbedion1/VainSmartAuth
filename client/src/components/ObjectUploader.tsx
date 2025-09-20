@@ -80,8 +80,19 @@ export function ObjectUploader({
         throw new Error("Upload failed");
       }
 
-      // Extract the file URL from the upload URL (remove query parameters)
-      const uploadedUrl = url.split("?")[0];
+      // Convert the Google Cloud Storage URL to our app's object endpoint
+      // The upload URL format is: https://storage.googleapis.com/{bucket}/{object}?{params}
+      // We need to extract the object path and convert it to: /objects/{entityId}
+      const urlObj = new URL(url);
+      const pathParts = urlObj.pathname.split('/');
+      
+      // Extract entity ID from the path (should be in format: /{bucket}/.private/uploads/{entityId})
+      const entityId = pathParts[pathParts.length - 1]; // Get the last part (UUID)
+      const uploadedUrl = `/objects/uploads/${entityId}`;
+      
+      console.log("✅ Image uploaded successfully:", uploadedUrl);
+      console.log("📄 Original upload URL:", url);
+      console.log("🔗 Normalized URL:", uploadedUrl);
       
       toast({
         title: "Upload successful",
