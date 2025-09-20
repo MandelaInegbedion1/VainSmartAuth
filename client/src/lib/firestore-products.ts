@@ -652,6 +652,31 @@ export const getOrdersByUser = async (userId: string): Promise<Order[]> => {
   } as Order));
 };
 
+// Get orders by merchant (for merchant dashboard)
+export const getOrdersByMerchant = async (merchantId: string): Promise<Order[]> => {
+  console.log("🔍 Loading orders for merchant:", merchantId);
+  
+  try {
+    const q = query(
+      collection(db, ORDERS_COLLECTION),
+      where("merchantId", "==", merchantId),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const orders = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Order));
+    
+    console.log("📊 Merchant orders loaded:", orders.length);
+    return orders;
+  } catch (error) {
+    console.error("❌ Error loading merchant orders:", error);
+    return [];
+  }
+};
+
 // Get all orders (admin only)
 export const getAllOrders = async (): Promise<Order[]> => {
   console.log("🔍 Loading all orders (admin access)...");
