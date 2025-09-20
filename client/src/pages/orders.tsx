@@ -3,11 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, ChevronDown, Star, MessageSquare } from "lucide-react";
+import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, ChevronDown, Star, MessageSquare, X } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
-import { getOrdersByUser, createOrder } from "@/lib/firestore-products";
+import { getOrdersByUser, createOrder, updateOrderStatus } from "@/lib/firestore-products";
 import ProductReview from "@/components/ProductReview";
 import { CustomerRefundDialog } from "@/components/refund/customer-refund-dialog";
 import type { Order, Product, InsertOrder } from "@shared/schema";
@@ -90,6 +90,29 @@ export default function Orders() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const cancelOrder = async (orderId: string) => {
+    try {
+      console.log("🚫 Cancelling order:", orderId);
+      await updateOrderStatus(orderId, "cancelled");
+      
+      toast({
+        title: "Order cancelled",
+        description: "Your order has been successfully cancelled.",
+        variant: "default",
+      });
+      
+      // Reload orders to show the updated status
+      await loadUserOrders();
+    } catch (error) {
+      console.error("❌ Error cancelling order:", error);
+      toast({
+        title: "Error cancelling order",
+        description: "There was an error cancelling your order. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
@@ -366,6 +389,19 @@ export default function Orders() {
                   <Eye className="w-4 h-4 mr-1" />
                   View Details
                 </Button>
+                
+                {/* Cancel button for pending orders */}
+                {order.orderStatus === "pending" && (
+                  <Button 
+                    variant="destructive" 
+                    size="sm" 
+                    onClick={() => cancelOrder(order.id)}
+                    data-testid={`button-cancel-order-${order.id}`}
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    Cancel Order
+                  </Button>
+                )}
                 {(order.orderStatus === "shipped" || order.orderStatus === "processing") && (
                   <Button variant="outline" size="sm" data-testid={`button-track-order-${order.id}`}>
                     <Truck className="w-4 h-4 mr-1" />
