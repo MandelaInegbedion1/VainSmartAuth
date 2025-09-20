@@ -746,3 +746,4 @@ walletRouter.post('/api/wallet/order-checkout', async (req, res) => {
     res.status(500).json({ error: errorMessage });
   }
 });
+

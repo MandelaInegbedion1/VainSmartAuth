@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { ArrowLeft, CreditCard, MapPin, User, Package, ShoppingBag, AlertCircle } from "lucide-react";
+import { ArrowLeft, CreditCard, MapPin, User, Package, ShoppingBag, AlertCircle, Wallet } from "lucide-react";
 import { usePaystackPayment } from "react-paystack";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
 import { createOrder, clearUserCart } from "@/lib/firestore-products";
+import { db } from "@/lib/firebase";
+import { updateDoc, doc } from "firebase/firestore";
+import { useWallet } from "@/hooks/use-wallet";
+import { formatCurrency } from "@/lib/utils";
 import type { InsertOrder } from "@shared/schema";
 
 export default function Checkout() {
   const [, navigate] = useLocation();
   const { user } = useAuth();
   const { cartItems, cartCount, clearCart } = useCart();
+  const { wallet, isWalletLoading } = useWallet();
   const { toast } = useToast();
 
   // Form states
@@ -277,6 +282,157 @@ export default function Checkout() {
         onSuccess: handlePaystackSuccess,
         onClose: handlePaystackClose
       });
+    } else if (paymentMethod === "wallet" && user) {
+      // Handle wallet payment
+      setIsProcessing(true);
+      
+      try {
+        // Validate wallet data is loaded and has sufficient balance
+        if (isWalletLoading) {
+          throw new Error("Loading wallet data, please wait...");
+        }
+        
+        if (!wallet || wallet.balance < (total * 100)) {
+          throw new Error("Insufficient wallet balance");
+        }
+
+        // Get Firebase auth token
+        const authToken = await user.getIdToken();
+        // Group cart items by merchant
+        const itemsByMerchant = cartItems.reduce((groups, item) => {
+          const merchantId = item.product?.merchantId || "";
+          if (!groups[merchantId]) {
+            groups[merchantId] = [];
+          }
+          groups[merchantId].push(item);
+          return groups;
+        }, {} as Record<string, typeof cartItems>);
+
+        // Calculate totals for proper shipping/tax allocation
+        const subtotal = cartItems.reduce((sum, item) => {
+          return sum + (item.product?.price || 0) * item.quantity;
+        }, 0);
+        
+        const walletReference = `wallet_checkout_${user.uid}_${Date.now()}`;
+        
+        // Create orders with proper amount allocation (including proportional shipping/tax)
+        const orderDetails = [];
+        
+        for (const [merchantId, merchantItems] of Object.entries(itemsByMerchant)) {
+          const merchantSubtotal = merchantItems.reduce((sum, item) => {
+            return sum + (item.product?.price || 0) * item.quantity;
+          }, 0);
+          
+          // Allocate shipping and tax proportionally based on merchant's share of subtotal
+          const merchantProportion = subtotal > 0 ? merchantSubtotal / subtotal : 0;
+          const merchantShipping = shipping * merchantProportion;
+          const merchantTax = tax * merchantProportion;
+          const merchantTotal = merchantSubtotal + merchantShipping + merchantTax;
+          
+          const orderData: InsertOrder = {
+            customerId: user.uid,
+            merchantId,
+            products: merchantItems.map(item => ({
+              productId: item.productId,
+              productName: item.product?.name || "",
+              quantity: item.quantity,
+              price: item.product?.price || 0,
+              imageUrl: item.product?.imageUrl,
+            })),
+            totalAmount: merchantTotal, // Includes allocated shipping and tax
+            paymentStatus: "pending" as const, // Will be updated after payment
+            orderStatus: "pending" as const,
+            paymentReference: walletReference,
+            shippingAddress: {
+              firstName: shippingInfo.firstName,
+              lastName: shippingInfo.lastName,
+              phone: shippingInfo.phone,
+              address: shippingInfo.address,
+              city: shippingInfo.city,
+              country: shippingInfo.country,
+            },
+            notes: `Wallet payment in progress: ${walletReference}`,
+          };
+
+          // Create order and immediately process payment for better error handling
+          try {
+            const orderId = await createOrder(orderData);
+            console.log(`Order created for merchant ${merchantId}:`, orderId);
+            
+            // Process wallet payment immediately for this order
+            const idempotencyKey = `${walletReference}_${merchantId}_${orderId}`;
+            
+            const walletPaymentResponse = await fetch('/api/wallet/order-checkout', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${authToken}`,
+                'Idempotency-Key': idempotencyKey,
+              },
+              body: JSON.stringify({
+                orderId: orderId,
+                merchantId: merchantId,
+                orderAmount: Math.round(merchantTotal * 100), // Convert to minor units (kobo)
+                // Commission rate is controlled server-side for security
+              }),
+            });
+
+            if (!walletPaymentResponse.ok) {
+              const errorData = await walletPaymentResponse.json();
+              
+              // Update order status to failed
+              await updateDoc(doc(db, "orders", orderId), {
+                paymentStatus: "failed",
+                notes: `Payment failed: ${errorData.error || 'Unknown error'}`,
+                updatedAt: new Date().toISOString(),
+              });
+              
+              throw new Error(`Wallet payment failed for order ${orderId}: ${errorData.error || 'Unknown error'}`);
+            }
+
+            const walletPaymentData = await walletPaymentResponse.json();
+            console.log(`✅ Wallet payment successful for order ${orderId}:`, walletPaymentData);
+            
+            // Update order status to paid
+            await updateDoc(doc(db, "orders", orderId), {
+              paymentStatus: "paid",
+              notes: `Paid via wallet: ${walletPaymentData.reference || walletReference}`,
+              updatedAt: new Date().toISOString(),
+            });
+            
+            orderDetails.push({ orderId, merchantId, amount: merchantTotal });
+            
+          } catch (error) {
+            console.error(`Error processing order for merchant ${merchantId}:`, error);
+            throw error; // Stop processing further orders if one fails
+          }
+        }
+
+        // Clear user's cart from Firestore
+        await clearUserCart(user.uid);
+        
+        // Clear local cart state
+        clearCart();
+        
+        toast({
+          title: "Payment Successful!",
+          description: `Your wallet payment of ${formatPrice(total)} has been processed.`,
+          variant: "default",
+        });
+        
+        // Navigate to orders page
+        navigate("/orders");
+        
+      } catch (error) {
+        console.error("Wallet payment error:", error);
+        toast({
+          title: "Wallet Payment Failed",
+          description: error instanceof Error ? error.message : "Could not process wallet payment. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setIsProcessing(false);
+      }
     } else if (user) {
       // Handle cash on delivery
       setIsProcessing(true);
@@ -555,6 +711,29 @@ export default function Checkout() {
                         Cash on Delivery
                       </label>
                     </div>
+                    
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id="wallet"
+                        name="payment"
+                        value="wallet"
+                        checked={paymentMethod === "wallet"}
+                        onChange={(e) => setPaymentMethod(e.target.value)}
+                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
+                        data-testid="radio-wallet"
+                        disabled={!wallet || wallet.balance < (total * 100)}
+                      />
+                      <label htmlFor="wallet" className="text-sm font-medium text-foreground flex items-center gap-2">
+                        <Wallet className="w-4 h-4" />
+                        Pay with Wallet
+                        {!isWalletLoading && wallet && (
+                          <span className="text-xs text-muted-foreground">
+                            (Balance: {formatCurrency(wallet.balance / 100)})
+                          </span>
+                        )}
+                      </label>
+                    </div>
                   </div>
                   
                   {paymentMethod === "paystack" && (
@@ -570,6 +749,20 @@ export default function Checkout() {
                       <p className="text-sm text-orange-800">
                         💰 Payment will be collected upon delivery. Please ensure you have the exact amount ready.
                       </p>
+                    </div>
+                  )}
+                  
+                  {paymentMethod === "wallet" && (
+                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                      {wallet && wallet.balance >= (total * 100) ? (
+                        <p className="text-sm text-green-800">
+                          💳 {formatCurrency(total)} will be deducted from your wallet balance. Remaining balance after purchase: {formatCurrency((wallet.balance - (total * 100)) / 100)}
+                        </p>
+                      ) : (
+                        <p className="text-sm text-red-800">
+                          ❌ Insufficient wallet balance. Please top up your wallet or choose a different payment method.
+                        </p>
+                      )}
                     </div>
                   )}
                 </CardContent>
@@ -649,6 +842,7 @@ export default function Checkout() {
                   >
                     {isProcessing ? "Processing..." : 
                      paymentMethod === "paystack" ? `Pay ${formatPrice(total)} with Paystack` :
+                     paymentMethod === "wallet" ? `Pay ${formatPrice(total)} from Wallet` :
                      `Place Order - ${formatPrice(total)}`}
                   </Button>
 
