@@ -112,7 +112,7 @@ export default function Profile() {
         </div>
         <div className="flex items-center gap-2">
           <Link href="/wallet">
-            <Button variant="outline" size="sm" className="flex items-center gap-2" data-testid="button-wallet">
+            <Button variant="default" size="sm" className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white" data-testid="button-wallet">
               <Wallet className="w-4 h-4" />
               My Wallet
             </Button>
@@ -137,8 +137,9 @@ export default function Profile() {
               </div>
               {!isEditing ? (
                 <Button 
-                  variant="outline" 
+                  variant="default" 
                   size="sm" 
+                  className="bg-blue-500 hover:bg-blue-600 text-white"
                   onClick={() => setIsEditing(true)}
                   data-testid="button-edit-profile"
                 >
@@ -148,8 +149,9 @@ export default function Profile() {
               ) : (
                 <div className="flex gap-2">
                   <Button 
-                    variant="outline" 
+                    variant="default" 
                     size="sm" 
+                    className="bg-blue-500 hover:bg-blue-600 text-white"
                     onClick={handleCancel}
                     disabled={isLoading}
                     data-testid="button-cancel-edit"
