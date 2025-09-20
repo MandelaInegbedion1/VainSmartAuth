@@ -17,7 +17,7 @@ export default function Cart() {
   const [updatingItems, setUpdatingItems] = useState<Set<string>>(new Set());
 
   // Calculate totals
-  const subtotal = cartItems.reduce((total, item) => total + (item.quantity * 50), 0); // Mock price for now
+  const subtotal = cartItems.reduce((total, item) => total + (item.quantity * (item.product?.price || 0)), 0);
   const shipping = subtotal > 1000 ? 0 : 100; // Free shipping over ₦1000
   const total = subtotal + shipping;
 
@@ -143,15 +143,15 @@ export default function Cart() {
                         
                         <div className="flex-grow min-w-0">
                           <h3 className="font-semibold text-foreground truncate">
-                            Product ID: {item.productId}
+                            {item.product?.name || 'Product Not Found'}
                           </h3>
                           <p className="text-sm text-foreground">
-                            Added: {new Date(item.createdAt).toLocaleDateString()}
+                            {item.product?.description || 'No description available'}
                           </p>
                           <div className="flex items-center mt-2">
-                            <span className="text-lg font-bold text-primary">₦50.00</span>
+                            <span className="text-lg font-bold text-primary">₦{(item.product?.price || 0).toLocaleString()}</span>
                             <Badge variant="secondary" className="ml-2">
-                              In Stock
+                              {item.product?.stock > 0 ? 'In Stock' : 'Out of Stock'}
                             </Badge>
                           </div>
                         </div>
@@ -250,10 +250,6 @@ export default function Cart() {
                     <CardTitle className="text-lg">Shipping Information</CardTitle>
                   </CardHeader>
                   <CardContent className="text-sm space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-                      <span>Free shipping on orders over ₦1,000</span>
-                    </div>
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
                       <span>Standard delivery: 3-5 business days</span>
