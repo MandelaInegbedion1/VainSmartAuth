@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +31,7 @@ export default function WalletDashboard() {
   const handleCreateWallet = async () => {
     if (!user?.uid) return;
     try {
-      await createWallet({ userId: user.uid, walletType: "customer" });
+      await createWallet({ walletType: "customer" });
     } catch (error) {
       console.error("Error creating wallet:", error);
     }
@@ -130,9 +131,11 @@ export default function WalletDashboard() {
             </div>
             
             <div className="flex gap-2">
-              <Button size="sm" variant="outline" data-testid="button-top-up">
-                <Plus className="w-4 h-4 mr-1" />
-                Top Up
+              <Button size="sm" variant="outline" asChild data-testid="button-top-up">
+                <Link href="/wallet/topup">
+                  <Plus className="w-4 h-4 mr-1" />
+                  Top Up
+                </Link>
               </Button>
               <Button 
                 size="sm" 

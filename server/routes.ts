@@ -32,10 +32,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Wallet routes - secure server-side wallet operations
   app.use(walletRouter);
 
-  // Payment verification endpoint for Paystack
+  // Payment verification endpoint for Paystack (Order payments and Wallet top-ups)
   app.post("/api/verify-payment", async (req, res) => {
     try {
-      const { reference } = req.body;
+      const { reference, paymentType, userId } = req.body;
       
       if (!reference) {
         return res.status(400).json({ error: "Payment reference is required" });
@@ -56,17 +56,110 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Payment verified successfully
         console.log("Payment verified:", data.data);
         
-        // Here you would typically:
-        // 1. Save the order to your database
-        // 2. Update inventory
-        // 3. Send confirmation email
-        // 4. Create any necessary records
+        const amount = data.data.amount; // Amount in kobo (minor units)
+        const customerEmail = data.data.customer?.email;
         
-        res.json({
-          status: 'success',
-          message: 'Payment verified successfully',
-          data: data.data
-        });
+        // Handle different payment types
+        if (paymentType === 'wallet_topup' && userId) {
+          console.log(`💰 Processing wallet top-up for user: ${userId}, amount: ₦${(amount / 100).toFixed(2)}`);
+          
+          try {
+            // Import Firebase Admin SDK
+            const admin = require('firebase-admin');
+            const db = admin.firestore();
+            
+            // Process wallet top-up in a Firestore transaction
+            await db.runTransaction(async (transaction: any) => {
+              // Get or create user wallet
+              const walletRef = db.collection('wallets').doc(userId);
+              const walletDoc = await transaction.get(walletRef);
+              
+              let currentBalance = 0;
+              if (walletDoc.exists) {
+                currentBalance = walletDoc.data().balance || 0;
+              } else {
+                // Create new customer wallet
+                const now = new Date().toISOString();
+                await transaction.set(walletRef, {
+                  balance: 0,
+                  currency: 'NGN',
+                  walletType: 'customer',
+                  createdAt: now,
+                  lastUpdated: now,
+                });
+                console.log(`✅ Created new customer wallet for: ${userId}`);
+              }
+              
+              // Update wallet balance
+              const newBalance = currentBalance + amount;
+              transaction.update(walletRef, {
+                balance: newBalance,
+                lastUpdated: new Date().toISOString(),
+              });
+              
+              // Create transaction record
+              const transactionRef = db.collection('transactions').doc();
+              transaction.set(transactionRef, {
+                type: 'top_up',
+                toUserId: userId,
+                toWalletId: userId,
+                amount,
+                currency: 'NGN',
+                status: 'completed',
+                reference: reference,
+                description: `Wallet top-up via Paystack`,
+                paymentMethod: 'paystack',
+                gatewayResponse: {
+                  reference: data.data.reference,
+                  status: data.data.status,
+                  gateway_response: data.data.gateway_response,
+                  paid_at: data.data.paid_at,
+                  channel: data.data.channel,
+                },
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              });
+              
+              console.log(`✅ Wallet top-up completed - New balance: ₦${(newBalance / 100).toFixed(2)}`);
+            });
+            
+            res.json({
+              status: 'success',
+              message: 'Wallet top-up successful',
+              data: {
+                ...data.data,
+                newBalance: await (async () => {
+                  const admin = require('firebase-admin');
+                  const db = admin.firestore();
+                  const walletDoc = await db.collection('wallets').doc(userId).get();
+                  return walletDoc.exists ? walletDoc.data().balance : 0;
+                })()
+              }
+            });
+          } catch (walletError) {
+            console.error("❌ Error processing wallet top-up:", walletError);
+            res.status(500).json({
+              status: 'error',
+              message: 'Payment verified but wallet top-up failed',
+              error: walletError instanceof Error ? walletError.message : 'Unknown error'
+            });
+          }
+        } else {
+          // Regular order payment (existing functionality)
+          console.log("💳 Processing order payment");
+          
+          // Here you would typically:
+          // 1. Save the order to your database
+          // 2. Update inventory
+          // 3. Send confirmation email
+          // 4. Create any necessary records
+          
+          res.json({
+            status: 'success',
+            message: 'Payment verified successfully',
+            data: data.data
+          });
+        }
       } else {
         console.error("Payment verification failed:", data);
         res.status(400).json({
