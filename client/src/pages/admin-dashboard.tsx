@@ -1,10 +1,8 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { Shield, Users, Store, Settings, Clock, CheckCircle, XCircle, UserX, Search, AlertTriangle } from "lucide-react";
+import { useLocation, Link } from "wouter";
+import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -17,44 +15,44 @@ import {
   suspendMerchant,
   searchUsers 
 } from "@/lib/firestore";
+import { getAllProducts } from "@/lib/firestore-products";
 import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
-import UsersManagement from "@/components/admin/users-management.tsx";
-import MerchantsManagement from "@/components/admin/merchants-management.tsx";
-import PlatformControls from "@/components/admin/platform-controls.tsx";
+import UsersManagement from "@/components/admin/users-management";
+import MerchantsManagement from "@/components/admin/merchants-management";
+import PlatformControls from "@/components/admin/platform-controls";
 import PlatformWalletDashboard from "@/components/admin/platform-wallet-dashboard";
-import type { Merchant, UserProfile } from "@shared/schema";
+import type { Merchant, UserProfile, Product } from "@shared/schema";
 
 export default function AdminDashboard() {
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const { user, userProfile, loading } = useAuth();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState("overview");
+  
+  // Get current section from URL path
+  const getCurrentSection = () => {
+    const path = location.split('/').pop();
+    return path || 'dashboard';
+  };
+  
+  const [activeSection, setActiveSection] = useState(getCurrentSection());
   
   // Data states
   const [pendingMerchants, setPendingMerchants] = useState<(Merchant & { uid: string })[]>([]);
   const [allMerchants, setAllMerchants] = useState<(Merchant & { uid: string })[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [allOrders, setAllOrders] = useState<any[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
+  // Update active section when URL changes
   useEffect(() => {
-    // Check if user is logged in and has admin role
-    if (!loading && (!user || userProfile?.role !== "admin")) {
-      toast({
-        title: "Access denied",
-        description: "You don't have admin privileges to access this page.",
-        variant: "destructive",
-      });
-      navigate("/admin");
-      return;
-    }
-  }, [loading, user, userProfile, navigate, toast]);
+    setActiveSection(getCurrentSection());
+  }, [location]);
 
   useEffect(() => {
-    if (userProfile?.role === "admin") {
-      loadAllData();
-    }
-  }, [userProfile]);
+    loadAllData();
+  }, []);
 
   const loadAllData = async () => {
     setIsLoadingData(true);
@@ -68,6 +66,18 @@ export default function AdminDashboard() {
       setPendingMerchants(pending);
       setAllMerchants(merchants);
       setAllUsers(users);
+
+      // Load products
+      try {
+        const products = await getAllProducts();
+        setAllProducts(products);
+      } catch (error) {
+        console.error("Error loading products:", error);
+      }
+
+      // Note: Orders will be loaded from individual collections as needed
+      setAllOrders([]);
+      
     } catch (error) {
       console.error("❌ Error loading admin data:", error);
       toast({
@@ -80,6 +90,265 @@ export default function AdminDashboard() {
     }
   };
 
+  const renderDashboardOverview = () => {
+    const approvedMerchants = allMerchants.filter(m => m.approved);
+    const suspendedUsers = allUsers.filter(u => (u as any).status === "suspended");
+    const totalCustomers = allUsers.filter(u => u.role === "customer");
+
+    return (
+      <div className="space-y-6">
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{allUsers.length}</div>
+              <p className="text-xs text-muted-foreground">
+                {totalCustomers.length} customers, {suspendedUsers.length} suspended
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Merchants</CardTitle>
+              <Store className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{approvedMerchants.length}</div>
+              <p className="text-xs text-muted-foreground">
+                {pendingMerchants.length} pending approval
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Products</CardTitle>
+              <Package className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{allProducts.length}</div>
+              <p className="text-xs text-muted-foreground">
+                Active products
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Orders</CardTitle>
+              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{allOrders.length}</div>
+              <p className="text-xs text-muted-foreground">
+                Total orders
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Recent Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Pending Merchant Applications</CardTitle>
+              <CardDescription>
+                {pendingMerchants.length} merchants awaiting approval
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {pendingMerchants.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No pending applications
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {pendingMerchants.slice(0, 3).map((merchant) => (
+                    <div key={merchant.uid} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div>
+                        <p className="font-medium">{merchant.businessName}</p>
+                        <p className="text-sm text-muted-foreground">{merchant.email}</p>
+                      </div>
+                      <Badge variant="secondary">Pending</Badge>
+                    </div>
+                  ))}
+                  {pendingMerchants.length > 3 && (
+                    <Link href="/admin/merchants">
+                      <Button variant="outline" className="w-full">
+                        View All {pendingMerchants.length} Applications
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent Orders</CardTitle>
+              <CardDescription>
+                Latest {allOrders.length} customer orders
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {allOrders.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No recent orders
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {allOrders.slice(0, 5).map((order) => (
+                    <div key={order.id} className="flex items-center justify-between p-3 rounded-lg border">
+                      <div>
+                        <p className="font-medium">Order #{order.id?.slice(-8)}</p>
+                        <p className="text-sm text-muted-foreground">₦{order.totalAmount}</p>
+                      </div>
+                      <Badge variant={order.orderStatus === 'delivered' ? 'default' : 'secondary'}>
+                        {order.orderStatus}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  };
+
+  const renderMainContent = () => {
+    switch (activeSection) {
+      case 'dashboard':
+        return renderDashboardOverview();
+      case 'users':
+        return (
+          <UsersManagement 
+            users={allUsers}
+            onUpdate={loadAllData}
+            currentAdminUid={user?.uid || ""}
+          />
+        );
+      case 'merchants':
+        return (
+          <MerchantsManagement 
+            merchants={allMerchants}
+            pendingMerchants={pendingMerchants}
+            onUpdate={loadAllData}
+            currentAdminUid={user?.uid || ""}
+          />
+        );
+      case 'categories':
+      case 'products':
+        return <PlatformControls />;
+      case 'wallets':
+        return <PlatformWalletDashboard />;
+      case 'orders':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Order Management</CardTitle>
+              <CardDescription>Manage all customer orders</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {allOrders.map((order) => (
+                  <div key={order.id} className="flex items-center justify-between p-4 rounded-lg border">
+                    <div className="space-y-1">
+                      <p className="font-medium">Order #{order.id?.slice(-8)}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Customer: {order.shippingAddress?.firstName} {order.shippingAddress?.lastName}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Amount: ₦{order.totalAmount} • Items: {order.products?.length || 0}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={order.orderStatus === 'delivered' ? 'default' : 'secondary'}>
+                        {order.orderStatus}
+                      </Badge>
+                      <Button size="sm" variant="outline">
+                        View Details
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+                {allOrders.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No orders found
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case 'payments':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Payment Management</CardTitle>
+              <CardDescription>View and manage payment transactions</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Payment management functionality coming soon
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case 'transactions':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Transaction History</CardTitle>
+              <CardDescription>Complete transaction history from Firestore</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Transaction history functionality coming soon
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case 'disputes':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Dispute Management</CardTitle>
+              <CardDescription>Manage user and merchant complaints</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Dispute management functionality coming soon
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case 'reviews':
+        return (
+          <Card>
+            <CardHeader>
+              <CardTitle>Review Moderation</CardTitle>
+              <CardDescription>Moderate product reviews</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="text-center py-8 text-muted-foreground">
+                Review moderation functionality coming soon
+              </div>
+            </CardContent>
+          </Card>
+        );
+      default:
+        return renderDashboardOverview();
+    }
+  };
+
   if (loading || isLoadingData) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -87,14 +356,6 @@ export default function AdminDashboard() {
       </div>
     );
   }
-
-  if (!user || userProfile?.role !== "admin") {
-    return null;
-  }
-
-  const approvedMerchants = allMerchants.filter(m => m.approved);
-  const suspendedUsers = allUsers.filter(u => (u as any).status === "suspended");
-  const totalCustomers = allUsers.filter(u => u.role === "customer");
 
   return (
     <div className="min-h-screen bg-background">
@@ -134,145 +395,54 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Stats Overview */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{allUsers.length}</div>
-                <p className="text-xs text-muted-foreground">
-                  {totalCustomers.length} customers, {suspendedUsers.length} suspended
-                </p>
-              </CardContent>
-            </Card>
+          {/* Main Content Area */}
+          <div className="flex gap-6">
+            {/* Sidebar Navigation */}
+            <div className="w-64 flex-shrink-0">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Admin Navigation</CardTitle>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <nav className="space-y-1">
+                    {[
+                      { path: 'dashboard', label: 'Dashboard', icon: Home },
+                      { path: 'users', label: 'User Management', icon: Users },
+                      { path: 'merchants', label: 'Merchants', icon: Store },
+                      { path: 'categories', label: 'Categories', icon: Tags },
+                      { path: 'products', label: 'Products', icon: Package },
+                      { path: 'orders', label: 'Orders', icon: ShoppingCart },
+                      { path: 'payments', label: 'Payments', icon: CreditCard },
+                      { path: 'wallets', label: 'Wallets', icon: Wallet },
+                      { path: 'transactions', label: 'Transactions', icon: BarChart3 },
+                      { path: 'disputes', label: 'Disputes', icon: AlertTriangle },
+                      { path: 'reviews', label: 'Reviews', icon: Star },
+                    ].map((item) => {
+                      const Icon = item.icon;
+                      const isActive = activeSection === item.path;
+                      return (
+                        <Link key={item.path} href={`/admin/${item.path}`}>
+                          <a className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover-elevate ${
+                            isActive 
+                              ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                              : 'text-muted-foreground hover:text-foreground hover:bg-accent'
+                          }`} data-testid={`nav-${item.path}`}>
+                            <Icon className="w-5 h-5" />
+                            <span className="font-medium">{item.label}</span>
+                          </a>
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </CardContent>
+              </Card>
+            </div>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Applications</CardTitle>
-                <Clock className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-orange-600">{pendingMerchants.length}</div>
-                <p className="text-xs text-muted-foreground">Merchant applications</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Active Merchants</CardTitle>
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{approvedMerchants.length}</div>
-                <p className="text-xs text-muted-foreground">Approved and active</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Platform Health</CardTitle>
-                <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">Good</div>
-                <p className="text-xs text-muted-foreground">All systems operational</p>
-              </CardContent>
-            </Card>
+            {/* Main Content */}
+            <div className="flex-1 space-y-6">
+              {renderMainContent()}
+            </div>
           </div>
-
-          {/* Main Admin Interface */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5">
-              <TabsTrigger value="overview" className="flex items-center gap-2">
-                <Shield className="w-4 h-4" />
-                Overview
-              </TabsTrigger>
-              <TabsTrigger value="users" className="flex items-center gap-2">
-                <Users className="w-4 h-4" />
-                Users
-              </TabsTrigger>
-              <TabsTrigger value="merchants" className="flex items-center gap-2">
-                <Store className="w-4 h-4" />
-                Merchants
-              </TabsTrigger>
-              <TabsTrigger value="platform" className="flex items-center gap-2">
-                <Settings className="w-4 h-4" />
-                Platform
-              </TabsTrigger>
-              <TabsTrigger value="wallet" className="flex items-center gap-2" data-testid="tab-wallet">
-                <Settings className="w-4 h-4" />
-                Wallet
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="overview" className="space-y-6">
-              <div>
-                <h2 className="text-2xl font-semibold text-foreground mb-4">
-                  Pending Merchant Applications ({pendingMerchants.length})
-                </h2>
-                
-                {pendingMerchants.length === 0 ? (
-                  <Card>
-                    <CardContent className="py-8">
-                      <div className="text-center text-muted-foreground">
-                        <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                        <p>No pending merchant applications at this time.</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {pendingMerchants.slice(0, 4).map((merchant) => (
-                      <MerchantApprovalCard
-                        key={merchant.uid}
-                        merchant={merchant}
-                        onUpdate={loadAllData}
-                      />
-                    ))}
-                  </div>
-                )}
-                
-                {pendingMerchants.length > 4 && (
-                  <div className="mt-4 text-center">
-                    <Button 
-                      onClick={() => setActiveTab("merchants")}
-                      variant="outline"
-                    >
-                      View All {pendingMerchants.length} Applications
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="users">
-              <UsersManagement 
-                users={allUsers}
-                onUpdate={loadAllData}
-                currentAdminUid={user?.uid || ""}
-              />
-            </TabsContent>
-
-            <TabsContent value="merchants">
-              <MerchantsManagement 
-                merchants={allMerchants}
-                pendingMerchants={pendingMerchants}
-                onUpdate={loadAllData}
-                currentAdminUid={user?.uid || ""}
-              />
-            </TabsContent>
-
-            <TabsContent value="platform">
-              <PlatformControls />
-            </TabsContent>
-            
-            <TabsContent value="wallet" data-testid="content-wallet">
-              <PlatformWalletDashboard />
-            </TabsContent>
-          </Tabs>
         </div>
       </div>
     </div>
