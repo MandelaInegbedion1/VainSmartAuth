@@ -78,7 +78,6 @@ export default function Checkout() {
     address: "",
     city: "",
     state: "",
-    postalCode: "",
     country: "Nigeria"
   });
 
@@ -670,15 +669,6 @@ export default function Checkout() {
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
-                    <div>
-                      <Label htmlFor="postalCode">Postal Code</Label>
-                      <Input
-                        id="postalCode"
-                        value={shippingInfo.postalCode}
-                        onChange={(e) => handleInputChange('postalCode', e.target.value)}
-                        data-testid="input-postal-code"
-                      />
                     </div>
                   </div>
                 </CardContent>
