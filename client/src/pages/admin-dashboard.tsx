@@ -26,6 +26,7 @@ import CategoriesManagement from "@/components/admin/categories-management";
 import OrdersManagement from "@/components/admin/orders-management";
 import WalletsManagement from "@/components/admin/wallets-management";
 import DisputesReviewsManagement from "@/components/admin/disputes-reviews-management";
+import ProductsManagement from "@/components/admin/products-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
 
 export default function AdminDashboard() {
@@ -252,7 +253,7 @@ export default function AdminDashboard() {
       case 'categories':
         return <CategoriesManagement />;
       case 'products':
-        return <PlatformControls />;
+        return <ProductsManagement />;
       case 'wallets':
         return <PlatformWalletDashboard />;
       case 'orders':
