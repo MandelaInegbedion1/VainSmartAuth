@@ -707,6 +707,113 @@ export const updatePaymentStatus = async (orderId: string, status: "pending" | "
   await updateDoc(docRef, updateData);
 };
 
+// ============ DUMMY PRODUCT CLEANUP ============
+
+/**
+ * Identify dummy/placeholder products based on image URLs
+ */
+export const identifyDummyProducts = async (): Promise<Product[]> => {
+  console.log("🔍 Identifying dummy/placeholder products...");
+  
+  try {
+    const q = query(collection(db, PRODUCTS_COLLECTION));
+    const querySnapshot = await getDocs(q);
+    
+    const dummyProducts = querySnapshot.docs
+      .map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      } as Product))
+      .filter(product => {
+        // Check for placeholder images or common dummy product patterns
+        const hasPlaceholderImage = product.images?.some(img => 
+          img.includes('via.placeholder.com') ||
+          img.includes('placeholder') ||
+          img.includes('unsplash.com') && img.includes('w=400')
+        );
+        
+        const hasPlaceholderImageUrl = product.imageUrl?.includes('via.placeholder.com') || 
+                                      product.imageUrl?.includes('placeholder');
+        
+        const isDummyName = product.name?.toLowerCase().includes('beauty product') ||
+                           product.name?.toLowerCase().includes('sample') ||
+                           product.name?.toLowerCase().includes('dummy') ||
+                           product.name?.toLowerCase().includes('test product');
+        
+        return hasPlaceholderImage || hasPlaceholderImageUrl || isDummyName;
+      });
+    
+    console.log(`🔍 Found ${dummyProducts.length} dummy products`);
+    return dummyProducts;
+  } catch (error) {
+    console.error("❌ Error identifying dummy products:", error);
+    throw error;
+  }
+};
+
+/**
+ * Remove all dummy/placeholder products from the database
+ */
+export const removeDummyProducts = async (): Promise<{ removed: number; errors: string[] }> => {
+  console.log("🗑️ Starting dummy product cleanup...");
+  
+  try {
+    const dummyProducts = await identifyDummyProducts();
+    const batch = writeBatch(db);
+    const errors: string[] = [];
+    let successCount = 0;
+    
+    console.log(`🗑️ Preparing to remove ${dummyProducts.length} dummy products...`);
+    
+    for (const product of dummyProducts) {
+      try {
+        const docRef = doc(db, PRODUCTS_COLLECTION, product.id);
+        batch.delete(docRef);
+        successCount++;
+        console.log(`📝 Queued for deletion: ${product.name} (${product.id})`);
+      } catch (error) {
+        const errorMsg = `Failed to queue ${product.id} for deletion: ${error}`;
+        errors.push(errorMsg);
+        console.error(`❌ ${errorMsg}`);
+      }
+    }
+    
+    if (successCount > 0) {
+      console.log(`💾 Committing batch deletion of ${successCount} products...`);
+      await batch.commit();
+      console.log(`✅ Successfully removed ${successCount} dummy products`);
+    }
+    
+    return { removed: successCount, errors };
+  } catch (error) {
+    console.error("❌ Error in dummy product cleanup:", error);
+    throw error;
+  }
+};
+
+/**
+ * Get all products (admin only) - includes deleted and dummy products
+ */
+export const getAllProductsAdmin = async (): Promise<Product[]> => {
+  console.log("🔍 Loading all products (admin access)...");
+  
+  try {
+    const q = query(collection(db, PRODUCTS_COLLECTION));
+    const querySnapshot = await getDocs(q);
+    
+    const products = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Product));
+    
+    console.log("📊 All products loaded (admin):", products.length);
+    return products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  } catch (error) {
+    console.error("❌ Error loading all products (admin):", error);
+    return [];
+  }
+};
+
 // Clear user's cart after successful order creation
 export const clearUserCart = async (userId: string): Promise<void> => {
   const q = query(
