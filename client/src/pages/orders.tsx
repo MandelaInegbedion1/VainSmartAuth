@@ -1,41 +1,13 @@
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Package, ArrowLeft, Calendar, DollarSign } from "lucide-react";
+import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-
-// Mock orders data - in a real app this would come from the database
-const mockOrders = [
-  {
-    id: "ORD-2024-001",
-    date: "2024-03-15",
-    status: "delivered",
-    total: 159.99,
-    items: [
-      { name: "Wireless Headphones", quantity: 1, price: 89.99 },
-      { name: "Phone Case", quantity: 2, price: 35.00 }
-    ]
-  },
-  {
-    id: "ORD-2024-002", 
-    date: "2024-03-10",
-    status: "shipped",
-    total: 45.50,
-    items: [
-      { name: "Bluetooth Speaker", quantity: 1, price: 45.50 }
-    ]
-  },
-  {
-    id: "ORD-2024-003",
-    date: "2024-03-08", 
-    status: "processing",
-    total: 299.99,
-    items: [
-      { name: "Smart Watch", quantity: 1, price: 299.99 }
-    ]
-  }
-];
+import { useToast } from "@/hooks/use-toast";
+import { getOrdersByUser } from "@/lib/firestore-products";
+import type { Order } from "@shared/schema";
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -67,8 +39,54 @@ const getStatusColor = (status: string) => {
   }
 };
 
+// Helper function to format currency
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    minimumFractionDigits: 0,
+  }).format(amount);
+};
+
+// Helper function to format date
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+};
+
 export default function Orders() {
   const { user } = useAuth();
+  const { toast } = useToast();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    if (user?.uid) {
+      loadUserOrders();
+    }
+  }, [user?.uid]);
+
+  const loadUserOrders = async () => {
+    if (!user?.uid) return;
+    
+    setIsLoading(true);
+    try {
+      const userOrders = await getOrdersByUser(user.uid);
+      setOrders(userOrders);
+    } catch (error) {
+      console.error("Error loading orders:", error);
+      toast({
+        title: "Error loading orders",
+        description: "There was an error loading your orders. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   if (!user) {
     return (
@@ -78,7 +96,36 @@ export default function Orders() {
     );
   }
 
-  if (mockOrders.length === 0) {
+  if (isLoading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center gap-4 mb-6">
+          <Link href="/">
+            <Button variant="ghost" size="sm" data-testid="button-back-home">
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              Back to Shop
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
+            <p className="text-muted-foreground mt-1">Loading your order history...</p>
+          </div>
+        </div>
+        <div className="space-y-4">
+          {[1, 2, 3].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-6">
+                <div className="h-4 bg-muted rounded w-1/4 mb-2"></div>
+                <div className="h-4 bg-muted rounded w-1/2"></div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center gap-4 mb-6">
@@ -124,70 +171,113 @@ export default function Orders() {
         <div>
           <h1 className="text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
           <p className="text-muted-foreground mt-1">
-            {mockOrders.length} {mockOrders.length === 1 ? 'order' : 'orders'} placed
+            {orders.length} {orders.length === 1 ? 'order' : 'orders'} placed
           </p>
         </div>
       </div>
 
       <div className="space-y-6">
-        {mockOrders.map((order) => (
+        {orders.map((order) => (
           <Card key={order.id} className="hover-elevate" data-testid={`card-order-${order.id}`}>
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
                   <Package className="w-5 h-5" />
-                  Order {order.id}
+                  Order #{order.id.slice(-8).toUpperCase()}
                 </CardTitle>
-                <Badge 
-                  variant={getStatusVariant(order.status)}
-                  data-testid={`badge-status-${order.id}`}
-                >
-                  {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge 
+                    variant={getStatusVariant(order.orderStatus)}
+                    data-testid={`badge-order-status-${order.id}`}
+                  >
+                    {order.orderStatus.charAt(0).toUpperCase() + order.orderStatus.slice(1)}
+                  </Badge>
+                  <Badge 
+                    variant={order.paymentStatus === 'paid' ? 'default' : 'secondary'} 
+                    data-testid={`badge-payment-status-${order.id}`}
+                  >
+                    {order.paymentStatus}
+                  </Badge>
+                </div>
               </div>
               <div className="flex items-center gap-6 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
-                  {new Date(order.date).toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long", 
-                    day: "numeric"
-                  })}
+                  {formatDate(order.createdAt)}
                 </div>
                 <div className="flex items-center gap-1">
                   <DollarSign className="w-4 h-4" />
-                  Total: ${order.total.toFixed(2)}
+                  Total: {formatCurrency(order.totalAmount)}
                 </div>
               </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
                 <h4 className="font-medium text-sm text-muted-foreground mb-2">Items Ordered:</h4>
-                {order.items.map((item, index) => (
+                {order.products.map((item, index) => (
                   <div 
                     key={index} 
                     className="flex items-center justify-between py-2 border-b last:border-b-0"
                     data-testid={`item-${order.id}-${index}`}
                   >
-                    <div>
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                    <div className="flex items-center gap-3">
+                      {item.imageUrl && (
+                        <img 
+                          src={item.imageUrl} 
+                          alt={item.productName}
+                          className="w-12 h-12 rounded-md object-cover"
+                        />
+                      )}
+                      <div>
+                        <p className="font-medium">{item.productName}</p>
+                        <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
+                      </div>
                     </div>
-                    <p className="font-medium">${item.price.toFixed(2)}</p>
+                    <p className="font-medium">{formatCurrency(item.price * item.quantity)}</p>
                   </div>
                 ))}
               </div>
               
-              <div className="flex justify-between items-center mt-4 pt-4 border-t">
-                <div className={`text-sm font-medium ${getStatusColor(order.status)}`}>
-                  {order.status === "delivered" && "✓ Delivered"}
-                  {order.status === "shipped" && "🚚 Shipped"}
-                  {order.status === "processing" && "⏳ Processing"}
-                  {order.status === "cancelled" && "❌ Cancelled"}
+              <div className="bg-muted/50 p-4 rounded-lg mt-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Shipping Address:</p>
+                    <p className="font-medium">
+                      {order.shippingAddress.firstName} {order.shippingAddress.lastName}
+                    </p>
+                    <p>{order.shippingAddress.address}</p>
+                    <p>{order.shippingAddress.city}, {order.shippingAddress.country}</p>
+                    <p>{order.shippingAddress.phone}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Payment Details:</p>
+                    <p className="font-medium">Status: {order.paymentStatus}</p>
+                    {order.paymentReference && (
+                      <p className="text-xs text-muted-foreground">
+                        Ref: {order.paymentReference}
+                      </p>
+                    )}
+                    {order.notes && (
+                      <div className="mt-2">
+                        <p className="text-muted-foreground">Notes:</p>
+                        <p className="text-sm">{order.notes}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
+              </div>
+              
+              <div className="flex gap-3 mt-6">
                 <Button variant="outline" size="sm" data-testid={`button-view-order-${order.id}`}>
+                  <Eye className="w-4 h-4 mr-1" />
                   View Details
                 </Button>
+                {(order.orderStatus === "shipped" || order.orderStatus === "processing") && (
+                  <Button variant="outline" size="sm" data-testid={`button-track-order-${order.id}`}>
+                    <Truck className="w-4 h-4 mr-1" />
+                    Track Package
+                  </Button>
+                )}
               </div>
             </CardContent>
           </Card>
