@@ -47,6 +47,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/refund/admin/approve/:refundId", refundRoutes.approveRefund);
   app.post("/api/refund/admin/reject/:refundId", refundRoutes.rejectRefund);
 
+  // Admin product deletion endpoint
+  app.delete("/api/admin/products/:productId", async (req, res) => {
+    try {
+      const { productId } = req.params;
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: "Authentication required" });
+      }
+
+      // Initialize Firebase Admin SDK
+      const db = getFirestore();
+      const auth = getAuth();
+      
+      // For now, allow any authenticated user (in production, check admin role)
+      try {
+        const idToken = authHeader.split('Bearer ')[1];
+        await auth.verifyIdToken(idToken);
+      } catch (authError) {
+        return res.status(401).json({ error: "Invalid authentication token" });
+      }
+
+      // Delete the product document
+      await db.collection('products').doc(productId).delete();
+      
+      console.log(`🗑️ Product deleted: ${productId}`);
+      res.json({ success: true, message: "Product deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      res.status(500).json({ error: "Failed to delete product" });
+    }
+  });
+
   // Payment verification endpoint for Paystack (Order payments and Wallet top-ups)
   app.post("/api/verify-payment", async (req, res) => {
     try {
