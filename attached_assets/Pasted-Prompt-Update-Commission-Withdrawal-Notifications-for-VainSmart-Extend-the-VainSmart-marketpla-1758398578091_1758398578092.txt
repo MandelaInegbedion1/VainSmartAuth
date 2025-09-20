@@ -1,0 +1,145 @@
+Prompt Update — Commission, Withdrawal & Notifications for VainSmart
+
+Extend the VainSmart marketplace with commission logic, withdrawal requests, and notifications.
+
+🔑 Commission Rules
+
+Platform commission = 10% (configurable).
+
+Commission applies per merchant subtotal.
+
+Example: If a customer buys from 2 merchants → split commission per merchant.
+
+Firestore orders stores:
+
+grossTotal → total order value.
+
+merchantEarnings → after commission.
+
+platformEarnings → 10% commission.
+
+🛒 Checkout Flow (Wallet Required)
+
+Customers must top up wallet using Paystack/Flutterwave.
+
+At checkout:
+
+Deduct from customer wallet.
+
+Split into:
+
+Merchant wallet (after commission).
+
+Platform wallet (commission).
+
+Save in Firestore /transactions.
+
+📦 Firestore orders Collection
+
+Fields:
+
+orderId
+
+customerId
+
+merchantId(s)
+
+products (array with qty, price, subtotal)
+
+grossTotal
+
+commissionRate (default 10%)
+
+merchantEarnings
+
+platformEarnings
+
+paymentStatus (paid, pending, failed)
+
+orderStatus (pending, confirmed, shipped, delivered, cancelled)
+
+createdAt, updatedAt
+
+💰 Firestore wallets Collection
+
+Each wallet entry:
+
+walletId
+
+userId (or platform for platform wallet)
+
+role: "customer" | "merchant" | "platform"
+
+balance
+
+Operations:
+
+Customer: Top up → checkout deduction.
+
+Merchant: Receives balance after commission.
+
+Platform: Receives 10% commission per order.
+
+🏦 Withdrawal Requests
+
+Collection: /withdrawalRequests
+
+Fields:
+
+requestId
+
+merchantId
+
+amount
+
+bankDetails (from merchant registration)
+
+status: pending | approved | rejected
+
+createdAt, updatedAt
+
+Flow:
+
+Merchant → Request Withdrawal from dashboard.
+
+Firestore entry created.
+
+Admin → Approve/Reject request in /admin.
+
+If approved: deduct from merchant wallet, mark approved.
+
+If rejected: keep funds, mark rejected.
+
+🔔 Notifications
+
+Use Firebase Cloud Messaging (FCM) + Firestore /notifications collection.
+
+On merchant withdrawal request status change:
+
+Send Email (via Firebase Extensions or Nodemailer).
+
+Send In-App Notification (read from /notifications).
+
+Optionally, send SMS if phone available.
+
+Notification example:
+
+Approved: “Your withdrawal request of ₦150,000 has been approved and will be processed shortly.”
+
+Rejected: “Your withdrawal request was rejected. Reason: insufficient balance.”
+
+🔐 Admin Panel Updates
+
+Approve/reject merchant withdrawals.
+
+View platform commission wallet balance.
+
+View & send notifications to merchants/customers.
+
+Export sales/commission reports.
+
+⚡ Instruction for Replit AI:
+Implement this commission + withdrawal + notifications system with Firestore.
+Wallets must update atomically (no double spending).
+Admins only can approve withdrawals.
+Merchants get notified via Email + In-App + (optional SMS).

@@ -198,8 +198,13 @@ export const orderSchema = z.object({
     quantity: z.number().int().positive(),
     price: z.number().positive(),
     imageUrl: z.string().url().optional(),
+    subtotal: z.number().positive(), // Product subtotal (price * quantity)
   })),
-  totalAmount: z.number().positive("Total amount must be positive"),
+  totalAmount: z.number().positive("Total amount must be positive"), // Backward compatibility
+  grossTotal: z.number().positive("Gross total must be positive"), // Total order value before commission
+  merchantEarnings: z.number().positive("Merchant earnings must be positive"), // Amount after commission deduction
+  platformEarnings: z.number().min(0, "Platform earnings cannot be negative"), // Commission amount
+  commissionRate: z.number().min(0).max(1).default(0.10), // Commission rate (default 10%)
   paymentStatus: z.enum(["pending", "paid", "failed", "refunded"]).default("pending"),
   orderStatus: z.enum(["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"]).default("pending"),
   paymentReference: z.string().optional(), // Paystack payment reference
@@ -327,6 +332,62 @@ export const insertTransactionSchema = transactionSchema.omit({
   updatedAt: true,
 });
 
+// Withdrawal Requests schema for Firestore
+export const withdrawalRequestSchema = z.object({
+  id: z.string(), // Firestore document ID (requestId)
+  merchantId: z.string().min(1, "Merchant ID is required"),
+  amount: z.number().int().positive("Amount must be positive"), // Amount in minor units (kobo for NGN)
+  currency: z.string().default("NGN"),
+  bankDetails: z.object({
+    bankName: z.string().min(1, "Bank name is required"),
+    accountNumber: z.string().min(1, "Account number is required"),
+    accountName: z.string().min(1, "Account name is required"),
+  }),
+  status: z.enum(["pending", "approved", "rejected", "processing", "completed"]).default("pending"),
+  requestedAt: z.string(), // ISO date string
+  processedAt: z.string().optional(), // ISO date string when approved/rejected
+  processedBy: z.string().optional(), // Admin UID who processed the request
+  rejectionReason: z.string().optional(), // Reason for rejection if rejected
+  transactionReference: z.string().optional(), // Payment reference when completed
+  notes: z.string().optional(),
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string().optional(), // ISO date string
+});
+
+// Notifications schema for Firestore
+export const notificationSchema = z.object({
+  id: z.string(), // Firestore document ID
+  userId: z.string().min(1, "User ID is required"), // Recipient user ID
+  type: z.enum(["withdrawal_approved", "withdrawal_rejected", "order_status", "payment", "system", "marketing"]),
+  title: z.string().min(1, "Title is required"),
+  message: z.string().min(1, "Message is required"),
+  data: z.record(z.any()).optional(), // Additional notification data
+  read: z.boolean().default(false),
+  emailSent: z.boolean().default(false),
+  smsSent: z.boolean().default(false),
+  pushSent: z.boolean().default(false),
+  priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
+  expiresAt: z.string().optional(), // ISO date string for auto-cleanup
+  createdAt: z.string(), // ISO date string
+  readAt: z.string().optional(), // ISO date string when read
+});
+
+// Insert schemas for new entities
+export const insertWithdrawalRequestSchema = withdrawalRequestSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  requestedAt: true,
+  processedAt: true,
+  processedBy: true,
+});
+
+export const insertNotificationSchema = notificationSchema.omit({
+  id: true,
+  createdAt: true,
+  readAt: true,
+});
+
 // Types
 export type Category = z.infer<typeof categorySchema>;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
@@ -344,4 +405,8 @@ export type Wallet = z.infer<typeof walletSchema>;
 export type InsertWallet = z.infer<typeof insertWalletSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
 export type InsertTransaction = z.infer<typeof insertTransactionSchema>;
+export type WithdrawalRequest = z.infer<typeof withdrawalRequestSchema>;
+export type InsertWithdrawalRequest = z.infer<typeof insertWithdrawalRequestSchema>;
+export type Notification = z.infer<typeof notificationSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type ProductCategory = typeof categories[number];
