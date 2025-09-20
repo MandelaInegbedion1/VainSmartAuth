@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { ObjectStorageService } from "./objectStorage";
 import { storage } from "./storage";
 import { walletRouter } from "./wallet-routes";
+import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Object storage routes for file uploads
@@ -46,15 +48,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "Authentication required" });
       }
 
-      // Import Firebase Admin SDK
-      const admin = require('firebase-admin');
-      const db = admin.firestore();
+      // Initialize Firebase Admin SDK instances
+      const db = getFirestore();
+      const auth = getAuth();
       
       // Verify Firebase ID token
       let authenticatedUserId: string;
       try {
         const idToken = authHeader.split('Bearer ')[1];
-        const decodedToken = await admin.auth().verifyIdToken(idToken);
+        const decodedToken = await auth.verifyIdToken(idToken);
         authenticatedUserId = decodedToken.uid;
       } catch (authError) {
         return res.status(401).json({ error: "Invalid authentication token" });
