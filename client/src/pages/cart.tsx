@@ -169,7 +169,7 @@ export default function Cart() {
 
                         <div className="flex items-center gap-2">
                           <Button
-                            variant="outline"
+                            variant="default"
                             size="sm"
                             onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
                             disabled={item.quantity <= 1 || updatingItems.has(item.id)}
@@ -183,7 +183,7 @@ export default function Cart() {
                           </span>
                           
                           <Button
-                            variant="outline"
+                            variant="default"
                             size="sm"
                             onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
                             disabled={updatingItems.has(item.id)}
@@ -194,7 +194,7 @@ export default function Cart() {
                         </div>
 
                         <Button
-                          variant="outline"
+                          variant="default"
                           size="sm"
                           onClick={() => handleRemoveItem(item.id)}
                           data-testid={`button-remove-${item.id}`}
