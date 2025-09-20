@@ -137,8 +137,19 @@ export default function Cart() {
                   <CardContent className="space-y-6">
                     {cartItems.map((item) => (
                       <div key={item.id} className="flex items-center gap-4 p-4 border rounded-lg bg-white shadow-sm">
-                        <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                          <ShoppingBag className="w-8 h-8 text-foreground" />
+                        <div className="w-20 h-20 bg-muted rounded-lg flex items-center justify-center flex-shrink-0 overflow-hidden">
+                          {item.product?.imageUrl ? (
+                            <img
+                              src={item.product.imageUrl}
+                              alt={item.product.name || 'Product'}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                              }}
+                            />
+                          ) : null}
+                          <ShoppingBag className={`w-8 h-8 text-foreground ${item.product?.imageUrl ? 'hidden' : ''}`} />
                         </div>
                         
                         <div className="flex-grow min-w-0">
@@ -151,7 +162,7 @@ export default function Cart() {
                           <div className="flex items-center mt-2">
                             <span className="text-lg font-bold text-primary">₦{(item.product?.price || 0).toLocaleString()}</span>
                             <Badge variant="secondary" className="ml-2">
-                              {item.product?.stock > 0 ? 'In Stock' : 'Out of Stock'}
+                              {(item.product?.stock || 0) > 0 ? 'In Stock' : 'Out of Stock'}
                             </Badge>
                           </div>
                         </div>
@@ -214,11 +225,6 @@ export default function Cart() {
                           {shipping === 0 ? "FREE" : `₦${shipping.toLocaleString()}`}
                         </span>
                       </div>
-                      {shipping === 0 && (
-                        <p className="text-sm text-green-600">
-                          🎉 You qualify for free shipping!
-                        </p>
-                      )}
                     </div>
                     
                     <Separator />
