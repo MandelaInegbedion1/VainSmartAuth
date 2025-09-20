@@ -296,7 +296,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
     where("deleted", "==", false),
-    where("approved", "==", true)
+    where("status", "==", "active")
   );
 
   if (categoryId && categoryId !== "all") {
@@ -305,7 +305,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
       collection(db, PRODUCTS_COLLECTION),
       where("country", "==", country),
       where("deleted", "==", false),
-      where("approved", "==", true),
+      where("status", "==", "active"),
       where("categoryId", "==", categoryId)
     );
   }
@@ -365,7 +365,7 @@ export const getFeaturedProductsByCountry = async (country: string, limitCount: 
   const q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
-    where("approved", "==", true),
+    where("status", "==", "active"),
     where("deleted", "==", false),
     where("isFeatured", "==", true)
   );
@@ -403,7 +403,8 @@ export const getProductsByCategoryAndCountry = async (categoryId: string, countr
     collection(db, PRODUCTS_COLLECTION),
     where("categoryId", "==", categoryId),
     where("country", "==", country),
-    where("deleted", "==", false)
+    where("deleted", "==", false),
+    where("status", "==", "active")
   );
 
   const querySnapshot = await getDocs(q);
