@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom radio button styling for green selection */
+.radio-green[type="radio"] {
+  accent-color: #22c55e;
+  width: 1rem;
+  height: 1rem;
+}
+
+.radio-green[type="radio"]:checked {
+  background-color: #22c55e;
+  border-color: #22c55e;
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .20);

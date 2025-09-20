@@ -620,7 +620,7 @@ export default function Checkout() {
                         value="wallet"
                         checked={paymentMethod === "wallet"}
                         onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="w-4 h-4 text-primary border-gray-300 focus:ring-primary focus:ring-2 accent-primary"
+                        className="radio-green border-gray-300 focus:ring-green-500 focus:ring-2"
                         data-testid="radio-wallet"
                         disabled={!wallet || wallet.balance < total}
                       />
