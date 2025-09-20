@@ -61,26 +61,29 @@ const setLocalStorageWishlist = (items: Array<{productId: string}>) => {
 
 const loadLocalStorageWishlistWithProducts = async (): Promise<WishlistItemWithProduct[]> => {
   const localWishlist = getLocalStorageWishlist();
-  const wishlistItems: WishlistItemWithProduct[] = [];
   
-  for (const item of localWishlist) {
+  // Load product data in parallel
+  const productPromises = localWishlist.map(async (item) => {
     try {
       const product = await getProduct(item.productId);
       if (product) {
-        wishlistItems.push({
+        return {
           id: `local-${item.productId}`, // Temporary ID for localStorage items
           productId: item.productId,
           userId: 'guest',
           createdAt: new Date().toISOString(),
           product
-        });
+        };
       }
+      return null;
     } catch (error) {
       console.error(`Failed to load product ${item.productId}:`, error);
+      return null;
     }
-  }
+  });
   
-  return wishlistItems;
+  const results = await Promise.all(productPromises);
+  return results.filter(item => item !== null) as WishlistItemWithProduct[];
 };
 
 export const WishlistProvider = ({ children }: WishlistProviderProps) => {
@@ -98,19 +101,21 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
           // Load from Firestore for registered users
           const items = await getWishlistItems(user.uid);
           
-          // Hydrate each item with full product details
-          const hydratedItems: WishlistItemWithProduct[] = [];
-          for (const item of items) {
+          // Hydrate each item with full product details in parallel
+          const productPromises = items.map(async (item) => {
             try {
               const product = await getProduct(item.productId);
               if (product) {
-                hydratedItems.push({ ...item, product });
+                return { ...item, product };
               }
+              return { ...item, product: undefined };
             } catch (error) {
               console.error(`Failed to load product ${item.productId}:`, error);
-              hydratedItems.push({ ...item, product: undefined });
+              return { ...item, product: undefined };
             }
-          }
+          });
+          
+          const hydratedItems = await Promise.all(productPromises);
           setWishlistItems(hydratedItems);
           
           // Migrate any localStorage wishlist items to Firestore
@@ -121,20 +126,22 @@ export const WishlistProvider = ({ children }: WishlistProviderProps) => {
             }
             // Clear localStorage after migration
             localStorage.removeItem('wishlist');
-            // Reload wishlist items and hydrate with product details
+            // Reload wishlist items and hydrate with product details in parallel
             const updatedItems = await getWishlistItems(user.uid);
-            const hydratedUpdatedItems: WishlistItemWithProduct[] = [];
-            for (const item of updatedItems) {
+            const migrationProductPromises = updatedItems.map(async (item) => {
               try {
                 const product = await getProduct(item.productId);
                 if (product) {
-                  hydratedUpdatedItems.push({ ...item, product });
+                  return { ...item, product };
                 }
+                return { ...item, product: undefined };
               } catch (error) {
                 console.error(`Failed to load product ${item.productId}:`, error);
-                hydratedUpdatedItems.push({ ...item, product: undefined });
+                return { ...item, product: undefined };
               }
-            }
+            });
+            
+            const hydratedUpdatedItems = await Promise.all(migrationProductPromises);
             setWishlistItems(hydratedUpdatedItems);
           }
         } else {

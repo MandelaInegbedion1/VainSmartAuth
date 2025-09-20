@@ -77,13 +77,13 @@ const setLocalStorageCart = (items: Array<{productId: string, quantity: number}>
 
 const loadLocalStorageCartWithProducts = async (): Promise<CartItemWithProduct[]> => {
   const localCart = getLocalStorageCart();
-  const cartItems: CartItemWithProduct[] = [];
   
-  for (const item of localCart) {
+  // Load product data in parallel
+  const productPromises = localCart.map(async (item) => {
     try {
       const product = await getProduct(item.productId);
       if (product) {
-        cartItems.push({
+        return {
           id: `local-${item.productId}`, // Temporary ID for localStorage items
           productId: item.productId,
           quantity: item.quantity,
@@ -91,14 +91,17 @@ const loadLocalStorageCartWithProducts = async (): Promise<CartItemWithProduct[]
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
           product
-        });
+        };
       }
+      return null;
     } catch (error) {
       console.error(`Failed to load product ${item.productId}:`, error);
+      return null;
     }
-  }
+  });
   
-  return cartItems;
+  const results = await Promise.all(productPromises);
+  return results.filter(item => item !== null) as CartItemWithProduct[];
 };
 
 export const CartProvider = ({ children }: CartProviderProps) => {
@@ -115,22 +118,26 @@ export const CartProvider = ({ children }: CartProviderProps) => {
         if (user) {
           // Load from Firestore for authenticated users
           const firestoreItems = await getCartItems(user.uid);
-          const cartItemsWithProducts: CartItemWithProduct[] = [];
           
-          // Load product data for each cart item
-          for (const item of firestoreItems) {
+          // Load product data for each cart item in parallel
+          const productPromises = firestoreItems.map(async (item) => {
             try {
               const product = await getProduct(item.productId);
               if (product) {
-                cartItemsWithProducts.push({
+                return {
                   ...item,
                   product
-                });
+                };
               }
+              return null;
             } catch (error) {
               console.error(`Failed to load product ${item.productId}:`, error);
+              return null;
             }
-          }
+          });
+          
+          const results = await Promise.all(productPromises);
+          const cartItemsWithProducts = results.filter(item => item !== null) as CartItemWithProduct[];
           
           setCartItems(cartItemsWithProducts);
           
@@ -144,21 +151,25 @@ export const CartProvider = ({ children }: CartProviderProps) => {
             localStorage.removeItem('cart');
             // Reload cart items
             const updatedItems = await getCartItems(user.uid);
-            const updatedCartItemsWithProducts: CartItemWithProduct[] = [];
             
-            for (const item of updatedItems) {
+            const migrationProductPromises = updatedItems.map(async (item) => {
               try {
                 const product = await getProduct(item.productId);
                 if (product) {
-                  updatedCartItemsWithProducts.push({
+                  return {
                     ...item,
                     product
-                  });
+                  };
                 }
+                return null;
               } catch (error) {
                 console.error(`Failed to load product ${item.productId}:`, error);
+                return null;
               }
-            }
+            });
+            
+            const migrationResults = await Promise.all(migrationProductPromises);
+            const updatedCartItemsWithProducts = migrationResults.filter(item => item !== null) as CartItemWithProduct[];
             setCartItems(updatedCartItemsWithProducts);
           }
         } else {
