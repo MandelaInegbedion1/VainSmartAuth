@@ -84,6 +84,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin cleanup endpoint - NUCLEAR OPTION
+  app.post("/api/admin/nuke-products", async (req, res) => {
+    try {
+      console.log("🚨 NUCLEAR CLEANUP: Removing ALL products from database...");
+      
+      // Import Firebase Admin SDK functions
+      const admin = require('firebase-admin');
+      const db = admin.firestore();
+      
+      // Get all products
+      const productsRef = db.collection('products');
+      const snapshot = await productsRef.get();
+      
+      console.log(`🗑️ Found ${snapshot.size} products to delete`);
+      
+      if (snapshot.size === 0) {
+        return res.json({ success: true, removed: 0, message: "No products found to delete" });
+      }
+      
+      // Delete in batches of 450 (Firestore limit is 500)
+      const BATCH_SIZE = 450;
+      let totalDeleted = 0;
+      const errors = [];
+      
+      for (let i = 0; i < snapshot.docs.length; i += BATCH_SIZE) {
+        const batch = db.batch();
+        const chunk = snapshot.docs.slice(i, i + BATCH_SIZE);
+        
+        console.log(`🗑️ Processing batch ${Math.floor(i/BATCH_SIZE) + 1} of ${Math.ceil(snapshot.docs.length/BATCH_SIZE)} (${chunk.length} products)`);
+        
+        chunk.forEach((doc: any) => {
+          batch.delete(doc.ref);
+        });
+        
+        try {
+          await batch.commit();
+          totalDeleted += chunk.length;
+          console.log(`✅ Batch ${Math.floor(i/BATCH_SIZE) + 1} deleted successfully (${chunk.length} products)`);
+          
+          // Small delay to avoid overwhelming Firestore
+          await new Promise(resolve => setTimeout(resolve, 100));
+        } catch (error: any) {
+          console.error(`❌ Error in batch ${Math.floor(i/BATCH_SIZE) + 1}:`, error);
+          errors.push(`Batch ${Math.floor(i/BATCH_SIZE) + 1}: ${error.message || error}`);
+        }
+      }
+      
+      console.log(`🎯 NUCLEAR CLEANUP COMPLETE: Deleted ${totalDeleted} products`);
+      
+      res.json({
+        success: true,
+        removed: totalDeleted,
+        errors: errors,
+        message: `Successfully nuked ${totalDeleted} products from the database`
+      });
+      
+    } catch (error: any) {
+      console.error("❌ NUCLEAR CLEANUP FAILED:", error);
+      res.status(500).json({
+        success: false,
+        error: error.message || error,
+        message: "Failed to execute nuclear cleanup"
+      });
+    }
+  });
+
   // put application routes here
   // prefix all routes with /api
 
