@@ -67,7 +67,7 @@ export default function Checkout() {
               <Button onClick={() => navigate("/login")} data-testid="button-sign-in">
                 Sign In to Checkout
               </Button>
-              <Button variant="outline" onClick={() => navigate("/")}>
+              <Button variant="default" onClick={() => navigate("/")}>
                 Continue Shopping
               </Button>
             </div>
@@ -182,6 +182,7 @@ export default function Checkout() {
               productName: item.product?.name || "",
               quantity: item.quantity,
               price: item.product?.price || 0,
+              subtotal: (item.product?.price || 0) * item.quantity,
               imageUrl: item.product?.imageUrl,
             })),
             totalAmount: merchantTotal,
@@ -337,6 +338,7 @@ export default function Checkout() {
               productName: item.product?.name || "",
               quantity: item.quantity,
               price: item.product?.price || 0,
+              subtotal: (item.product?.price || 0) * item.quantity,
               imageUrl: item.product?.imageUrl,
             })),
             totalAmount: merchantTotal, // Includes allocated shipping and tax
@@ -437,7 +439,7 @@ export default function Checkout() {
         <div className="max-w-6xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <Button variant="outline" size="sm" onClick={() => navigate("/cart")} data-testid="button-back-to-cart">
+            <Button variant="default" size="sm" onClick={() => navigate("/cart")} data-testid="button-back-to-cart">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Cart
             </Button>
@@ -462,7 +464,7 @@ export default function Checkout() {
                     {import.meta.env.DEV && (
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="default"
                         size="sm"
                         onClick={fillTestData}
                         className="text-xs"
