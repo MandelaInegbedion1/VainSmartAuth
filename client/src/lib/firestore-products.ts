@@ -622,18 +622,44 @@ export const fixCorruptedProduct = async (): Promise<void> => {
 
 export const createOrder = async (orderData: InsertOrder): Promise<string> => {
   console.log("🛒 Creating order:", orderData);
+  console.log("🛒 Order data structure check:", {
+    hasCustomerId: !!orderData.customerId,
+    hasMerchantId: !!orderData.merchantId,
+    hasProducts: !!orderData.products && orderData.products.length > 0,
+    totalAmount: orderData.totalAmount,
+    paymentStatus: orderData.paymentStatus
+  });
   
   try {
-    const docRef = await addDoc(collection(db, ORDERS_COLLECTION), {
+    const fullOrderData = {
       ...orderData,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
-    });
+    };
+    
+    console.log("🛒 Full order data to save:", fullOrderData);
+    
+    const docRef = await addDoc(collection(db, ORDERS_COLLECTION), fullOrderData);
     
     console.log("✅ Order created successfully with ID:", docRef.id);
+    console.log("✅ Order collection:", ORDERS_COLLECTION);
+    
+    // Verify the order was saved by reading it back
+    try {
+      const savedDoc = await getDoc(docRef);
+      if (savedDoc.exists()) {
+        console.log("✅ Order verification successful:", savedDoc.data());
+      } else {
+        console.error("❌ Order not found after creation!");
+      }
+    } catch (verifyError) {
+      console.error("❌ Error verifying order creation:", verifyError);
+    }
+    
     return docRef.id;
   } catch (error) {
     console.error("❌ Error creating order:", error);
+    console.error("❌ Error details:", (error as any)?.message, (error as any)?.code);
     throw error;
   }
 };

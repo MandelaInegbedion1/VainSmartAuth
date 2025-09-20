@@ -76,10 +76,12 @@ export default function Orders() {
     
     setIsLoading(true);
     try {
+      console.log("🔍 Loading orders for user:", user.uid);
       const userOrders = await getOrdersByUser(user.uid);
+      console.log("📦 Found orders:", userOrders.length, userOrders);
       setOrders(userOrders);
     } catch (error) {
-      console.error("Error loading orders:", error);
+      console.error("❌ Error loading orders:", error);
       toast({
         title: "Error loading orders",
         description: "There was an error loading your orders. Please try again.",
@@ -130,17 +132,28 @@ export default function Orders() {
   if (orders.length === 0) {
     return (
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-4 mb-6">
-          <Link href="/">
-            <Button variant="ghost" size="sm" data-testid="button-back-home">
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              Back to Shop
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
-            <p className="text-muted-foreground mt-1">Track your purchase history</p>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <Link href="/">
+              <Button variant="ghost" size="sm" data-testid="button-back-home">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                Back to Shop
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold text-foreground" data-testid="heading-orders">My Orders</h1>
+              <p className="text-muted-foreground mt-1">Track your purchase history</p>
+            </div>
           </div>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={loadUserOrders}
+            disabled={isLoading}
+            data-testid="button-refresh-orders"
+          >
+            {isLoading ? "Refreshing..." : "Refresh"}
+          </Button>
         </div>
 
         <Card className="max-w-md mx-auto text-center" data-testid="card-no-orders">
