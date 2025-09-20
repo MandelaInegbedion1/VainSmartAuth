@@ -144,8 +144,13 @@ export default function Orders() {
           }
         ],
         totalAmount: 10000,
+        grossTotal: 10000,
+        merchantEarnings: 9000, // 90% after 10% commission
+        platformEarnings: 1000, // 10% commission
+        commissionRate: 0.10,
         paymentStatus: "paid" as const,
         orderStatus: "processing" as const,
+        refundStatus: "none" as const,
         paymentReference: `test-${Date.now()}`,
         shippingAddress: {
           firstName: "Test",
