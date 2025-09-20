@@ -12,7 +12,7 @@ import {
 import type { Wallet, Transaction } from "@shared/schema";
 
 export function useWallet() {
-  const { user } = useAuth();
+  const { user, loading: authLoading, initialized } = useAuth();
   const queryClient = useQueryClient();
   
   // Get user's wallet
@@ -24,7 +24,7 @@ export function useWallet() {
   } = useQuery({
     queryKey: ['wallet', user?.uid],
     queryFn: () => user?.uid ? getWallet(user.uid) : null,
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && !authLoading && initialized,
   });
 
   // Create wallet mutation (server-side, secure)
@@ -49,7 +49,7 @@ export function useWallet() {
 }
 
 export function useTransactions() {
-  const { user } = useAuth();
+  const { user, loading: authLoading, initialized } = useAuth();
   const queryClient = useQueryClient();
 
   // Get user's transactions
@@ -61,7 +61,7 @@ export function useTransactions() {
   } = useQuery({
     queryKey: ['transactions', user?.uid],
     queryFn: () => user?.uid ? getTransactionsByUser(user.uid) : [],
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && !authLoading && initialized,
   });
 
   // P2P Transfer mutation
