@@ -10,47 +10,21 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { loadPaystackScript, initializeWalletTopUp, verifyWalletTopUpPayment, validateTopUpAmount, formatAmount } from '@/lib/paystack-utils';
-import { getWallet } from '@/lib/firestore-wallets';
-import type { Wallet as WalletType } from '@shared/schema';
+import { useWallet } from '@/hooks/use-wallet';
 
 export default function WalletTopUpPage() {
   const { user, loading: authLoading } = useAuth();
   const { toast } = useToast();
+  const { wallet, refetchWallet, isWalletLoading } = useWallet();
   
-  const [wallet, setWallet] = useState<WalletType | null>(null);
   const [amount, setAmount] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
-  const [walletLoading, setWalletLoading] = useState(true);
   const [paystackLoaded, setPaystackLoaded] = useState(false);
 
   // Quick amount buttons
   const quickAmounts = [1000, 2000, 5000, 10000, 20000, 50000];
 
-  // Load wallet data
-  useEffect(() => {
-    const fetchWallet = async () => {
-      if (!user) return;
-      
-      try {
-        setWalletLoading(true);
-        const userWallet = await getWallet(user.uid);
-        setWallet(userWallet);
-      } catch (error) {
-        console.error('❌ Error loading wallet:', error);
-        toast({
-          title: "Error loading wallet",
-          description: "Could not load your wallet information. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setWalletLoading(false);
-      }
-    };
-
-    if (user && !authLoading) {
-      fetchWallet();
-    }
-  }, [user, authLoading, toast]);
+  // Wallet data is now handled by useWallet hook
 
   // Load Paystack script
   useEffect(() => {
@@ -118,14 +92,8 @@ export default function WalletTopUpPage() {
               description: `₦${numAmount.toLocaleString()} has been added to your wallet.`,
             });
             
-            // Update wallet display
-            if (wallet) {
-              setWallet({
-                ...wallet,
-                balance: verification.newBalance || wallet.balance + (numAmount * 100),
-                lastUpdated: new Date().toISOString(),
-              });
-            }
+            // Refresh wallet data from server
+            await refetchWallet();
             
             // Clear form
             setAmount('');
@@ -157,7 +125,7 @@ export default function WalletTopUpPage() {
   };
 
   // Loading states
-  if (authLoading || walletLoading) {
+  if (authLoading || isWalletLoading) {
     return (
       <div className="min-h-screen bg-background">
         <div className="container mx-auto px-4 py-8">
