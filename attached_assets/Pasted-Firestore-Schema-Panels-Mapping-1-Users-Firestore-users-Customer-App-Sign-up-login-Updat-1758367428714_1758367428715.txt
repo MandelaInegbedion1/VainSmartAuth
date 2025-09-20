@@ -1,0 +1,225 @@
+Firestore Schema → Panels Mapping
+1. Users
+
+📌 Firestore: users
+
+Customer App
+
+Sign up/login.
+
+Update profile + delivery addresses.
+
+View order history.
+
+Manage wallet, cart, wishlist.
+
+Admin Panel
+
+View all users.
+
+Ban/suspend users (fraud cases).
+
+2. Merchants
+
+📌 Firestore: merchants
+
+Merchant Panel
+
+Register as merchant (with NIN or CAC).
+
+Upload business details.
+
+Track approval status (approved/rejected + reason).
+
+Admin Panel
+
+Review merchant applications.
+
+Approve/reject merchants.
+
+Suspend merchants if they misbehave.
+
+3. Products
+
+📌 Firestore: products
+
+Merchant Panel
+
+Add/edit/delete products.
+
+Manage stock.
+
+Mark products as “active/inactive”.
+
+Customer App
+
+Browse/search products.
+
+Add to cart/wishlist.
+
+Admin Panel
+
+Monitor all products.
+
+Remove fake or illegal products.
+
+4. Categories
+
+📌 Firestore: categories
+
+Admin Panel
+
+Create/manage categories.
+
+Merchant Panel
+
+Assign products to existing categories.
+
+Customer App
+
+Browse categories.
+
+5. Orders
+
+📌 Firestore: orders
+
+Customer App
+
+Place orders → checkout.
+
+Track delivery status.
+
+Merchant Panel
+
+View new orders for their products.
+
+Update order status (processing → shipped → delivered).
+
+Admin Panel
+
+Track ALL orders across merchants.
+
+Handle disputes.
+
+6. Payments
+
+📌 Firestore: payments
+
+Customer App
+
+Pay using Paystack.
+
+See payment status (pending, success, failed).
+
+Merchant Panel
+
+See which payments are linked to their orders.
+
+Admin Panel
+
+Monitor ALL transactions.
+
+Handle refunds.
+
+7. Wallets
+
+📌 Firestore: wallets
+
+Customer App
+
+Wallet for refunds, top-ups, P2P transfers.
+
+Merchant Panel
+
+Wallet for receiving payouts from orders.
+
+Admin Panel
+
+Platform wallet (commission).
+
+Adjust balances (if fraud detected).
+
+8. Transactions
+
+📌 Firestore: transactions
+
+Customer App & Merchant Panel
+
+View transaction history (debits/credits).
+
+Admin Panel
+
+Audit logs for disputes.
+
+9. Cart Items
+
+📌 Firestore: cart_items
+
+Customer App
+
+Add/remove/update items in cart.
+
+Merchant/Admin Panel
+
+Not needed. (They only see when order is placed).
+
+10. Wishlist
+
+📌 Firestore: wishlist
+
+Customer App
+
+Add/remove wishlist items.
+
+Admin/Merchant Panel
+
+Not needed.
+
+11. Reviews
+
+📌 Firestore: reviews
+
+Customer App
+
+Leave reviews on products.
+
+Merchant Panel
+
+Reply to reviews (optional).
+
+Admin Panel
+
+Moderate reviews.
+
+✅ Prompt for Replit (to wire roles → Firestore)
+
+Paste this into your backend role-based logic:
+
+// tools/rolesMap.ts
+export const panelFeatures = {
+  admin: [
+    "View/manage all users",
+    "Approve/reject merchants",
+    "Manage categories",
+    "Remove illegal products",
+    "Track all orders & payments",
+    "Monitor platform wallet",
+    "Resolve disputes",
+    "Moderate reviews"
+  ],
+  merchant: [
+    "Submit merchant application",
+    "Upload/manage products",
+    "View/manage orders",
+    "Access merchant wallet",
+    "View transaction history"
+  ],
+  customer: [
+    "Browse categories & products",
+    "Add to cart/wishlist",
+    "Place orders & make payments",
+    "Track orders",
+    "Manage wallet & P2P transfers",
+    "Leave product reviews"
+  ]
+};
