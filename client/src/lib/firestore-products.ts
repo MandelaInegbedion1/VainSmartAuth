@@ -703,23 +703,33 @@ export const getOrdersByMerchant = async (merchantId: string): Promise<Order[]> 
   console.log("🔍 Loading orders for merchant:", merchantId);
   
   try {
+    // Use simple filter only (no orderBy to avoid index requirement)
     const q = query(
       collection(db, ORDERS_COLLECTION),
-      where("merchantId", "==", merchantId),
-      orderBy("createdAt", "desc")
+      where("merchantId", "==", merchantId)
     );
     
     const querySnapshot = await getDocs(q);
-    const orders = querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Order));
+    console.log("📦 Found merchant orders in Firestore:", querySnapshot.docs.length);
     
-    console.log("📊 Merchant orders loaded:", orders.length);
-    return orders;
+    const orders = querySnapshot.docs.map(doc => {
+      const orderData = { id: doc.id, ...doc.data() } as Order;
+      console.log("📋 Merchant Order:", orderData.id, orderData.createdAt);
+      return orderData;
+    });
+    
+    // Sort manually in JavaScript to avoid index requirement
+    const sortedOrders = orders.sort((a, b) => {
+      const aTime = new Date(a.createdAt || "").getTime();
+      const bTime = new Date(b.createdAt || "").getTime();
+      return bTime - aTime; // Descending order (newest first)
+    });
+    
+    console.log("✅ Returning sorted merchant orders:", sortedOrders.length);
+    return sortedOrders;
   } catch (error) {
     console.error("❌ Error loading merchant orders:", error);
-    return [];
+    throw error;
   }
 };
 
@@ -728,22 +738,29 @@ export const getAllOrders = async (): Promise<Order[]> => {
   console.log("🔍 Loading all orders (admin access)...");
   
   try {
-    const q = query(
-      collection(db, ORDERS_COLLECTION),
-      orderBy("createdAt", "desc")
-    );
+    // Get all orders without sorting to avoid index requirement
+    const q = query(collection(db, ORDERS_COLLECTION));
     
     const querySnapshot = await getDocs(q);
-    const orders = querySnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Order));
+    console.log("📦 Found all orders in Firestore:", querySnapshot.docs.length);
     
-    console.log("📊 All orders loaded:", orders.length);
-    return orders;
+    const orders = querySnapshot.docs.map(doc => {
+      const orderData = { id: doc.id, ...doc.data() } as Order;
+      return orderData;
+    });
+    
+    // Sort manually in JavaScript to avoid index requirement
+    const sortedOrders = orders.sort((a, b) => {
+      const aTime = new Date(a.createdAt || "").getTime();
+      const bTime = new Date(b.createdAt || "").getTime();
+      return bTime - aTime; // Descending order (newest first)
+    });
+    
+    console.log("✅ Returning sorted admin orders:", sortedOrders.length);
+    return sortedOrders;
   } catch (error) {
     console.error("❌ Error loading all orders:", error);
-    return [];
+    throw error;
   }
 };
 
