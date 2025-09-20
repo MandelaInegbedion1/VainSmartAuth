@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -543,27 +544,82 @@ export default function Checkout() {
                       <Label htmlFor="city" className="text-foreground">
                         City <span className="text-red-500">*</span>
                       </Label>
-                      <Input
-                        id="city"
-                        value={shippingInfo.city}
-                        onChange={(e) => handleInputChange('city', e.target.value)}
-                        data-testid="input-city"
-                        className={!shippingInfo.city.trim() ? "border-red-300" : ""}
-                        required
-                      />
+                      <Select value={shippingInfo.city} onValueChange={(value) => handleInputChange('city', value)}>
+                        <SelectTrigger className={!shippingInfo.city.trim() ? "border-red-300" : ""}>
+                          <SelectValue placeholder="Select city" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Lagos">Lagos</SelectItem>
+                          <SelectItem value="Abuja">Abuja</SelectItem>
+                          <SelectItem value="Kano">Kano</SelectItem>
+                          <SelectItem value="Ibadan">Ibadan</SelectItem>
+                          <SelectItem value="Port Harcourt">Port Harcourt</SelectItem>
+                          <SelectItem value="Benin City">Benin City</SelectItem>
+                          <SelectItem value="Kaduna">Kaduna</SelectItem>
+                          <SelectItem value="Jos">Jos</SelectItem>
+                          <SelectItem value="Ilorin">Ilorin</SelectItem>
+                          <SelectItem value="Aba">Aba</SelectItem>
+                          <SelectItem value="Onitsha">Onitsha</SelectItem>
+                          <SelectItem value="Warri">Warri</SelectItem>
+                          <SelectItem value="Sokoto">Sokoto</SelectItem>
+                          <SelectItem value="Calabar">Calabar</SelectItem>
+                          <SelectItem value="Uyo">Uyo</SelectItem>
+                          <SelectItem value="Enugu">Enugu</SelectItem>
+                          <SelectItem value="Abeokuta">Abeokuta</SelectItem>
+                          <SelectItem value="Maiduguri">Maiduguri</SelectItem>
+                          <SelectItem value="Zaria">Zaria</SelectItem>
+                          <SelectItem value="Ado Ekiti">Ado Ekiti</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
                       <Label htmlFor="state" className="text-foreground">
                         State <span className="text-red-500">*</span>
                       </Label>
-                      <Input
-                        id="state"
-                        value={shippingInfo.state}
-                        onChange={(e) => handleInputChange('state', e.target.value)}
-                        data-testid="input-state"
-                        className={!shippingInfo.state.trim() ? "border-red-300" : ""}
-                        required
-                      />
+                      <Select value={shippingInfo.state} onValueChange={(value) => handleInputChange('state', value)}>
+                        <SelectTrigger className={!shippingInfo.state.trim() ? "border-red-300" : ""}>
+                          <SelectValue placeholder="Select state" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Abia">Abia</SelectItem>
+                          <SelectItem value="Adamawa">Adamawa</SelectItem>
+                          <SelectItem value="Akwa Ibom">Akwa Ibom</SelectItem>
+                          <SelectItem value="Anambra">Anambra</SelectItem>
+                          <SelectItem value="Bauchi">Bauchi</SelectItem>
+                          <SelectItem value="Bayelsa">Bayelsa</SelectItem>
+                          <SelectItem value="Benue">Benue</SelectItem>
+                          <SelectItem value="Borno">Borno</SelectItem>
+                          <SelectItem value="Cross River">Cross River</SelectItem>
+                          <SelectItem value="Delta">Delta</SelectItem>
+                          <SelectItem value="Ebonyi">Ebonyi</SelectItem>
+                          <SelectItem value="Edo">Edo</SelectItem>
+                          <SelectItem value="Ekiti">Ekiti</SelectItem>
+                          <SelectItem value="Enugu">Enugu</SelectItem>
+                          <SelectItem value="FCT">FCT (Abuja)</SelectItem>
+                          <SelectItem value="Gombe">Gombe</SelectItem>
+                          <SelectItem value="Imo">Imo</SelectItem>
+                          <SelectItem value="Jigawa">Jigawa</SelectItem>
+                          <SelectItem value="Kaduna">Kaduna</SelectItem>
+                          <SelectItem value="Kano">Kano</SelectItem>
+                          <SelectItem value="Katsina">Katsina</SelectItem>
+                          <SelectItem value="Kebbi">Kebbi</SelectItem>
+                          <SelectItem value="Kogi">Kogi</SelectItem>
+                          <SelectItem value="Kwara">Kwara</SelectItem>
+                          <SelectItem value="Lagos">Lagos</SelectItem>
+                          <SelectItem value="Nasarawa">Nasarawa</SelectItem>
+                          <SelectItem value="Niger">Niger</SelectItem>
+                          <SelectItem value="Ogun">Ogun</SelectItem>
+                          <SelectItem value="Ondo">Ondo</SelectItem>
+                          <SelectItem value="Osun">Osun</SelectItem>
+                          <SelectItem value="Oyo">Oyo</SelectItem>
+                          <SelectItem value="Plateau">Plateau</SelectItem>
+                          <SelectItem value="Rivers">Rivers</SelectItem>
+                          <SelectItem value="Sokoto">Sokoto</SelectItem>
+                          <SelectItem value="Taraba">Taraba</SelectItem>
+                          <SelectItem value="Yobe">Yobe</SelectItem>
+                          <SelectItem value="Zamfara">Zamfara</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div>
                       <Label htmlFor="postalCode">Postal Code</Label>
