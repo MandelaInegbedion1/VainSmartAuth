@@ -205,6 +205,86 @@ export const getCategoriesByCountry = async (country: string): Promise<Category[
   return categories.sort((a, b) => a.name.localeCompare(b.name));
 };
 
+// Admin category management functions
+export const createCategory = async (categoryData: {
+  name: string;
+  country: string;
+  description: string;
+  isActive?: boolean;
+}): Promise<string> => {
+  console.log('🌱 Creating new category:', categoryData);
+  
+  try {
+    const docRef = await addDoc(collection(db, CATEGORIES_COLLECTION), {
+      ...categoryData,
+      isActive: categoryData.isActive ?? true,
+      createdAt: new Date().toISOString(),
+    });
+    
+    console.log('✅ Category created successfully with ID:', docRef.id);
+    return docRef.id;
+  } catch (error) {
+    console.error('❌ Error creating category:', error);
+    throw error;
+  }
+};
+
+export const updateCategory = async (categoryId: string, updates: {
+  name?: string;
+  description?: string;
+  isActive?: boolean;
+}): Promise<void> => {
+  console.log('🔄 Updating category:', categoryId, updates);
+  
+  try {
+    const docRef = doc(db, CATEGORIES_COLLECTION, categoryId);
+    await updateDoc(docRef, {
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    });
+    
+    console.log('✅ Category updated successfully');
+  } catch (error) {
+    console.error('❌ Error updating category:', error);
+    throw error;
+  }
+};
+
+export const deleteCategory = async (categoryId: string): Promise<void> => {
+  console.log('🗑️ Deleting category:', categoryId);
+  
+  try {
+    const docRef = doc(db, CATEGORIES_COLLECTION, categoryId);
+    await deleteDoc(docRef);
+    
+    console.log('✅ Category deleted successfully');
+  } catch (error) {
+    console.error('❌ Error deleting category:', error);
+    throw error;
+  }
+};
+
+// Get all categories (admin view)
+export const getAllCategories = async (): Promise<Category[]> => {
+  console.log('🔍 Loading all categories (admin access)...');
+  
+  try {
+    const q = query(collection(db, CATEGORIES_COLLECTION));
+    const querySnapshot = await getDocs(q);
+    
+    const categories = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Category));
+    
+    console.log('📊 All categories loaded:', categories.length);
+    return categories.sort((a, b) => a.name.localeCompare(b.name));
+  } catch (error) {
+    console.error('❌ Error loading all categories:', error);
+    return [];
+  }
+};
+
 /**
  * Get all products by country (replaces getAllProducts)
  */
@@ -569,6 +649,30 @@ export const getOrdersByUser = async (userId: string): Promise<Order[]> => {
     id: doc.id,
     ...doc.data()
   } as Order));
+};
+
+// Get all orders (admin only)
+export const getAllOrders = async (): Promise<Order[]> => {
+  console.log("🔍 Loading all orders (admin access)...");
+  
+  try {
+    const q = query(
+      collection(db, ORDERS_COLLECTION),
+      orderBy("createdAt", "desc")
+    );
+    
+    const querySnapshot = await getDocs(q);
+    const orders = querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    } as Order));
+    
+    console.log("📊 All orders loaded:", orders.length);
+    return orders;
+  } catch (error) {
+    console.error("❌ Error loading all orders:", error);
+    return [];
+  }
 };
 
 export const getOrder = async (orderId: string): Promise<Order | null> => {

@@ -15,14 +15,16 @@ import {
   suspendMerchant,
   searchUsers 
 } from "@/lib/firestore";
-import { getAllProducts } from "@/lib/firestore-products";
+import { getAllProducts, getAllOrders } from "@/lib/firestore-products";
 import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
 import UsersManagement from "@/components/admin/users-management";
 import MerchantsManagement from "@/components/admin/merchants-management";
 import PlatformControls from "@/components/admin/platform-controls";
 import PlatformWalletDashboard from "@/components/admin/platform-wallet-dashboard";
-import type { Merchant, UserProfile, Product } from "@shared/schema";
+import CategoriesManagement from "@/components/admin/categories-management";
+import OrdersManagement from "@/components/admin/orders-management";
+import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
 
 export default function AdminDashboard() {
   const [location, navigate] = useLocation();
@@ -42,7 +44,7 @@ export default function AdminDashboard() {
   const [allMerchants, setAllMerchants] = useState<(Merchant & { uid: string })[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [allOrders, setAllOrders] = useState<any[]>([]);
+  const [allOrders, setAllOrders] = useState<Order[]>([]);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   // Update active section when URL changes
@@ -67,16 +69,17 @@ export default function AdminDashboard() {
       setAllMerchants(merchants);
       setAllUsers(users);
 
-      // Load products
+      // Load products and orders
       try {
-        const products = await getAllProducts();
+        const [products, orders] = await Promise.all([
+          getAllProducts(),
+          getAllOrders()
+        ]);
         setAllProducts(products);
+        setAllOrders(orders);
       } catch (error) {
-        console.error("Error loading products:", error);
+        console.error("Error loading products/orders:", error);
       }
-
-      // Note: Orders will be loaded from individual collections as needed
-      setAllOrders([]);
       
     } catch (error) {
       console.error("❌ Error loading admin data:", error);
@@ -245,49 +248,13 @@ export default function AdminDashboard() {
           />
         );
       case 'categories':
+        return <CategoriesManagement />;
       case 'products':
         return <PlatformControls />;
       case 'wallets':
         return <PlatformWalletDashboard />;
       case 'orders':
-        return (
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Management</CardTitle>
-              <CardDescription>Manage all customer orders</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {allOrders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between p-4 rounded-lg border">
-                    <div className="space-y-1">
-                      <p className="font-medium">Order #{order.id?.slice(-8)}</p>
-                      <p className="text-sm text-muted-foreground">
-                        Customer: {order.shippingAddress?.firstName} {order.shippingAddress?.lastName}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        Amount: ₦{order.totalAmount} • Items: {order.products?.length || 0}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={order.orderStatus === 'delivered' ? 'default' : 'secondary'}>
-                        {order.orderStatus}
-                      </Badge>
-                      <Button size="sm" variant="outline">
-                        View Details
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-                {allOrders.length === 0 && (
-                  <div className="text-center py-8 text-muted-foreground">
-                    No orders found
-                  </div>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        );
+        return <OrdersManagement />;
       case 'payments':
         return (
           <Card>
@@ -296,8 +263,39 @@ export default function AdminDashboard() {
               <CardDescription>View and manage payment transactions</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="text-center py-8 text-muted-foreground">
-                Payment management functionality coming soon
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="text-2xl font-bold text-green-600">
+                      {allOrders.filter(o => o.paymentStatus === 'paid').length}
+                    </div>
+                    <p className="text-sm text-muted-foreground">Paid Orders</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="text-2xl font-bold text-yellow-600">
+                      {allOrders.filter(o => o.paymentStatus === 'pending').length}
+                    </div>
+                    <p className="text-sm text-muted-foreground">Pending Payments</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="text-2xl font-bold text-red-600">
+                      {allOrders.filter(o => o.paymentStatus === 'failed').length}
+                    </div>
+                    <p className="text-sm text-muted-foreground">Failed Payments</p>
+                  </CardContent>
+                </Card>
+                <Card>
+                  <CardContent className="p-4">
+                    <div className="text-2xl font-bold text-blue-600">
+                      {allOrders.filter(o => o.paymentStatus === 'refunded').length}
+                    </div>
+                    <p className="text-sm text-muted-foreground">Refunds</p>
+                  </CardContent>
+                </Card>
               </div>
             </CardContent>
           </Card>
