@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { ObjectStorageService } from "./objectStorage";
 import { storage } from "./storage";
 import { walletRouter } from "./wallet-routes";
+import withdrawalRouter from "./withdrawal-routes";
 import { getFirestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 
@@ -33,6 +34,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   // Wallet routes - secure server-side wallet operations
   app.use(walletRouter);
+  
+  // Withdrawal routes - merchant withdrawal management
+  app.use(withdrawalRouter);
 
   // Payment verification endpoint for Paystack (Order payments and Wallet top-ups)
   app.post("/api/verify-payment", async (req, res) => {

@@ -29,6 +29,7 @@ import MerchantDashboard from "@/pages/merchant-dashboard";
 import MerchantProducts from "@/pages/merchant-products";
 import MerchantProductForm from "@/pages/merchant-product-form";
 import MerchantOrders from "@/pages/merchant-orders";
+import MerchantWithdrawals from "@/pages/merchant-withdrawals";
 import Cart from "@/pages/cart";
 import Checkout from "@/pages/checkout";
 import AdminDashboard from "@/pages/admin-dashboard";
@@ -116,6 +117,11 @@ function Router() {
           <MerchantOrders />
         </ProtectedRoute>
       </Route>
+      <Route path="/merchant/withdrawals">
+        <ProtectedRoute>
+          <MerchantWithdrawals />
+        </ProtectedRoute>
+      </Route>
       <Route path="/admin" component={AdminLogin} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/setup" component={AdminSetup} />
@@ -160,6 +166,11 @@ function Router() {
         </AdminRoute>
       </Route>
       <Route path="/admin/transactions">
+        <AdminRoute>
+          <AdminDashboard />
+        </AdminRoute>
+      </Route>
+      <Route path="/admin/withdrawals">
         <AdminRoute>
           <AdminDashboard />
         </AdminRoute>
