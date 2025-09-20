@@ -292,7 +292,7 @@ export default function Checkout() {
           throw new Error("Loading wallet data, please wait...");
         }
         
-        if (!wallet || wallet.balance < (total * 100)) {
+        if (!wallet || wallet.balance < total) {
           throw new Error("Insufficient wallet balance");
         }
 
@@ -722,14 +722,14 @@ export default function Checkout() {
                         onChange={(e) => setPaymentMethod(e.target.value)}
                         className="w-4 h-4 text-primary bg-gray-100 border-gray-300 focus:ring-primary"
                         data-testid="radio-wallet"
-                        disabled={!wallet || wallet.balance < (total * 100)}
+                        disabled={!wallet || wallet.balance < total}
                       />
                       <label htmlFor="wallet" className="text-sm font-medium text-foreground flex items-center gap-2">
                         <Wallet className="w-4 h-4" />
                         Pay with Wallet
                         {!isWalletLoading && wallet && (
                           <span className="text-xs text-muted-foreground">
-                            (Balance: {formatCurrency(wallet.balance / 100)})
+                            (Balance: {formatCurrency(wallet.balance)})
                           </span>
                         )}
                       </label>
@@ -754,9 +754,9 @@ export default function Checkout() {
                   
                   {paymentMethod === "wallet" && (
                     <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                      {wallet && wallet.balance >= (total * 100) ? (
+                      {wallet && wallet.balance >= total ? (
                         <p className="text-sm text-green-800">
-                          💳 {formatCurrency(total)} will be deducted from your wallet balance. Remaining balance after purchase: {formatCurrency((wallet.balance - (total * 100)) / 100)}
+                          💳 {formatCurrency(total)} will be deducted from your wallet balance. Remaining balance after purchase: {formatCurrency(wallet.balance - total)}
                         </p>
                       ) : (
                         <p className="text-sm text-red-800">
