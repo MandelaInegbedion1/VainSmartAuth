@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
 import { CartProvider } from "@/hooks/use-cart";
 import { WishlistProvider } from "@/hooks/use-wishlist";
+import { LocationProvider } from "@/hooks/use-location";
 import ProtectedRoute from "@/components/protected-route";
 import AdminRoute from "@/components/admin-route";
 import Homepage from "@/pages/homepage";
@@ -198,7 +199,9 @@ function App() {
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <Router />
+              <LocationProvider>
+                <Router />
+              </LocationProvider>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

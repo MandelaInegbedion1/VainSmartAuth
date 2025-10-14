@@ -18,6 +18,7 @@ import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { signOutUser } from "@/lib/auth";
 import { getMerchantByUid } from "@/lib/firestore";
+import LocationSelector from "@/components/marketplace/location-selector";
 import type { Merchant } from "@shared/schema";
 
 interface HeaderProps {
@@ -125,6 +126,9 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
 
           {/* Right side icons */}
           <div className="flex items-center space-x-2">
+            {/* Location Selector - Only for logged-in users */}
+            {user && <LocationSelector />}
+            
             {/* User Account */}
             {user ? (
               <DropdownMenu>
