@@ -1,30 +1,37 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation as useRouterLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import ProductCard from "./product-card";
 import { getProductsByCountry, getFeaturedProductsByCountry } from "@/lib/firestore-products";
+import { useLocation } from "@/hooks/use-location";
+import { useAuth } from "@/hooks/use-auth";
 import type { Product } from "@shared/schema";
 
 interface ProductGridProps {
   category: string;
   searchQuery: string;
   showFeaturedOnly?: boolean;
-  country?: string;
 }
 
-export default function ProductGrid({ category, searchQuery, showFeaturedOnly = false, country = "Nigeria" }: ProductGridProps) {
+export default function ProductGrid({ category, searchQuery, showFeaturedOnly = false }: ProductGridProps) {
   const [products, setProducts] = useState<Product[]>([]);
-  const [, navigate] = useLocation();
+  const [, navigate] = useRouterLocation();
+  const { country: selectedCountry } = useLocation();
+  const { userProfile } = useAuth();
+  
+  // Determine which country to use for filtering
+  // Priority: Selected location > User profile country > Nigeria (default)
+  const filterCountry = selectedCountry || userProfile?.address?.country || "Nigeria";
 
   // Query for products
   const { data: fetchedProducts, isLoading, error } = useQuery({
-    queryKey: ['products', category, searchQuery, showFeaturedOnly, country],
+    queryKey: ['products', category, searchQuery, showFeaturedOnly, filterCountry],
     queryFn: async () => {
       if (showFeaturedOnly) {
-        return getFeaturedProductsByCountry(country, 12);
+        return getFeaturedProductsByCountry(filterCountry, 12);
       }
-      return getProductsByCountry(country, category === "all" ? undefined : category, searchQuery);
+      return getProductsByCountry(filterCountry, category === "all" ? undefined : category, searchQuery);
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
