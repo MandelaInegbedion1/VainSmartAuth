@@ -151,7 +151,7 @@ export function CustomerRefundDialog({ order, onRefundCreated }: CustomerRefundD
       <DialogTrigger asChild>
         <Button 
           size="sm" 
-          variant={eligibility.eligible ? "default" : "outline"}
+          className="bg-blue-600 text-white hover:bg-blue-700"
           disabled={!eligibility.eligible}
           data-testid={`button-refund-${order.id}`}
         >
