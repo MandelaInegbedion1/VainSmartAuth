@@ -307,7 +307,7 @@ export default function OrderDetail() {
               <CardTitle>Order Notes</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-muted-foreground">{order.notes}</p>
+              <p className="text-muted-foreground break-words">{order.notes}</p>
             </CardContent>
           </Card>
         )}
