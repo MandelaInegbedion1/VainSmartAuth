@@ -88,25 +88,6 @@ export default function Sidebar({
                 </div>
               )}
 
-              {/* Show replace button - allow users to update categories */}
-              {!isLoading && (
-                <div className="text-center py-2 mb-2">
-                  <p className="text-xs text-black mb-2">
-                    {isUsingFallback ? "Using local categories" : "Update available"}
-                  </p>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={replaceCategories}
-                    disabled={isSeeding}
-                    className="w-full text-xs h-7 bg-blue-500 hover:bg-blue-600 text-white"
-                    data-testid="button-update-categories"
-                  >
-                    {isSeeding ? "Updating..." : isUsingFallback ? "Setup Categories" : "Update Categories"}
-                  </Button>
-                </div>
-              )}
-
               {/* Individual Categories */}
               {!isLoading && categories.map((category) => {
                 const getCategoryIcon = (categoryName: string) => {
