@@ -53,12 +53,13 @@ const { categories = [] } = useCategories(); // Use the hook properly
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
+    mode: "onChange", // Enable validation on change
     defaultValues: {
       name: "",
       description: "",
       price: 0,
       originalPrice: 0,
-      categoryId: "",
+      categoryId: categories[0]?.id || "", // Use first category as default
       stock: 0,
       imageUrl: "",
       status: "pending_approval",
@@ -66,6 +67,13 @@ const { categories = [] } = useCategories(); // Use the hook properly
       isFeatured: false,
     },
   });
+
+  // Update categoryId when categories load
+  useEffect(() => {
+    if (categories.length > 0 && !form.getValues("categoryId")) {
+      form.setValue("categoryId", categories[0].id);
+    }
+  }, [categories, form]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -560,6 +568,24 @@ const { categories = [] } = useCategories(); // Use the hook properly
                   />
                 </CardContent>
               </Card>
+
+              {/* Form Validation Errors Display */}
+              {Object.keys(form.formState.errors).length > 0 && (
+                <Card className="border-destructive">
+                  <CardContent className="pt-6">
+                    <div className="text-sm text-destructive space-y-2">
+                      <p className="font-semibold">Please fix the following errors:</p>
+                      <ul className="list-disc list-inside space-y-1">
+                        {Object.entries(form.formState.errors).map(([field, error]) => (
+                          <li key={field}>
+                            <span className="font-medium capitalize">{field}:</span> {error?.message?.toString()}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Actions */}
               <div className="flex items-center justify-end gap-4">
