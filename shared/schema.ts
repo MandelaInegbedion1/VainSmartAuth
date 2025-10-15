@@ -273,16 +273,18 @@ export const transactionSchema = z.object({
 
 // Product categories (for seeding)
 export const categories = [
-  "Electronics",
-  "Fashion", 
-  "Home & Garden",
+  "Publishing",
+  "Phones/Mobile services",
+  "Pets & Animal",
+  "Properties/Rent",
   "Sports",
-  "Books",
-  "Beauty",
-  "Automotive",
-  "Food",
-  "Health",
-  "Services"
+  "Fashion/Clothing",
+  "General Services",
+  "Science & Technology",
+  "Food & Restaurants",
+  "Entertainment",
+  "Electronic products",
+  "Building/construction"
 ] as const;
 
 // Category insert schema for forms
