@@ -239,7 +239,7 @@ export default function MerchantProducts() {
 
           {/* Summary Stats */}
           {products.length > 0 && (
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
@@ -255,10 +255,10 @@ export default function MerchantProducts() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Active Products</p>
-                      <p className="text-2xl font-bold">{products.filter((p) => p.status === "active").length}</p>
+                      <p className="text-sm text-muted-foreground">Published</p>
+                      <p className="text-2xl font-bold text-green-600">{products.filter((p) => p.status === "published").length}</p>
                     </div>
-                    <Eye className="h-8 w-8 text-muted-foreground" />
+                    <Eye className="h-8 w-8 text-green-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -266,15 +266,23 @@ export default function MerchantProducts() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-muted-foreground">Avg. Price</p>
-                      <p className="text-2xl font-bold">
-                        ₦{products.length > 0 
-                          ? Math.round(products.reduce((sum: number, p) => sum + p.price, 0) / products.length)
-                          : 0
-                        }
+                      <p className="text-sm text-muted-foreground">Pending Approval</p>
+                      <p className="text-2xl font-bold text-yellow-600">{products.filter((p) => p.status === "pending_approval").length}</p>
+                    </div>
+                    <Package className="h-8 w-8 text-yellow-600" />
+                  </div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Rejected/Suspended</p>
+                      <p className="text-2xl font-bold text-red-600">
+                        {products.filter((p) => p.status === "rejected" || p.status === "suspended").length}
                       </p>
                     </div>
-                    <Package className="h-8 w-8 text-muted-foreground" />
+                    <Package className="h-8 w-8 text-red-600" />
                   </div>
                 </CardContent>
               </Card>
@@ -317,9 +325,33 @@ function ProductCard({ product, onEdit, onDelete, onRestore, isDeleted = false }
               Deleted
             </Badge>
           ) : (
-            <Badge variant={product.status === "active" ? "default" : "secondary"}>
-              {product.status === "active" ? "Active" : "Draft"}
-            </Badge>
+            <>
+              {product.status === "pending_approval" && (
+                <Badge className="bg-yellow-500 text-white hover:bg-yellow-600">
+                  Pending Approval
+                </Badge>
+              )}
+              {product.status === "published" && (
+                <Badge className="bg-green-600 text-white hover:bg-green-700">
+                  Published
+                </Badge>
+              )}
+              {product.status === "rejected" && (
+                <Badge variant="destructive">
+                  Rejected
+                </Badge>
+              )}
+              {product.status === "suspended" && (
+                <Badge className="bg-orange-500 text-white hover:bg-orange-600">
+                  Suspended
+                </Badge>
+              )}
+              {product.status === "draft" && (
+                <Badge variant="secondary">
+                  Draft
+                </Badge>
+              )}
+            </>
           )}
         </div>
       </div>
@@ -327,6 +359,21 @@ function ProductCard({ product, onEdit, onDelete, onRestore, isDeleted = false }
         <div className="space-y-2">
           <h3 className="font-semibold text-lg truncate">{product.name}</h3>
           <p className="text-muted-foreground text-sm line-clamp-2">{product.description}</p>
+          
+          {/* Show rejection/suspension reason */}
+          {product.status === "rejected" && product.rejectionReason && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-2">
+              <p className="text-xs font-semibold text-red-800">Rejection Reason:</p>
+              <p className="text-xs text-red-700">{product.rejectionReason}</p>
+            </div>
+          )}
+          {product.status === "suspended" && product.suspensionReason && (
+            <div className="bg-orange-50 border border-orange-200 rounded-lg p-2">
+              <p className="text-xs font-semibold text-orange-800">Suspension Reason:</p>
+              <p className="text-xs text-orange-700">{product.suspensionReason}</p>
+            </div>
+          )}
+          
           <div className="flex items-center justify-between">
             <div>
               <p className="text-2xl font-bold text-primary">₦{product.price.toLocaleString()}</p>

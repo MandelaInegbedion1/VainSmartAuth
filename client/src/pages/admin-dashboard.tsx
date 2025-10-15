@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
-import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw } from "lucide-react";
+import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw, ClipboardCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +15,7 @@ import {
   suspendMerchant,
   searchUsers 
 } from "@/lib/firestore";
-import { getAllProducts, getAllOrders } from "@/lib/firestore-products";
+import { getAllProducts, getAllOrders, getPendingProducts } from "@/lib/firestore-products";
 import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
 import UsersManagement from "@/components/admin/users-management";
@@ -27,6 +27,7 @@ import OrdersManagement from "@/components/admin/orders-management";
 import WalletsManagement from "@/components/admin/wallets-management";
 import DisputesReviewsManagement from "@/components/admin/disputes-reviews-management";
 import ProductsManagement from "@/components/admin/products-management";
+import PendingProductsManagement from "@/components/admin/pending-products-management";
 import WithdrawalsManagement from "@/components/admin/withdrawals-management";
 import { RefundsManagement } from "@/components/admin/refunds-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
@@ -50,6 +51,7 @@ export default function AdminDashboard() {
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
   const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [allOrders, setAllOrders] = useState<Order[]>([]);
+  const [pendingProductsCount, setPendingProductsCount] = useState(0);
   const [isLoadingData, setIsLoadingData] = useState(true);
 
   // Update active section when URL changes
@@ -76,12 +78,14 @@ export default function AdminDashboard() {
 
       // Load products and orders
       try {
-        const [products, orders] = await Promise.all([
+        const [products, orders, pendingProds] = await Promise.all([
           getAllProducts(),
-          getAllOrders()
+          getAllOrders(),
+          getPendingProducts()
         ]);
         setAllProducts(products);
         setAllOrders(orders);
+        setPendingProductsCount(pendingProds.length);
       } catch (error) {
         console.error("Error loading products/orders:", error);
       }
@@ -254,6 +258,8 @@ export default function AdminDashboard() {
         );
       case 'categories':
         return <CategoriesManagement />;
+      case 'pending-products':
+        return <PendingProductsManagement />;
       case 'products':
         return <ProductsManagement />;
       case 'wallets':
@@ -381,6 +387,7 @@ export default function AdminDashboard() {
                       { path: 'users', label: 'User Management', icon: Users },
                       { path: 'merchants', label: 'Merchants', icon: Store },
                       { path: 'categories', label: 'Categories', icon: Tags },
+                      { path: 'pending-products', label: 'Pending Products', icon: ClipboardCheck, badge: pendingProductsCount },
                       { path: 'products', label: 'Products', icon: Package },
                       { path: 'orders', label: 'Orders', icon: ShoppingCart },
                       { path: 'payments', label: 'Payments', icon: CreditCard },
@@ -395,13 +402,20 @@ export default function AdminDashboard() {
                       const isActive = activeSection === item.path;
                       return (
                         <Link key={item.path} href={`/admin/${item.path}`}>
-                          <a className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover-elevate ${
+                          <a className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-colors hover-elevate ${
                             isActive 
                               ? 'bg-primary/10 text-primary border-l-2 border-primary' 
                               : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                           }`} data-testid={`nav-${item.path}`}>
-                            <Icon className="w-5 h-5" />
-                            <span className="font-medium">{item.label}</span>
+                            <div className="flex items-center gap-3">
+                              <Icon className="w-5 h-5" />
+                              <span className="font-medium">{item.label}</span>
+                            </div>
+                            {item.badge !== undefined && item.badge > 0 && (
+                              <Badge variant="destructive" className="ml-auto">
+                                {item.badge}
+                              </Badge>
+                            )}
                           </a>
                         </Link>
                       );

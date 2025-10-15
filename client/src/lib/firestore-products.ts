@@ -33,6 +33,7 @@ export const createProduct = async (product: InsertProduct): Promise<string> => 
   try {
     const productData = {
       ...product,
+      status: product.status || "pending_approval", // Default to pending approval
       deleted: false, // Ensure products are not deleted by default
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -71,6 +72,65 @@ export const restoreProduct = async (productId: string): Promise<void> => {
     deleted: false,
     updatedAt: new Date().toISOString(),
   });
+};
+
+// ============ ADMIN PRODUCT APPROVAL ============
+
+// Approve a product (change status to published)
+export const approveProduct = async (productId: string, adminId: string): Promise<void> => {
+  console.log(`✅ Approving product ${productId} by admin ${adminId}`);
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    status: "published",
+    approvedBy: adminId,
+    approvedAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Reject a product with a reason
+export const rejectProduct = async (productId: string, adminId: string, reason: string): Promise<void> => {
+  console.log(`❌ Rejecting product ${productId} by admin ${adminId}`);
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    status: "rejected",
+    rejectedBy: adminId,
+    rejectedAt: new Date().toISOString(),
+    rejectionReason: reason,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Suspend a product with a reason
+export const suspendProduct = async (productId: string, adminId: string, reason: string): Promise<void> => {
+  console.log(`⚠️ Suspending product ${productId} by admin ${adminId}`);
+  const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  await updateDoc(docRef, {
+    status: "suspended",
+    suspendedBy: adminId,
+    suspendedAt: new Date().toISOString(),
+    suspensionReason: reason,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+// Get all pending products for admin review
+export const getPendingProducts = async (): Promise<Product[]> => {
+  console.log("📋 Fetching all pending products for admin review...");
+  const q = query(
+    collection(db, PRODUCTS_COLLECTION),
+    where("status", "==", "pending_approval"),
+    where("deleted", "==", false)
+  );
+  
+  const querySnapshot = await getDocs(q);
+  const products = querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Product));
+  
+  console.log(`✅ Found ${products.length} pending products`);
+  return products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 };
 
 export const getProductsByMerchant = async (merchantId: string): Promise<Product[]> => {
@@ -384,11 +444,12 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
   console.log(`🛍️ getProductsByCountry called for country: ${country}, category: ${categoryId}, search: ${searchQuery}`);
   
   // Simplified query without orderBy for now to avoid index issues
+  // Only show published products on storefront
   let q = query(
     collection(db, PRODUCTS_COLLECTION),
     where("country", "==", country),
     where("deleted", "==", false),
-    where("status", "==", "active")
+    where("status", "==", "published")
   );
 
   if (categoryId && categoryId !== "all") {
@@ -397,7 +458,7 @@ export const getProductsByCountry = async (country: string, categoryId?: string,
       collection(db, PRODUCTS_COLLECTION),
       where("country", "==", country),
       where("deleted", "==", false),
-      where("status", "==", "active"),
+      where("status", "==", "published"),
       where("categoryId", "==", categoryId)
     );
   }

@@ -151,9 +151,18 @@ export const productSchema = z.object({
   rating: z.number().min(0).max(5).default(0),
   reviewCount: z.number().int().min(0).default(0),
   tags: z.array(z.string()).optional(),
-  status: z.enum(["active", "draft"]).default("active"),
+  status: z.enum(["pending_approval", "published", "rejected", "suspended", "draft"]).default("pending_approval"),
   deleted: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
+  // Approval fields
+  approvedBy: z.string().optional(), // Admin UID who approved
+  approvedAt: z.string().optional(), // ISO date string
+  rejectedBy: z.string().optional(), // Admin UID who rejected
+  rejectedAt: z.string().optional(), // ISO date string
+  rejectionReason: z.string().optional(),
+  suspendedBy: z.string().optional(), // Admin UID who suspended
+  suspendedAt: z.string().optional(), // ISO date string
+  suspensionReason: z.string().optional(),
   createdAt: z.string(), // ISO date string
   updatedAt: z.string(), // ISO date string
 });
