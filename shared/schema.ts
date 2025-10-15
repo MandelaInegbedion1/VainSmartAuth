@@ -154,6 +154,11 @@ export const productSchema = z.object({
   status: z.enum(["pending_approval", "published", "rejected", "suspended", "draft"]).default("pending_approval"),
   deleted: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
+  // Promotion/Flash Sale fields
+  discountPrice: z.number().positive().optional(), // Sale price when on promotion
+  flashSaleEndDate: z.string().optional(), // ISO date string - when flash sale ends
+  isFlashSale: z.boolean().default(false), // True if currently in flash sale
+  promotionId: z.string().optional(), // Link to promotion if part of one
   // Approval fields
   approvedBy: z.string().optional(), // Admin UID who approved
   approvedAt: z.string().optional(), // ISO date string
@@ -432,6 +437,41 @@ export const insertNotificationSchema = notificationSchema.omit({
   readAt: true,
 });
 
+// Promotions Schema (Flash Sales, Discounts, Special Offers)
+export const promotionSchema = z.object({
+  id: z.string(), // Firestore document ID
+  title: z.string().min(1, "Promotion title is required"),
+  description: z.string().optional(),
+  type: z.enum(["admin", "merchant"]), // Who created it
+  createdBy: z.string(), // Admin or Merchant UID
+  merchantId: z.string().optional(), // Only for merchant promotions
+  productIds: z.array(z.string()).min(1, "At least one product is required"), // Products in promotion
+  discountPercentage: z.number().min(1).max(100), // Discount percentage (1-100%)
+  startDate: z.string(), // ISO date string
+  endDate: z.string(), // ISO date string
+  isActive: z.boolean().default(false), // Currently active
+  status: z.enum(["pending_approval", "approved", "rejected", "expired"]).default("pending_approval"),
+  approvedBy: z.string().optional(), // Admin UID who approved
+  approvedAt: z.string().optional(), // ISO date string
+  rejectedBy: z.string().optional(), // Admin UID who rejected
+  rejectedAt: z.string().optional(), // ISO date string
+  rejectionReason: z.string().optional(),
+  country: z.string().min(1, "Country is required"), // Location-based promotions
+  createdAt: z.string(), // ISO date string
+  updatedAt: z.string(), // ISO date string
+});
+
+export const insertPromotionSchema = promotionSchema.omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  approvedBy: true,
+  approvedAt: true,
+  rejectedBy: true,
+  rejectedAt: true,
+  rejectionReason: true,
+});
+
 // Types
 export type Category = z.infer<typeof categorySchema>;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
@@ -455,4 +495,6 @@ export type Refund = z.infer<typeof refundSchema>;
 export type InsertRefund = z.infer<typeof insertRefundSchema>;
 export type Notification = z.infer<typeof notificationSchema>;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Promotion = z.infer<typeof promotionSchema>;
+export type InsertPromotion = z.infer<typeof insertPromotionSchema>;
 export type ProductCategory = typeof categories[number];

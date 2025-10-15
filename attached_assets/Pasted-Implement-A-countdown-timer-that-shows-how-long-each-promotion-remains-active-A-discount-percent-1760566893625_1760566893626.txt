@@ -1,0 +1,282 @@
+Implement:
+
+A countdown timer that shows how long each promotion remains active.
+
+A discount percentage tag that appears on products when they have a price reduction.
+
+Auto-expiry of promotions when the countdown reaches zero.
+
+(Optional) Flash animation when time is almost up.
+
+🧱 Firestore Structure Update
+
+In your promotions or products collection, add:
+
+{
+  discountPrice: number,
+  originalPrice: number,
+  startDate: timestamp,
+  endDate: timestamp,
+  isFlashSale: boolean,
+  isActive: boolean
+}
+
+⚙️ Frontend Implementation
+🔹 Countdown Timer Component
+
+Create a reusable component CountdownTimer.tsx:
+
+import { useEffect, useState } from "react";
+
+export default function CountdownTimer({ endDate }: { endDate: string }) {
+  const [timeLeft, setTimeLeft] = useState("");
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = new Date(endDate).getTime() - now;
+
+      if (distance < 0) {
+        setTimeLeft("Expired");
+        clearInterval(timer);
+      } else {
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        setTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [endDate]);
+
+  return (
+    <div className={`text-sm font-semibold ${timeLeft === "Expired" ? "text-red-500" : "text-green-600"}`}>
+      {timeLeft === "Expired" ? "Promo Ended" : `Ends in ${timeLeft}`}
+    </div>
+  );
+}
+
+🔹 Discount Tag
+
+In ProductCard.tsx, display a discount badge:
+
+{product.originalPrice && product.discountPrice && (
+  <span className="absolute top-2 left-2 bg-red-600 text-white text-xs px-2 py-1 rounded-md shadow">
+    -{Math.round(((product.originalPrice - product.discountPrice) / product.originalPrice) * 100)}%
+  </span>
+)}
+
+
+Also show both prices:
+
+<div className="mt-2">
+  <p className="text-gray-400 line-through text-sm">₦{product.originalPrice}</p>
+  <p className="text-lg font-semibold text-green-600">₦{product.discountPrice}</p>
+</div>
+
+🔹 Integrate Timer
+
+Inside your promo section component (PromoSection.tsx):
+
+<CountdownTimer endDate={promo.endDate.toDate().toISOString()} />
+
+
+Place it above or below the product image, styled like:
+
+🔥 Flash Sale — Ends in 03h 15m 20s
+
+⚙️ Auto Deactivate Expired Promos
+
+In your homepage fetch logic or admin panel script:
+
+if (promo.endDate.toDate() < new Date()) {
+  await updateDoc(doc(db, "promotions", promo.id), { isActive: false });
+}
+
+
+(Optional: run this check every few minutes or on page load.)
+
+🎨 Styling Tips
+
+Use Tailwind animation for urgency:
+
+<div className="animate-pulse text-red-500 font-bold">Flash Sale!</div>
+
+
+Highlight nearing expiry promos with yellow background.
+
+Add hover zoom effect on discounted items.
+
+✅ Expected Output
+
+Replit should generate:
+
+Countdown timer component (auto-updating every second)
+
+Discount badge on product cards
+
+Auto-expiry logic for promos
+
+UI updates that visually highlight flash sales
+
+Seamless integration with your existing promo and notification system
+
+⚡ Bonus Features
+
+Add “View All Flash Sales” button → route /flash-sales
+
+Sort flash sale products by nearest expiry time
+
+Add “Flash Sale Starts In…” timer for upcoming promos
+
+Would you like me to make a final Replit prompt that connects this countdown + promo system to Firestore’s scheduled expiration function (Cloud Function or CRON logic) — so expired promos auto-disable even when admin isn’t online?
+
+You said:
+yes
+ChatGPT said:
+
+Excellent 🔥 Mandela — this is the final piece to make your VainSmart promotion system fully automated like Jumia.
+
+This prompt connects everything to Firebase Cloud Functions / Cron logic, so promotions auto-expire or activate at the right time even if the admin isn’t online.
+
+Just copy and paste this directly into Replit 👇
+
+🧠 Replit Prompt
+
+Add Firebase Cloud Function for Automatic Promotion Expiry & Activation in VainSmart
+
+🏗️ Project Context
+
+You are completing the VainSmart E-commerce Platform, which already includes:
+
+Merchants posting products (pending admin approval)
+
+Admin & merchant-managed promotions (approved system)
+
+Real-time updates + notifications
+
+Countdown timers & discount tags (Flash Sales)
+
+Now add backend automation so expired promotions automatically deactivate and upcoming ones activate on schedule — similar to how Jumia’s timed promos start and end automatically.
+
+🎯 Goal
+
+Automatically deactivate promotions when their endDate has passed.
+
+Automatically activate scheduled promotions when startDate <= now.
+
+Ensure homepage only shows currently active promotions.
+
+Optionally, notify merchants when their promotions start or expire.
+
+⚙️ Tools to Use
+
+Firebase Cloud Functions (Node.js environment)
+
+Firestore triggers + Scheduled (Pub/Sub) functions
+
+🧱 Firestore Data Structure Reminder
+promotions/
+  promoId/
+    title: string
+    type: "admin" | "merchant"
+    merchantId: string | null
+    productIds: array
+    startDate: timestamp
+    endDate: timestamp
+    isActive: boolean
+    status: "pending_approval" | "approved" | "rejected"
+
+⚙️ Cloud Function Logic
+1️⃣ Setup
+
+In functions/index.js (or functions/src/index.ts if using TypeScript):
+
+const functions = require("firebase-functions");
+const admin = require("firebase-admin");
+admin.initializeApp();
+const db = admin.firestore();
+
+2️⃣ Scheduled Function (Runs Every Hour)
+exports.checkPromoExpiry = functions.pubsub.schedule("every 60 minutes").onRun(async () => {
+  const now = new Date();
+
+  // Deactivate expired promos
+  const expired = await db.collection("promotions")
+    .where("isActive", "==", true)
+    .where("endDate", "<=", now)
+    .get();
+
+  expired.forEach(async (doc) => {
+    await doc.ref.update({ isActive: false });
+    const data = doc.data();
+    await db.collection("notifications").add({
+      recipientId: data.merchantId,
+      type: "merchant",
+      title: "Promotion Ended",
+      message: `Your promotion "${data.title}" has expired.`,
+      isRead: false,
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+  });
+
+  // Activate scheduled promos
+  const scheduled = await db.collection("promotions")
+    .where("isActive", "==", false)
+    .where("status", "==", "approved")
+    .where("startDate", "<=", now)
+    .get();
+
+  scheduled.forEach(async (doc) => {
+    await doc.ref.update({ isActive: true });
+    const data = doc.data();
+    await db.collection("notifications").add({
+      recipientId: data.merchantId,
+      type: "merchant",
+      title: "Promotion Started",
+      message: `Your promotion "${data.title}" is now live!`,
+      isRead: false,
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+  });
+
+  console.log("Promo scheduler executed successfully");
+  return null;
+});
+
+🧩 3️⃣ Firestore Trigger (Optional — Immediate Response)
+
+To auto-disable a promo as soon as admin changes its end date:
+
+exports.autoDeactivatePromo = functions.firestore
+  .document("promotions/{promoId}")
+  .onWrite(async (change, context) => {
+    const after = change.after.data();
+    if (after.isActive && after.endDate.toDate() < new Date()) {
+      await change.after.ref.update({ isActive: false });
+    }
+  });
+
+🧠 What This Does
+
+Every hour, Firebase automatically checks promotions.
+
+If endDate < now → deactivate and notify merchant.
+
+If startDate <= now and approved → activate and notify merchant.
+
+Runs 24/7 on Google’s servers — no manual refresh needed.
+
+✅ Expected Output
+
+Replit should generate:
+
+Firebase function file (functions/index.js)
+
+Cloud scheduler job (runs hourly)
+
+Firestore trigger for instant expiry
+
+Integration with notifications
+
+Real-time UI reflection (homepage auto-updates via snapshot listener)
