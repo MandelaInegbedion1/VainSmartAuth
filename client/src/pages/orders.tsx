@@ -393,10 +393,13 @@ export default function Orders() {
                 <Button 
                   size="sm" 
                   className="bg-blue-600 text-white hover:bg-blue-700"
+                  asChild
                   data-testid={`button-view-order-${order.id}`}
                 >
-                  <Eye className="w-4 h-4 mr-1" />
-                  View Details
+                  <Link href={`/orders/${order.id}`}>
+                    <Eye className="w-4 h-4 mr-1" />
+                    View Details
+                  </Link>
                 </Button>
                 
                 {/* Cancel button for pending orders */}

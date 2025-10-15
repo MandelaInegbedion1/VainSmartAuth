@@ -951,6 +951,28 @@ export const getOrdersByUser = async (userId: string): Promise<Order[]> => {
   }
 };
 
+// Get single order by ID
+export const getOrderById = async (orderId: string): Promise<Order | null> => {
+  console.log("🔍 getOrderById called for:", orderId);
+  
+  try {
+    const docRef = doc(db, ORDERS_COLLECTION, orderId);
+    const docSnap = await getDoc(docRef);
+    
+    if (docSnap.exists()) {
+      const orderData = { id: docSnap.id, ...docSnap.data() } as Order;
+      console.log("✅ Order found:", orderData.id);
+      return orderData;
+    } else {
+      console.log("❌ Order not found:", orderId);
+      return null;
+    }
+  } catch (error) {
+    console.error("❌ Error in getOrderById:", error);
+    throw error;
+  }
+};
+
 // Get orders by merchant (for merchant dashboard)
 export const getOrdersByMerchant = async (merchantId: string): Promise<Order[]> => {
   console.log("🔍 Loading orders for merchant:", merchantId);

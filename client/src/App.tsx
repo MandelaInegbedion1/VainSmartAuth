@@ -19,6 +19,7 @@ import ResetPassword from "@/pages/reset-password";
 import Profile from "@/pages/profile";
 import Wishlist from "@/pages/wishlist";
 import Orders from "@/pages/orders";
+import OrderDetail from "@/pages/order-detail";
 import Help from "@/pages/help";
 import TrackOrder from "@/pages/track-order";
 import Returns from "@/pages/returns";
@@ -68,6 +69,11 @@ function Router() {
       <Route path="/orders">
         <ProtectedRoute>
           <Orders />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/orders/:id">
+        <ProtectedRoute>
+          <OrderDetail />
         </ProtectedRoute>
       </Route>
       <Route path="/wallet">
