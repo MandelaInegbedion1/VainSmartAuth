@@ -5,16 +5,18 @@ import { useCategories } from "@/hooks/use-categories";
 import { 
   X, 
   Grid3X3, 
-  Laptop, 
-  Shirt, 
-  Home, 
+  BookOpen, 
+  Smartphone, 
+  PawPrint, 
+  Building2, 
   Trophy, 
-  Book, 
+  Shirt, 
+  Wrench, 
+  Laptop2, 
+  UtensilsCrossed, 
   Sparkles, 
-  Car, 
-  Utensils, 
-  Heart, 
-  Settings 
+  MonitorSmartphone, 
+  HardHat
 } from "lucide-react";
 
 interface SidebarProps {
@@ -108,16 +110,18 @@ export default function Sidebar({
               {!isLoading && categories.map((category) => {
                 const getCategoryIcon = (categoryName: string) => {
                   switch(categoryName) {
-                    case "Electronics": return <Laptop className="w-4 h-4 mr-3" />;
-                    case "Fashion": return <Shirt className="w-4 h-4 mr-3" />;
-                    case "Home & Garden": return <Home className="w-4 h-4 mr-3" />;
+                    case "Publishing": return <BookOpen className="w-4 h-4 mr-3" />;
+                    case "Phones/Mobile services": return <Smartphone className="w-4 h-4 mr-3" />;
+                    case "Pets & Animal": return <PawPrint className="w-4 h-4 mr-3" />;
+                    case "Properties/Rent": return <Building2 className="w-4 h-4 mr-3" />;
                     case "Sports": return <Trophy className="w-4 h-4 mr-3" />;
-                    case "Books": return <Book className="w-4 h-4 mr-3" />;
-                    case "Beauty": return <Sparkles className="w-4 h-4 mr-3" />;
-                    case "Automotive": return <Car className="w-4 h-4 mr-3" />;
-                    case "Food": return <Utensils className="w-4 h-4 mr-3" />;
-                    case "Health": return <Heart className="w-4 h-4 mr-3" />;
-                    case "Services": return <Settings className="w-4 h-4 mr-3" />;
+                    case "Fashion/Clothing": return <Shirt className="w-4 h-4 mr-3" />;
+                    case "General Services": return <Wrench className="w-4 h-4 mr-3" />;
+                    case "Science & Technology": return <Laptop2 className="w-4 h-4 mr-3" />;
+                    case "Food & Restaurants": return <UtensilsCrossed className="w-4 h-4 mr-3" />;
+                    case "Entertainment": return <Sparkles className="w-4 h-4 mr-3" />;
+                    case "Electronic products": return <MonitorSmartphone className="w-4 h-4 mr-3" />;
+                    case "Building/construction": return <HardHat className="w-4 h-4 mr-3" />;
                     default: return <Grid3X3 className="w-4 h-4 mr-3" />;
                   }
                 };

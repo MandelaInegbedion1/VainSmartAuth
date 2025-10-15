@@ -150,7 +150,7 @@ export const seedCategories = async (country: string): Promise<void> => {
 
   console.log(`📦 Adding ${categories.length} categories for ${country}...`);
   
-  // Add all 10 categories for this country
+  // Add all categories for this country
   for (const categoryName of categories) {
     const categoryDoc = doc(categoriesRef);
     const categoryData = {
