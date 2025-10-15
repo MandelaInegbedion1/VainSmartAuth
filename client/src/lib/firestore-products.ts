@@ -275,12 +275,10 @@ export const deleteAllCategoriesForCountry = async (country: string): Promise<vo
     
     console.log(`📊 Found ${querySnapshot.size} categories to delete for ${country}`);
     
-    const batch = writeBatch(db);
-    querySnapshot.docs.forEach((doc) => {
-      batch.delete(doc.ref);
-    });
+    // Delete categories one by one to avoid batch permission issues
+    const deletePromises = querySnapshot.docs.map(doc => deleteDoc(doc.ref));
+    await Promise.all(deletePromises);
     
-    await batch.commit();
     console.log(`✅ Successfully deleted ${querySnapshot.size} categories for ${country}`);
   } catch (error) {
     console.error('❌ Error deleting categories:', error);
