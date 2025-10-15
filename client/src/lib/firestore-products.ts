@@ -101,6 +101,42 @@ export const getActiveFlashSales = async (country: string): Promise<Product[]> =
   });
 };
 
+// Check and clear expired flash sales from products (run on app load)
+export const checkExpiredFlashSales = async (): Promise<void> => {
+  const productsRef = collection(db, PRODUCTS_COLLECTION);
+  const q = query(
+    productsRef,
+    where('isFlashSale', '==', true)
+  );
+  
+  const snapshot = await getDocs(q);
+  const now = new Date();
+  const batch = writeBatch(db);
+  let expiredCount = 0;
+  
+  for (const docSnapshot of snapshot.docs) {
+    const product = { id: docSnapshot.id, ...docSnapshot.data() } as Product;
+    
+    if (product.flashSaleEndDate && new Date(product.flashSaleEndDate) < now) {
+      // Clear flash sale fields
+      const productRef = doc(db, PRODUCTS_COLLECTION, product.id);
+      batch.update(productRef, {
+        isFlashSale: false,
+        flashSaleEndDate: null,
+        discountPrice: null,
+        promotionId: null,
+        updatedAt: new Date().toISOString()
+      });
+      expiredCount++;
+    }
+  }
+  
+  if (expiredCount > 0) {
+    await batch.commit();
+    console.log(`⏰ Cleared ${expiredCount} expired flash sales from products`);
+  }
+};
+
 // ============ ADMIN PRODUCT APPROVAL ============
 
 // Approve a product (change status to published)

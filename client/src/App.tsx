@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +11,8 @@ import { LocationProvider } from "@/hooks/use-location";
 import ProtectedRoute from "@/components/protected-route";
 import AdminRoute from "@/components/admin-route";
 import Homepage from "@/pages/homepage";
+import { checkExpiredFlashSales } from "@/lib/firestore-products";
+import { checkExpiredPromotions } from "@/lib/firestore-promotions";
 import Login from "@/pages/login";
 import Register from "@/pages/register";
 import ResetPassword from "@/pages/reset-password";
@@ -204,6 +207,32 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => {
+    // Check and clear expired promotions and flash sales on app load
+    // Only run if user has necessary permissions (silently fail if not)
+    const checkExpiredSales = async () => {
+      try {
+        await Promise.all([
+          checkExpiredFlashSales(),
+          checkExpiredPromotions()
+        ]);
+        console.log("✅ Successfully checked for expired sales");
+      } catch (error) {
+        // Silently handle permission errors - expiry will be filtered client-side
+        if (error.code !== 'permission-denied' && error.code !== 'failed-precondition') {
+          console.error("Error checking expired sales:", error);
+        }
+      }
+    };
+
+    checkExpiredSales();
+
+    // Also check periodically (every 10 minutes)
+    const interval = setInterval(checkExpiredSales, 10 * 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
