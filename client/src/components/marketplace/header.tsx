@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package, CheckCircle, Clock } from "lucide-react";
+import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package, CheckCircle, Clock, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -148,6 +148,12 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                       <Link href="/profile">
                         <User className="mr-2 h-4 w-4" />
                         Profile
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
+                      <Link href="/wallet">
+                        <Wallet className="mr-2 h-4 w-4" />
+                        My Wallet
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
