@@ -254,10 +254,10 @@ export default function WalletTopUpPage() {
                   {quickAmounts.map((quickAmount) => (
                     <Button
                       key={quickAmount}
-                      variant="secondary"
                       size="sm"
                       onClick={() => setAmount(quickAmount.toString())}
                       disabled={isLoading || !paystackLoaded}
+                      className="bg-blue-600 text-white hover:bg-blue-700"
                       data-testid={`button-quick-amount-${quickAmount}`}
                     >
                       ₦{quickAmount.toLocaleString()}
