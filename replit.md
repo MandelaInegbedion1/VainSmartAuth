@@ -8,6 +8,22 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+**October 15, 2025**: Product Approval Workflow (Jumia-style Moderation)
+- **Status System**: Implemented 5-state product lifecycle (pending_approval → published/rejected/suspended/draft)
+- **Admin Review Panel**: Created dedicated "Pending Products" section in Admin Dashboard with:
+  - Live count badge showing pending products requiring review
+  - Approve/Reject/Suspend actions with reason tracking
+  - Complete audit trail (approvedBy, approvedAt, rejectionReason, suspensionReason)
+- **Merchant Visibility**: Updated merchant products page to show:
+  - Color-coded status badges (yellow=pending, green=published, red=rejected, orange=suspended, gray=draft)
+  - Rejection/suspension reason display for transparency
+  - Stats breakdown by approval status
+- **Security Enhancements**:
+  - Admin-role validation on all approval mutations
+  - Automatic cleanup of prior rejection/suspension metadata when re-approving
+  - Real-time badge updates via callback mechanism
+- **Storefront Protection**: Modified product queries to only show "published" products to customers
+
 **October 15, 2025**: Category System Update
 - **Category Replacement**: Updated from 10 old categories to 13 new marketplace-specific categories
 - **Old Categories Removed**: Automotive, Beauty, Books, Electronics, Fashion, Food, Health, Home & Garden, Services, Sports
@@ -49,6 +65,14 @@ Preferred communication style: Simple, everyday language.
 - **Review Management**: Full CRUD operations for customer reviews
 - **Rating Aggregation**: Automatic calculation of product ratings and review counts
 - **Review Display**: Integrated review sections on product pages and order history
+
+## Product Approval Workflow
+- **Moderation System**: Jumia-style product approval workflow before publication
+- **Status Lifecycle**: 5-state system (pending_approval → published/rejected/suspended/draft)
+- **Admin Review Panel**: Dedicated interface for product approval with approve/reject/suspend actions
+- **Merchant Transparency**: Real-time status updates with rejection/suspension reasons
+- **Storefront Protection**: Only approved (published) products visible to customers
+- **Audit Trail**: Complete tracking of approval history and admin actions
 
 # System Architecture
 
