@@ -74,6 +74,33 @@ export const restoreProduct = async (productId: string): Promise<void> => {
   });
 };
 
+// Get products with active flash sales by country
+export const getActiveFlashSales = async (country: string): Promise<Product[]> => {
+  const productsRef = collection(db, PRODUCTS_COLLECTION);
+  const now = new Date().toISOString();
+  
+  const q = query(
+    productsRef,
+    where('country', '==', country),
+    where('status', '==', 'published'),
+    where('deleted', '==', false),
+    where('isFlashSale', '==', true),
+    orderBy('flashSaleEndDate', 'asc')
+  );
+  
+  const snapshot = await getDocs(q);
+  const products = snapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  } as Product));
+  
+  // Filter out expired flash sales on the client side
+  return products.filter(product => {
+    if (!product.flashSaleEndDate) return false;
+    return new Date(product.flashSaleEndDate) > new Date(now);
+  });
+};
+
 // ============ ADMIN PRODUCT APPROVAL ============
 
 // Approve a product (change status to published)

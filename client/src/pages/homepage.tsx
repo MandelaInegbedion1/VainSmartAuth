@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import Header from "@/components/marketplace/header";
 import Sidebar from "@/components/marketplace/sidebar";
 import HeroBanner from "@/components/marketplace/hero-banner";
+import FlashSalesSection from "@/components/marketplace/flash-sales-section";
 import ProductGrid from "@/components/marketplace/product-grid";
 import Footer from "@/components/marketplace/footer";
 import { useCategories } from "@/hooks/use-categories";
@@ -75,6 +76,11 @@ export default function Homepage() {
           {/* Hero Banner - Show only on homepage without search */}
           {showHeroBanner && !searchQuery.trim() && (
             <HeroBanner onShopNow={handleShopNow} />
+          )}
+
+          {/* Flash Sales Section - Show when no search or category filter */}
+          {!searchQuery.trim() && selectedCategory === "all" && (
+            <FlashSalesSection />
           )}
 
           {/* Products Section */}
