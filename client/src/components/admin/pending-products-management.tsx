@@ -35,7 +35,18 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
   const loadPendingProducts = async () => {
     setIsLoading(true);
     try {
+      console.log("🔍 DEBUG: Loading pending products...");
       const pendingProducts = await getPendingProducts();
+      console.log("🔍 DEBUG: Pending products fetched:", pendingProducts.length, pendingProducts);
+      
+      // Debug: Check all products in database
+      const { collection, getDocs } = await import('firebase/firestore');
+      const { db } = await import('@/lib/firebase');
+      const allProductsSnapshot = await getDocs(collection(db, 'products'));
+      const allProducts = allProductsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      console.log("🔍 DEBUG: ALL products count:", allProducts.length);
+      console.log("🔍 DEBUG: ALL products details:", allProducts.map((p: any) => ({ id: p.id, name: p.name, status: p.status, deleted: p.deleted })));
+      
       setProducts(pendingProducts);
     } catch (error) {
       console.error("Error loading pending products:", error);
