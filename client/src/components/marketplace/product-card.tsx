@@ -7,6 +7,7 @@ import { useCart } from "@/hooks/use-cart";
 import { useWishlist } from "@/hooks/use-wishlist";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+import CountdownTimer from "@/components/CountdownTimer";
 import type { Product } from "@shared/schema";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,18 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       maximumFractionDigits: 0,
     }).format(price);
   };
+
+  // Calculate discount percentage
+  const calculateDiscount = () => {
+    if (product.discountPrice && product.price) {
+      return Math.round(((product.price - product.discountPrice) / product.price) * 100);
+    }
+    return 0;
+  };
+
+  const discountPercentage = calculateDiscount();
+  const displayPrice = product.discountPrice || product.price;
+  const hasDiscount = !!product.discountPrice && product.isFlashSale;
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -118,7 +131,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
       <CardContent className="p-0 bg-white">
         {/* Product Image */}
-        <div className="aspect-[4/3] overflow-hidden bg-gray-50">
+        <div className="aspect-[4/3] overflow-hidden bg-gray-50 relative">
           <img
             src={product.images?.[0] || product.imageUrl}
             alt={product.name}
@@ -130,6 +143,18 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
               img.src = "https://picsum.photos/400/300?random=" + Math.floor(Math.random() * 1000);
             }}
           />
+          
+          {/* Discount Badge */}
+          {hasDiscount && discountPercentage > 0 && (
+            <div className="absolute left-2 top-2 z-10">
+              <Badge 
+                className="bg-red-500 text-white font-bold text-xs px-2 py-1 no-default-hover-elevate"
+                data-testid={`badge-discount-${product.id}`}
+              >
+                -{discountPercentage}%
+              </Badge>
+            </div>
+          )}
         </div>
 
         {/* Product Info */}
@@ -140,11 +165,32 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
           </h3>
 
           {/* Price */}
-          <div className="mb-3">
-            <span className="text-lg font-bold text-blue-600">
-              {formatPrice(product.price)}
-            </span>
+          <div className="mb-2">
+            <div className="flex items-center gap-2">
+              <span className={cn(
+                "text-lg font-bold",
+                hasDiscount ? "text-red-500" : "text-blue-600"
+              )}>
+                {formatPrice(displayPrice)}
+              </span>
+              {hasDiscount && (
+                <span className="text-sm text-gray-400 line-through">
+                  {formatPrice(product.price)}
+                </span>
+              )}
+            </div>
           </div>
+
+          {/* Flash Sale Countdown */}
+          {hasDiscount && product.flashSaleEndDate && (
+            <div className="mb-2">
+              <CountdownTimer 
+                endDate={product.flashSaleEndDate} 
+                className="text-xs"
+                showIcon={true}
+              />
+            </div>
+          )}
 
           {/* Add to Cart Button */}
           <Button
