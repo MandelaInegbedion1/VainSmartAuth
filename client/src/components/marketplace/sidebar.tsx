@@ -16,7 +16,8 @@ import {
   UtensilsCrossed, 
   Sparkles, 
   MonitorSmartphone, 
-  HardHat
+  HardHat,
+  Package
 } from "lucide-react";
 
 interface SidebarProps {
@@ -104,6 +105,7 @@ export default function Sidebar({
                     case "Entertainment": return <Sparkles className="w-4 h-4 mr-3" />;
                     case "Electronic products": return <MonitorSmartphone className="w-4 h-4 mr-3" />;
                     case "Building/construction": return <HardHat className="w-4 h-4 mr-3" />;
+                    case "Miscellaneous": return <Package className="w-4 h-4 mr-3" />;
                     default: return <Grid3X3 className="w-4 h-4 mr-3" />;
                   }
                 };

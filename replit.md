@@ -9,12 +9,12 @@ Preferred communication style: Simple, everyday language.
 # Recent Changes
 
 **October 15, 2025**: Category System Update
-- **Category Replacement**: Updated from 10 old categories to 12 new marketplace-specific categories
+- **Category Replacement**: Updated from 10 old categories to 13 new marketplace-specific categories
 - **Old Categories Removed**: Automotive, Beauty, Books, Electronics, Fashion, Food, Health, Home & Garden, Services, Sports
-- **New Categories Added**: Publishing, Phones/Mobile services, Pets & Animal, Properties/Rent, Sports, Fashion/Clothing, General Services, Science & Technology, Food & Restaurants, Entertainment, Electronic products, Building/construction
-- **Admin Tools**: Added "Replace Categories" button in Admin Panel to execute category migration
-- **Sidebar Icons**: Updated category icons to match new category structure
-- **Database Migration**: Created replaceCategoriesForCountry function for atomic category replacement
+- **New Categories Added**: Publishing, Phones/Mobile services, Pets & Animal, Properties/Rent, Sports, Fashion/Clothing, General Services, Science & Technology, Food & Restaurants, Entertainment, Electronic products, Building/construction, Miscellaneous
+- **Admin Tools**: Added "Replace All Countries" button in Admin Panel to execute global category migration
+- **Sidebar Icons**: Updated category icons to match new category structure (Package icon for Miscellaneous)
+- **Database Migration**: Created replaceAllCategories function for atomic category replacement across all countries
 
 **September 20, 2025**: Complete marketplace implementation with all core features
 - **Order Management**: Connected all order displays to real Firestore data

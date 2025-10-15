@@ -284,7 +284,8 @@ export const categories = [
   "Food & Restaurants",
   "Entertainment",
   "Electronic products",
-  "Building/construction"
+  "Building/construction",
+  "Miscellaneous"
 ] as const;
 
 // Category insert schema for forms
