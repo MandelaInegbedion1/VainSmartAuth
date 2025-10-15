@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Edit, Trash, Tag, RefreshCw } from "lucide-react";
+import { Plus, Edit, Trash, Tag, RefreshCw, Globe } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry } from "@/lib/firestore-products";
+import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry, replaceAllCategories } from "@/lib/firestore-products";
 import type { Category } from "@shared/schema";
 
 export default function CategoriesManagement() {
@@ -17,6 +17,7 @@ export default function CategoriesManagement() {
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [isReplacing, setIsReplacing] = useState(false);
+  const [isReplacingAll, setIsReplacingAll] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -193,6 +194,33 @@ export default function CategoriesManagement() {
     }
   };
 
+  const handleReplaceAllCategories = async () => {
+    if (!confirm("⚠️ This will DELETE all existing categories for ALL COUNTRIES and create NEW 12 categories everywhere. This cannot be undone. Are you absolutely sure?")) {
+      return;
+    }
+
+    setIsReplacingAll(true);
+    try {
+      await replaceAllCategories();
+      
+      toast({
+        title: "All Categories Replaced Successfully!",
+        description: "Old categories have been deleted and new 12 categories have been created for all countries.",
+      });
+
+      await loadCategories();
+    } catch (error) {
+      console.error("Error replacing all categories:", error);
+      toast({
+        title: "Error",
+        description: "Failed to replace categories for all countries. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsReplacingAll(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <Card>
@@ -222,13 +250,13 @@ export default function CategoriesManagement() {
           <div className="flex gap-2">
             <Button 
               variant="outline" 
-              onClick={handleReplaceCategories} 
-              disabled={isReplacing}
-              data-testid="button-replace-categories"
-              className="bg-orange-500 text-white hover:bg-orange-600"
+              onClick={handleReplaceAllCategories} 
+              disabled={isReplacingAll}
+              data-testid="button-replace-all-categories"
+              className="bg-green-600 text-white hover:bg-green-700"
             >
-              <RefreshCw className={`w-4 h-4 mr-2 ${isReplacing ? 'animate-spin' : ''}`} />
-              {isReplacing ? "Replacing..." : "Replace Categories"}
+              <Globe className={`w-4 h-4 mr-2 ${isReplacingAll ? 'animate-spin' : ''}`} />
+              {isReplacingAll ? "Replacing All..." : "Replace All Countries"}
             </Button>
             
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>

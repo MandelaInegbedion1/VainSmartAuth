@@ -304,6 +304,58 @@ export const replaceCategoriesForCountry = async (country: string): Promise<void
   }
 };
 
+// Get all unique countries from existing categories
+export const getAllCountriesWithCategories = async (): Promise<string[]> => {
+  console.log('🌍 Fetching all countries with categories...');
+  
+  try {
+    const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+    const querySnapshot = await getDocs(categoriesRef);
+    
+    const countries = new Set<string>();
+    querySnapshot.docs.forEach((doc) => {
+      const data = doc.data();
+      if (data.country) {
+        countries.add(data.country);
+      }
+    });
+    
+    const uniqueCountries = Array.from(countries);
+    console.log(`📊 Found ${uniqueCountries.length} countries:`, uniqueCountries);
+    return uniqueCountries;
+  } catch (error) {
+    console.error('❌ Error fetching countries:', error);
+    return [];
+  }
+};
+
+// Replace categories for ALL countries at once
+export const replaceAllCategories = async (): Promise<void> => {
+  console.log('🌍 Replacing categories for ALL countries...');
+  
+  try {
+    // Get all countries with categories
+    const countries = await getAllCountriesWithCategories();
+    
+    if (countries.length === 0) {
+      console.log('⚠️ No countries found with categories');
+      return;
+    }
+    
+    console.log(`🔄 Replacing categories for ${countries.length} countries...`);
+    
+    // Replace categories for each country
+    for (const country of countries) {
+      await replaceCategoriesForCountry(country);
+    }
+    
+    console.log(`✅ Successfully replaced categories for all ${countries.length} countries!`);
+  } catch (error) {
+    console.error('❌ Error replacing all categories:', error);
+    throw error;
+  }
+};
+
 // Get all categories (admin view)
 export const getAllCategories = async (): Promise<Category[]> => {
   console.log('🔍 Loading all categories (admin access)...');
