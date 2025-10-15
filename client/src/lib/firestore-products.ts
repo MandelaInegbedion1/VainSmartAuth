@@ -264,6 +264,48 @@ export const deleteCategory = async (categoryId: string): Promise<void> => {
   }
 };
 
+// Delete all categories for a specific country
+export const deleteAllCategoriesForCountry = async (country: string): Promise<void> => {
+  console.log(`🗑️ Deleting all categories for ${country}...`);
+  
+  try {
+    const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+    const q = query(categoriesRef, where("country", "==", country));
+    const querySnapshot = await getDocs(q);
+    
+    console.log(`📊 Found ${querySnapshot.size} categories to delete for ${country}`);
+    
+    const batch = writeBatch(db);
+    querySnapshot.docs.forEach((doc) => {
+      batch.delete(doc.ref);
+    });
+    
+    await batch.commit();
+    console.log(`✅ Successfully deleted ${querySnapshot.size} categories for ${country}`);
+  } catch (error) {
+    console.error('❌ Error deleting categories:', error);
+    throw error;
+  }
+};
+
+// Replace categories for a specific country (delete old, add new)
+export const replaceCategoriesForCountry = async (country: string): Promise<void> => {
+  console.log(`🔄 Replacing categories for ${country}...`);
+  
+  try {
+    // First, delete all existing categories
+    await deleteAllCategoriesForCountry(country);
+    
+    // Then, seed new categories
+    await seedCategories(country);
+    
+    console.log(`✅ Successfully replaced categories for ${country}`);
+  } catch (error) {
+    console.error('❌ Error replacing categories:', error);
+    throw error;
+  }
+};
+
 // Get all categories (admin view)
 export const getAllCategories = async (): Promise<Category[]> => {
   console.log('🔍 Loading all categories (admin access)...');

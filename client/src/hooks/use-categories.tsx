@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getCategoriesByCountry, seedCategories } from "@/lib/firestore-products";
+import { getCategoriesByCountry, replaceCategoriesForCountry } from "@/lib/firestore-products";
 import { useAuth } from "@/hooks/use-auth";
 import { categories as staticCategories } from "@shared/schema";
 import type { Category } from "@shared/schema";
@@ -42,16 +42,16 @@ export function useCategories() {
 
   console.log("📋 useCategories - Final categories:", categories);
 
-  // Function to seed categories for user's country
-  const handleSeedCategories = async () => {
+  // Function to replace categories for user's country (delete old + seed new)
+  const handleReplaceCategories = async () => {
     if (!userCountry || isSeeding) return;
     
     try {
       setIsSeeding(true);
-      await seedCategories(userCountry);
-      await refetch(); // Refresh categories after seeding
+      await replaceCategoriesForCountry(userCountry);
+      await refetch(); // Refresh categories after replacing
     } catch (error) {
-      console.error('Error seeding categories:', error);
+      console.error('Error replacing categories:', error);
     } finally {
       setIsSeeding(false);
     }
@@ -64,7 +64,7 @@ export function useCategories() {
     userCountry,
     isSeeding,
     isUsingFallback: firestoreCategories.length === 0,
-    seedCategories: handleSeedCategories,
+    replaceCategories: handleReplaceCategories,
     refetch
   };
 }

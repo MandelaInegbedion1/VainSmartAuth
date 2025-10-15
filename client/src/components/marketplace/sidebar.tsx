@@ -34,7 +34,7 @@ export default function Sidebar({
   onClose, 
   className 
 }: SidebarProps) {
-  const { categories, isLoading, userCountry, isSeeding, isUsingFallback, seedCategories } = useCategories();
+  const { categories, isLoading, userCountry, isSeeding, isUsingFallback, replaceCategories } = useCategories();
 
   return (
     <>
@@ -88,20 +88,21 @@ export default function Sidebar({
                 </div>
               )}
 
-              {/* Show seed button only if using fallback categories */}
-              {!isLoading && isUsingFallback && (
+              {/* Show replace button - allow users to update categories */}
+              {!isLoading && (
                 <div className="text-center py-2 mb-2">
                   <p className="text-xs text-black mb-2">
-                    Using local categories
+                    {isUsingFallback ? "Using local categories" : "Update available"}
                   </p>
                   <Button 
                     size="sm" 
                     variant="outline"
-                    onClick={seedCategories}
+                    onClick={replaceCategories}
                     disabled={isSeeding}
-                    className="w-full text-xs h-7"
+                    className="w-full text-xs h-7 bg-blue-500 hover:bg-blue-600 text-white"
+                    data-testid="button-update-categories"
                   >
-                    {isSeeding ? "Setting up..." : "Setup Database"}
+                    {isSeeding ? "Updating..." : isUsingFallback ? "Setup Categories" : "Update Categories"}
                   </Button>
                 </div>
               )}
