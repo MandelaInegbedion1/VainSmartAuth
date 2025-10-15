@@ -254,7 +254,7 @@ export default function WalletTopUpPage() {
                   {quickAmounts.map((quickAmount) => (
                     <Button
                       key={quickAmount}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       onClick={() => setAmount(quickAmount.toString())}
                       disabled={isLoading || !paystackLoaded}
