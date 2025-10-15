@@ -29,7 +29,7 @@ const productFormSchema = z.object({
   categoryId: z.string().min(1, "Category selection is required"),
   stock: z.number().min(0, "Stock must be positive"),
   imageUrl: z.string().optional(),
-  status: z.enum(["active", "draft"]).default("active"),
+  status: z.enum(["pending_approval", "published", "rejected", "suspended", "draft"]).default("pending_approval"),
   tags: z.string().optional(),
   isFeatured: z.boolean().default(false),
 });
@@ -61,7 +61,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
       categoryId: "",
       stock: 0,
       imageUrl: "",
-      status: "active",
+      status: "pending_approval",
       tags: "",
       isFeatured: false,
     },
@@ -133,7 +133,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
           categoryId: product.categoryId,
           stock: product.stock,
           imageUrl: product.imageUrl,
-          status: product.status as "active" | "draft",
+          status: product.status as "pending_approval" | "published" | "rejected" | "suspended" | "draft",
           tags: product.tags?.join(", ") || "",
           isFeatured: product.isFeatured || false,
         });
@@ -255,8 +255,8 @@ const { categories = [] } = useCategories(); // Use the hook properly
         // Create new product
         await createProduct(productData);
         toast({
-          title: "Product created",
-          description: "Your product has been successfully created and is now live in the marketplace.",
+          title: "Product submitted for review",
+          description: "Your product has been submitted and is pending admin approval before it goes live.",
         });
       }
       
