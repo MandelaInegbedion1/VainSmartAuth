@@ -11,7 +11,11 @@ import { getPendingProducts, approveProduct, rejectProduct, suspendProduct } fro
 import { useAuth } from "@/hooks/use-auth";
 import type { Product } from "@shared/schema";
 
-export default function PendingProductsManagement() {
+interface PendingProductsManagementProps {
+  onCountChange?: () => void;
+}
+
+export default function PendingProductsManagement({ onCountChange }: PendingProductsManagementProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -21,7 +25,7 @@ export default function PendingProductsManagement() {
   const [rejectReason, setRejectReason] = useState("");
   const [suspendReason, setSuspendReason] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -46,21 +50,23 @@ export default function PendingProductsManagement() {
   };
 
   const handleApprove = async (product: Product) => {
-    if (!user?.uid) return;
+    if (!user?.uid || !userProfile?.role) return;
     
     setIsProcessing(true);
     try {
-      await approveProduct(product.id, user.uid);
+      await approveProduct(product.id, user.uid, userProfile.role);
       toast({
         title: "Product Approved",
         description: `"${product.name}" has been published to the marketplace.`,
       });
       await loadPendingProducts();
+      // Update the badge count in the sidebar
+      onCountChange?.();
     } catch (error) {
       console.error("Error approving product:", error);
       toast({
         title: "Error",
-        description: "Failed to approve product.",
+        description: error instanceof Error ? error.message : "Failed to approve product.",
         variant: "destructive",
       });
     } finally {
@@ -69,11 +75,11 @@ export default function PendingProductsManagement() {
   };
 
   const handleReject = async () => {
-    if (!selectedProduct || !user?.uid || !rejectReason.trim()) return;
+    if (!selectedProduct || !user?.uid || !userProfile?.role || !rejectReason.trim()) return;
     
     setIsProcessing(true);
     try {
-      await rejectProduct(selectedProduct.id, user.uid, rejectReason);
+      await rejectProduct(selectedProduct.id, user.uid, rejectReason, userProfile.role);
       toast({
         title: "Product Rejected",
         description: `"${selectedProduct.name}" has been rejected.`,
@@ -82,11 +88,13 @@ export default function PendingProductsManagement() {
       setRejectReason("");
       setSelectedProduct(null);
       await loadPendingProducts();
+      // Update the badge count in the sidebar
+      onCountChange?.();
     } catch (error) {
       console.error("Error rejecting product:", error);
       toast({
         title: "Error",
-        description: "Failed to reject product.",
+        description: error instanceof Error ? error.message : "Failed to reject product.",
         variant: "destructive",
       });
     } finally {
@@ -95,11 +103,11 @@ export default function PendingProductsManagement() {
   };
 
   const handleSuspend = async () => {
-    if (!selectedProduct || !user?.uid || !suspendReason.trim()) return;
+    if (!selectedProduct || !user?.uid || !userProfile?.role || !suspendReason.trim()) return;
     
     setIsProcessing(true);
     try {
-      await suspendProduct(selectedProduct.id, user.uid, suspendReason);
+      await suspendProduct(selectedProduct.id, user.uid, suspendReason, userProfile.role);
       toast({
         title: "Product Suspended",
         description: `"${selectedProduct.name}" has been suspended.`,
@@ -108,11 +116,13 @@ export default function PendingProductsManagement() {
       setSuspendReason("");
       setSelectedProduct(null);
       await loadPendingProducts();
+      // Update the badge count in the sidebar
+      onCountChange?.();
     } catch (error) {
       console.error("Error suspending product:", error);
       toast({
         title: "Error",
-        description: "Failed to suspend product.",
+        description: error instanceof Error ? error.message : "Failed to suspend product.",
         variant: "destructive",
       });
     } finally {

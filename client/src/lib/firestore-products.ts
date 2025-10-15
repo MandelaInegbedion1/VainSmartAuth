@@ -77,19 +77,39 @@ export const restoreProduct = async (productId: string): Promise<void> => {
 // ============ ADMIN PRODUCT APPROVAL ============
 
 // Approve a product (change status to published)
-export const approveProduct = async (productId: string, adminId: string): Promise<void> => {
+export const approveProduct = async (productId: string, adminId: string, adminRole?: string): Promise<void> => {
+  // Security: Verify admin role
+  if (adminRole && adminRole !== "admin") {
+    throw new Error("Unauthorized: Only admins can approve products");
+  }
+  
   console.log(`✅ Approving product ${productId} by admin ${adminId}`);
   const docRef = doc(db, PRODUCTS_COLLECTION, productId);
+  
+  // Clear prior rejection/suspension metadata when approving
   await updateDoc(docRef, {
     status: "published",
     approvedBy: adminId,
     approvedAt: new Date().toISOString(),
+    // Clear prior rejection metadata
+    rejectedBy: null,
+    rejectedAt: null,
+    rejectionReason: null,
+    // Clear prior suspension metadata
+    suspendedBy: null,
+    suspendedAt: null,
+    suspensionReason: null,
     updatedAt: new Date().toISOString(),
   });
 };
 
 // Reject a product with a reason
-export const rejectProduct = async (productId: string, adminId: string, reason: string): Promise<void> => {
+export const rejectProduct = async (productId: string, adminId: string, reason: string, adminRole?: string): Promise<void> => {
+  // Security: Verify admin role
+  if (adminRole && adminRole !== "admin") {
+    throw new Error("Unauthorized: Only admins can reject products");
+  }
+  
   console.log(`❌ Rejecting product ${productId} by admin ${adminId}`);
   const docRef = doc(db, PRODUCTS_COLLECTION, productId);
   await updateDoc(docRef, {
@@ -102,7 +122,12 @@ export const rejectProduct = async (productId: string, adminId: string, reason: 
 };
 
 // Suspend a product with a reason
-export const suspendProduct = async (productId: string, adminId: string, reason: string): Promise<void> => {
+export const suspendProduct = async (productId: string, adminId: string, reason: string, adminRole?: string): Promise<void> => {
+  // Security: Verify admin role
+  if (adminRole && adminRole !== "admin") {
+    throw new Error("Unauthorized: Only admins can suspend products");
+  }
+  
   console.log(`⚠️ Suspending product ${productId} by admin ${adminId}`);
   const docRef = doc(db, PRODUCTS_COLLECTION, productId);
   await updateDoc(docRef, {
@@ -131,6 +156,18 @@ export const getPendingProducts = async (): Promise<Product[]> => {
   
   console.log(`✅ Found ${products.length} pending products`);
   return products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+};
+
+// Get count of pending products for badge display
+export const getPendingProductsCount = async (): Promise<number> => {
+  const q = query(
+    collection(db, PRODUCTS_COLLECTION),
+    where("status", "==", "pending_approval"),
+    where("deleted", "==", false)
+  );
+  
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.size;
 };
 
 export const getProductsByMerchant = async (merchantId: string): Promise<Product[]> => {

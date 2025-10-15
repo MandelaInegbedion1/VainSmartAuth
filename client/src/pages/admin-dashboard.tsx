@@ -15,7 +15,7 @@ import {
   suspendMerchant,
   searchUsers 
 } from "@/lib/firestore";
-import { getAllProducts, getAllOrders, getPendingProducts } from "@/lib/firestore-products";
+import { getAllProducts, getAllOrders, getPendingProducts, getPendingProductsCount } from "@/lib/firestore-products";
 import { auth } from "@/lib/firebase";
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
 import UsersManagement from "@/components/admin/users-management";
@@ -78,14 +78,14 @@ export default function AdminDashboard() {
 
       // Load products and orders
       try {
-        const [products, orders, pendingProds] = await Promise.all([
+        const [products, orders, pendingCount] = await Promise.all([
           getAllProducts(),
           getAllOrders(),
-          getPendingProducts()
+          getPendingProductsCount()
         ]);
         setAllProducts(products);
         setAllOrders(orders);
-        setPendingProductsCount(pendingProds.length);
+        setPendingProductsCount(pendingCount);
       } catch (error) {
         console.error("Error loading products/orders:", error);
       }
@@ -99,6 +99,16 @@ export default function AdminDashboard() {
       });
     } finally {
       setIsLoadingData(false);
+    }
+  };
+
+  // Refresh pending products count only
+  const loadPendingProductsCount = async () => {
+    try {
+      const count = await getPendingProductsCount();
+      setPendingProductsCount(count);
+    } catch (error) {
+      console.error("Error loading pending products count:", error);
     }
   };
 
@@ -259,7 +269,7 @@ export default function AdminDashboard() {
       case 'categories':
         return <CategoriesManagement />;
       case 'pending-products':
-        return <PendingProductsManagement />;
+        return <PendingProductsManagement onCountChange={loadPendingProductsCount} />;
       case 'products':
         return <ProductsManagement />;
       case 'wallets':
