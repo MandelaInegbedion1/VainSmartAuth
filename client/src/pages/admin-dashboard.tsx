@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
-import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw, ClipboardCheck } from "lucide-react";
+import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw, ClipboardCheck, Percent } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +28,7 @@ import WalletsManagement from "@/components/admin/wallets-management";
 import DisputesReviewsManagement from "@/components/admin/disputes-reviews-management";
 import ProductsManagement from "@/components/admin/products-management";
 import PendingProductsManagement from "@/components/admin/pending-products-management";
+import PromotionsManagement from "@/components/admin/promotions-management";
 import WithdrawalsManagement from "@/components/admin/withdrawals-management";
 import { RefundsManagement } from "@/components/admin/refunds-management";
 import type { Merchant, UserProfile, Product, Order } from "@shared/schema";
@@ -272,6 +273,8 @@ export default function AdminDashboard() {
         return <PendingProductsManagement onCountChange={loadPendingProductsCount} />;
       case 'products':
         return <ProductsManagement />;
+      case 'promotions':
+        return <PromotionsManagement />;
       case 'wallets':
         return <PlatformWalletDashboard />;
       case 'orders':
@@ -399,6 +402,7 @@ export default function AdminDashboard() {
                       { path: 'categories', label: 'Categories', icon: Tags },
                       { path: 'pending-products', label: 'Pending Products', icon: ClipboardCheck, badge: pendingProductsCount },
                       { path: 'products', label: 'Products', icon: Package },
+                      { path: 'promotions', label: 'Promotions', icon: Percent },
                       { path: 'orders', label: 'Orders', icon: ShoppingCart },
                       { path: 'payments', label: 'Payments', icon: CreditCard },
                       { path: 'wallets', label: 'Wallets', icon: Wallet },
