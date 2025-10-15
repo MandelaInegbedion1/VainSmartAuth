@@ -334,7 +334,6 @@ export default function MerchantWithdrawals() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <DollarSign className="w-5 h-5" />
                   Withdrawal History
                 </CardTitle>
                 <CardDescription>Track your withdrawal requests and their status</CardDescription>
@@ -403,7 +402,6 @@ export default function MerchantWithdrawals() {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <DollarSign className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <h3 className="text-lg font-semibold mb-2">No Withdrawal Requests</h3>
                     <p className="text-muted-foreground">
                       You haven't made any withdrawal requests yet.
