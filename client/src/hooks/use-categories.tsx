@@ -30,8 +30,25 @@ export function useCategories() {
   console.log("📊 useCategories - Is loading:", isLoading);
   console.log("📊 useCategories - Error:", error);
 
+  // Define the correct category order (Miscellaneous should be last)
+  const categoryOrder = [
+    "Publishing",
+    "Phones/Mobile services",
+    "Pets & Animal",
+    "Properties/Rent",
+    "Sports",
+    "Fashion/Clothing",
+    "General Services",
+    "Science & Technology",
+    "Food & Restaurants",
+    "Entertainment",
+    "Electronic products",
+    "Building/construction",
+    "Miscellaneous"  // Last category
+  ];
+
   // Use Firestore categories if available, otherwise fall back to static categories
-  const categories = firestoreCategories.length > 0 ? firestoreCategories : 
+  let categories = firestoreCategories.length > 0 ? firestoreCategories : 
     staticCategories.map((name, index) => ({
       id: `static-${index}`,
       name,
@@ -39,6 +56,18 @@ export function useCategories() {
       isActive: true,
       createdAt: new Date().toISOString(),
     } as Category));
+
+  // Sort categories according to the defined order
+  categories = [...categories].sort((a, b) => {
+    const indexA = categoryOrder.indexOf(a.name);
+    const indexB = categoryOrder.indexOf(b.name);
+    
+    // If category not found in order array, place it at the end
+    if (indexA === -1) return 1;
+    if (indexB === -1) return -1;
+    
+    return indexA - indexB;
+  });
 
   console.log("📋 useCategories - Final categories:", categories);
 
