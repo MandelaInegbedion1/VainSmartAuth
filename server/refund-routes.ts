@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { getFirestore } from "firebase-admin/firestore";
+import { getAuth } from "firebase-admin/auth";
 import { getApps } from "firebase-admin/app";
 import { 
   refundSchema,
@@ -20,8 +21,10 @@ import {
 
 // Initialize Firebase connection (reuse existing if available)
 let db: any = null;
+let auth: any = null;
 if (getApps().length > 0) {
   db = getFirestore();
+  auth = getAuth();
 }
 
 // Helper function to verify Firebase auth token and get user ID
@@ -39,29 +42,26 @@ async function verifyAuthToken(req: Request): Promise<string | null> {
       throw new Error('Static admin tokens not allowed');
     }
 
-    // TODO: Implement proper Firebase token verification
-    // For now, return null to force proper authentication
-    return null;
+    if (!auth) {
+      console.error('Firebase Auth not initialized');
+      return null;
+    }
+
+    // Verify Firebase ID token
+    const decodedToken = await auth.verifyIdToken(token);
+    return decodedToken.uid;
   } catch (error) {
     console.error('Error verifying auth token:', error);
     return null;
   }
 }
 
-// SECURITY WARNING: This refund system has authentication vulnerabilities
-// DO NOT USE IN PRODUCTION without implementing proper Firebase auth verification
-
 // Helper function to check if user is admin
 async function isAdmin(userId: string): Promise<boolean> {
   try {
-    // TEMPORARY: Disable admin functionality for security
-    console.warn('🚨 SECURITY WARNING: Admin refund functionality disabled due to auth vulnerabilities');
-    return false;
-    
-    // TODO: Implement proper admin checking
-    // const userDoc = await db.collection('users').doc(userId).get();
-    // const userData = userDoc.data();
-    // return userData?.role === 'admin';
+    const userDoc = await db.collection('users').doc(userId).get();
+    const userData = userDoc.data();
+    return userData?.role === 'admin';
   } catch (error) {
     console.error('Error checking admin status:', error);
     return false;
