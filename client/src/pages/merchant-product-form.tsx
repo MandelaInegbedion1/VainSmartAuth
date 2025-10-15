@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useParams } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ArrowLeft, Upload, X } from "lucide-react";
-import { ObjectUploader } from "@/components/ObjectUploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useCategories } from "@/hooks/use-categories";
 import { getMerchantByUid } from "@/lib/firestore";
 import { createProduct, updateProduct, getProduct } from "@/lib/firestore-products";
+import { uploadMultipleFilesToStorage } from "@/lib/firebase-storage";
 import { insertProductSchema } from "@shared/schema";
 import type { Merchant, InsertProduct, Product } from "@shared/schema";
 
@@ -50,6 +50,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
   const [isLoading, setIsLoading] = useState(false);
   const [uploadedImageUrls, setUploadedImageUrls] = useState<string[]>([]);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<ProductFormData>({
     resolver: zodResolver(productFormSchema),
@@ -156,40 +157,51 @@ const { categories = [] } = useCategories(); // Use the hook properly
     }
   };
 
-  // Real image upload handling with cloud storage
-  const handleImageUploadSuccess = (uploadedUrl: string) => {
-    console.log("✅ Image uploaded successfully:", uploadedUrl);
-    setUploadedImageUrls(prev => {
-      const newUrls = [...prev, uploadedUrl];
-      // Auto-set the first image as the product image URL
-      if (newUrls.length === 1) {
-        form.setValue("imageUrl", uploadedUrl);
-        console.log("Set primary image URL:", uploadedUrl);
-      }
-      return newUrls;
-    });
-    setIsUploadingImages(false);
-  };
+  // Handle file selection and upload to Firebase Storage
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
 
-  const getUploadParameters = async () => {
     setIsUploadingImages(true);
-    const response = await fetch('/api/objects/upload', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
     
-    if (!response.ok) {
+    try {
+      console.log(`📤 Uploading ${files.length} file(s) to Firebase Storage...`);
+      
+      // Convert FileList to Array
+      const filesArray = Array.from(files);
+      
+      // Upload all files to Firebase Storage
+      const downloadURLs = await uploadMultipleFilesToStorage(filesArray, "products/images/");
+      
+      console.log("✅ All images uploaded successfully:", downloadURLs);
+      
+      // Add new URLs to existing ones
+      setUploadedImageUrls(prev => [...prev, ...downloadURLs]);
+      
+      // Set the primary image if this is the first upload
+      if (uploadedImageUrls.length === 0 && downloadURLs.length > 0) {
+        form.setValue("imageUrl", downloadURLs[0]);
+      }
+      
+      toast({
+        title: "Images uploaded",
+        description: `${downloadURLs.length} image(s) uploaded successfully to Firebase Storage.`,
+      });
+      
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (error) {
+      console.error("❌ Error uploading images:", error);
+      toast({
+        title: "Upload failed",
+        description: "Failed to upload images. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsUploadingImages(false);
-      throw new Error('Failed to get upload URL');
     }
-    
-    const { uploadURL } = await response.json();
-    return {
-      method: 'PUT' as const,
-      url: uploadURL,
-    };
   };
 
   const removeImage = (index: number) => {
@@ -499,17 +511,26 @@ const { categories = [] } = useCategories(); // Use the hook properly
                         </p>
                       </div>
                       <div className="mt-4">
-                        <ObjectUploader
-                          maxNumberOfFiles={20}
-                          maxFileSize={10 * 1024 * 1024} // 10MB
-                          onGetUploadParameters={getUploadParameters}
-                          onComplete={handleImageUploadSuccess}
+                        <input
+                          ref={fileInputRef}
+                          type="file"
                           accept="image/*"
-                          buttonClassName="cursor-pointer"
+                          multiple
+                          onChange={handleFileChange}
+                          disabled={isUploadingImages}
+                          className="hidden"
+                          id="product-images-input"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={isUploadingImages}
+                          className="cursor-pointer"
                         >
                           <Upload className="w-4 h-4 mr-2" />
-                          {isUploadingImages ? "Uploading..." : "Choose Images"}
-                        </ObjectUploader>
+                          {isUploadingImages ? "Uploading to Firebase..." : "Choose Images"}
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -601,12 +622,6 @@ const { categories = [] } = useCategories(); // Use the hook properly
                   type="submit"
                   disabled={isLoading}
                   data-testid="button-save-product"
-                  onClick={() => {
-                    console.log("🔥 SUBMIT BUTTON CLICKED!");
-                    console.log("🔥 Form errors:", form.formState.errors);
-                    console.log("🔥 Form values:", form.getValues());
-                    console.log("🔥 Is form valid:", form.formState.isValid);
-                  }}
                 >
                   {isLoading ? (
                     <>
