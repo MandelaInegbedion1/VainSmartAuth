@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Edit, Trash, Tag } from "lucide-react";
+import { Plus, Edit, Trash, Tag, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,13 +9,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
-import { getAllCategories, createCategory, updateCategory, deleteCategory } from "@/lib/firestore-products";
+import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry } from "@/lib/firestore-products";
 import type { Category } from "@shared/schema";
 
 export default function CategoriesManagement() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [isReplacing, setIsReplacing] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -165,6 +166,33 @@ export default function CategoriesManagement() {
     setIsEditDialogOpen(true);
   };
 
+  const handleReplaceCategories = async () => {
+    if (!confirm("This will DELETE all existing categories for Nigeria and create NEW categories. Are you sure?")) {
+      return;
+    }
+
+    setIsReplacing(true);
+    try {
+      await replaceCategoriesForCountry("Nigeria");
+      
+      toast({
+        title: "Categories Replaced Successfully",
+        description: "All old categories have been deleted and new categories have been created for Nigeria.",
+      });
+
+      await loadCategories();
+    } catch (error) {
+      console.error("Error replacing categories:", error);
+      toast({
+        title: "Error",
+        description: "Failed to replace categories. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsReplacing(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <Card>
@@ -180,7 +208,7 @@ export default function CategoriesManagement() {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Tag className="w-5 h-5" />
@@ -191,13 +219,25 @@ export default function CategoriesManagement() {
             </CardDescription>
           </div>
           
-          <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="button-add-category">
-                <Plus className="w-4 h-4 mr-2" />
-                Add Category
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={handleReplaceCategories} 
+              disabled={isReplacing}
+              data-testid="button-replace-categories"
+              className="bg-orange-500 text-white hover:bg-orange-600"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${isReplacing ? 'animate-spin' : ''}`} />
+              {isReplacing ? "Replacing..." : "Replace Categories"}
+            </Button>
+            
+            <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="button-add-category">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Category
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Create New Category</DialogTitle>
@@ -251,6 +291,7 @@ export default function CategoriesManagement() {
               </div>
             </DialogContent>
           </Dialog>
+          </div>
         </CardHeader>
         
         <CardContent>
