@@ -487,12 +487,12 @@ const { categories = [] } = useCategories(); // Use the hook properly
                       <div className="space-y-2">
                         <p className="text-lg font-medium">Upload Product Images</p>
                         <p className="text-sm text-muted-foreground">
-                          Support for PNG, JPG, WEBP. Max 5 images.
+                          Support for PNG, JPG, WEBP. Upload as many images as needed.
                         </p>
                       </div>
                       <div className="mt-4">
                         <ObjectUploader
-                          maxNumberOfFiles={1}
+                          maxNumberOfFiles={20}
                           maxFileSize={10 * 1024 * 1024} // 10MB
                           onGetUploadParameters={getUploadParameters}
                           onComplete={handleImageUploadSuccess}
@@ -575,6 +575,12 @@ const { categories = [] } = useCategories(); // Use the hook properly
                   type="submit"
                   disabled={isLoading}
                   data-testid="button-save-product"
+                  onClick={() => {
+                    console.log("🔥 SUBMIT BUTTON CLICKED!");
+                    console.log("🔥 Form errors:", form.formState.errors);
+                    console.log("🔥 Form values:", form.getValues());
+                    console.log("🔥 Is form valid:", form.formState.isValid);
+                  }}
                 >
                   {isLoading ? (
                     <>
