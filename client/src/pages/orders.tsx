@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, ChevronDown, Star, MessageSquare, X } from "lucide-react";
+import { Package, ArrowLeft, Calendar, Eye, Truck, ChevronDown, Star, MessageSquare, X } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -241,8 +241,8 @@ export default function Orders() {
           </div>
           <div className="flex gap-2">
             <Button 
-              variant="outline" 
               size="sm" 
+              className="bg-blue-600 text-white hover:bg-blue-700"
               onClick={loadUserOrders}
               disabled={isLoading}
               data-testid="button-refresh-orders"
@@ -251,8 +251,8 @@ export default function Orders() {
             </Button>
             {import.meta.env.DEV && (
               <Button 
-                variant="outline" 
                 size="sm" 
+                className="bg-blue-600 text-white hover:bg-blue-700"
                 onClick={createTestOrder}
                 disabled={isLoading}
                 data-testid="button-create-test-order"
@@ -315,6 +315,7 @@ export default function Orders() {
                     {order.orderStatus.charAt(0).toUpperCase() + order.orderStatus.slice(1)}
                   </Badge>
                   <Badge 
+                    className={order.paymentStatus === 'paid' ? 'bg-green-600 text-white hover:bg-green-700' : ''} 
                     variant={order.paymentStatus === 'paid' ? 'default' : 'secondary'} 
                     data-testid={`badge-payment-status-${order.id}`}
                   >
@@ -328,7 +329,6 @@ export default function Orders() {
                   {formatDate(order.createdAt)}
                 </div>
                 <div className="flex items-center gap-1">
-                  <DollarSign className="w-4 h-4" />
                   Total: {formatCurrency(order.totalAmount)}
                 </div>
               </div>
@@ -390,7 +390,11 @@ export default function Orders() {
               </div>
               
               <div className="flex flex-wrap gap-2 mt-6">
-                <Button variant="outline" size="sm" data-testid={`button-view-order-${order.id}`}>
+                <Button 
+                  size="sm" 
+                  className="bg-blue-600 text-white hover:bg-blue-700"
+                  data-testid={`button-view-order-${order.id}`}
+                >
                   <Eye className="w-4 h-4 mr-1" />
                   View Details
                 </Button>
@@ -408,7 +412,11 @@ export default function Orders() {
                   </Button>
                 )}
                 {(order.orderStatus === "shipped" || order.orderStatus === "processing") && (
-                  <Button variant="outline" size="sm" data-testid={`button-track-order-${order.id}`}>
+                  <Button 
+                    size="sm" 
+                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    data-testid={`button-track-order-${order.id}`}
+                  >
                     <Truck className="w-4 h-4 mr-1" />
                     Track Package
                   </Button>
@@ -416,7 +424,11 @@ export default function Orders() {
                 {order.orderStatus === "delivered" && (
                   <Collapsible>
                     <CollapsibleTrigger asChild>
-                      <Button variant="outline" size="sm" data-testid={`button-review-order-${order.id}`}>
+                      <Button 
+                        size="sm" 
+                        className="bg-blue-600 text-white hover:bg-blue-700"
+                        data-testid={`button-review-order-${order.id}`}
+                      >
                         <Star className="w-4 h-4 mr-1" />
                         Review Products
                         <ChevronDown className="w-4 h-4 ml-1" />
@@ -449,7 +461,7 @@ export default function Orders() {
                             rating: 0,
                             reviewCount: 0,
                             tags: [],
-                            status: "active" as const,
+                            status: "published" as const,
                             deleted: false,
                             isFeatured: false,
                             createdAt: "",
