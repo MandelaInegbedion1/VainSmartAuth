@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Plus, Package, ShoppingBag, BarChart3, Settings, Eye, Edit, Trash2, Wallet } from "lucide-react";
+import { Plus, Package, ShoppingBag, BarChart3, Settings, Eye, Edit, Trash2, Wallet, Tag } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -324,6 +324,18 @@ export default function MerchantDashboard() {
                 </CardTitle>
                 <CardDescription>
                   Request withdrawals from your earnings
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card className="hover-elevate cursor-pointer" onClick={() => navigate("/merchant/promotions")}>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Tag className="w-5 h-5 text-primary" />
+                  Promotions & Sales
+                </CardTitle>
+                <CardDescription>
+                  Create flash sales and discount promotions
                 </CardDescription>
               </CardHeader>
             </Card>
