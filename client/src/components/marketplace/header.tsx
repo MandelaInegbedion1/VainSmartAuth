@@ -181,10 +181,6 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                         </Link>
                       </DropdownMenuItem>
                     )}
-                    <DropdownMenuItem onClick={handleRefreshStatus}>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Refresh Account Status
-                    </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut}>

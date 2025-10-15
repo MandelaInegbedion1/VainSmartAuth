@@ -73,7 +73,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/returns" className="text-gray-300 hover:text-white">
-                  Returns & Refunds
+                  Refund Policy
                 </Link>
               </li>
               <li>

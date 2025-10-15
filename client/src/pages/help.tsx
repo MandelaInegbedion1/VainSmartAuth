@@ -50,7 +50,7 @@ export default function Help() {
         },
         {
           question: "Can I get a refund?",
-          answer: "Yes, we offer refunds within 30 days of delivery for eligible items. Items must be in original condition and packaging. See our Returns & Refunds policy for details."
+          answer: "Yes, we offer refunds within 30 days of delivery for eligible items. Items must be in original condition and packaging. See our Refund Policy for details."
         }
       ]
     },
@@ -86,7 +86,7 @@ export default function Help() {
         },
         {
           question: "How do I return an item?",
-          answer: "Visit our Returns & Refunds page to initiate a return. You'll receive a prepaid return label and instructions for sending back your item."
+          answer: "Visit our Refund Policy page to initiate a return. You'll receive a prepaid return label and instructions for sending back your item."
         },
         {
           question: "Can I exchange an item?",
