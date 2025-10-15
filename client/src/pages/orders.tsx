@@ -402,8 +402,8 @@ export default function Orders() {
                 {/* Cancel button for pending orders */}
                 {order.orderStatus === "pending" && (
                   <Button 
-                    variant="destructive" 
                     size="sm" 
+                    className="bg-blue-600 text-white hover:bg-blue-700"
                     onClick={() => cancelOrder(order.id)}
                     data-testid={`button-cancel-order-${order.id}`}
                   >
@@ -464,6 +464,7 @@ export default function Orders() {
                             status: "published" as const,
                             deleted: false,
                             isFeatured: false,
+                            isFlashSale: false,
                             createdAt: "",
                             updatedAt: ""
                           };
