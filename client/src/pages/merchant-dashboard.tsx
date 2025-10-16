@@ -210,9 +210,9 @@ export default function MerchantDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant={merchant.approved ? "default" : "secondary"} className="no-default-hover-elevate">
+              <div className={`px-3 py-1 rounded-md text-sm font-semibold ${merchant.approved ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-700"}`}>
                 {merchant.approved ? "Approved Merchant" : "Pending Approval"}
-              </Badge>
+              </div>
               <Button onClick={() => navigate("/")} className="bg-blue-600 text-white hover:bg-blue-700">
                 Back to Dashboard
               </Button>
