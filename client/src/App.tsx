@@ -171,6 +171,11 @@ function Router() {
           <AdminDashboard />
         </AdminRoute>
       </Route>
+      <Route path="/admin/promotions">
+        <AdminRoute>
+          <AdminDashboard />
+        </AdminRoute>
+      </Route>
       <Route path="/admin/orders">
         <AdminRoute>
           <AdminDashboard />
