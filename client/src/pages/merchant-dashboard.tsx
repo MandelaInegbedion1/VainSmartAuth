@@ -144,6 +144,24 @@ export default function MerchantDashboard() {
     }
   };
 
+  const getStatusBadge = (status: string) => {
+    const statusConfig = {
+      published: { label: "Published", className: "bg-green-600 text-white" },
+      pending_approval: { label: "Pending Approval", className: "bg-yellow-600 text-white" },
+      rejected: { label: "Rejected", className: "bg-red-600 text-white" },
+      suspended: { label: "Suspended", className: "bg-orange-600 text-white" },
+      draft: { label: "Draft", className: "bg-gray-400 text-white" },
+    };
+
+    const config = statusConfig[status as keyof typeof statusConfig] || { label: status, className: "bg-gray-400 text-white" };
+    
+    return (
+      <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${config.className}`}>
+        {config.label}
+      </span>
+    );
+  };
+
   const initializeCategories = async () => {
     try {
       console.log("🚀 Starting category initialization...");
@@ -403,9 +421,7 @@ export default function MerchantDashboard() {
                           <h4 className="font-medium">{product.name}</h4>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>₦{product.price}</span>
-                            <Badge variant={product.status === "published" ? "default" : "secondary"}>
-                              {product.status}
-                            </Badge>
+                            {getStatusBadge(product.status)}
                             <span>•</span>
                             <span>{product.categoryName}</span>
                           </div>
