@@ -156,11 +156,11 @@ export default function MerchantProducts() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Button onClick={() => navigate("/merchant/products/new")} data-testid="button-add-product">
+              <Button onClick={() => navigate("/merchant/products/new")} data-testid="button-add-product" className="bg-blue-600 text-white hover:bg-blue-700">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Product
               </Button>
-              <Button onClick={() => navigate("/merchant")} variant="outline">
+              <Button onClick={() => navigate("/merchant")} className="bg-blue-600 text-white hover:bg-blue-700">
                 Back to Dashboard
               </Button>
             </div>
@@ -214,7 +214,7 @@ export default function MerchantProducts() {
                     }
                   </p>
                   {!searchTerm && (
-                    <Button onClick={() => navigate("/merchant/products/new")} data-testid="button-add-first-product">
+                    <Button onClick={() => navigate("/merchant/products/new")} data-testid="button-add-first-product" className="bg-blue-600 text-white hover:bg-blue-700">
                       <Plus className="w-4 h-4 mr-2" />
                       Add Your First Product
                     </Button>
