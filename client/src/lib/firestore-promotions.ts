@@ -32,13 +32,20 @@ export async function createPromotion(promotion: InsertPromotion): Promise<strin
 // Get all promotions (admin view)
 export async function getAllPromotions(): Promise<Promotion[]> {
   const promotionsRef = collection(db, 'promotions');
-  const q = query(promotionsRef, orderBy('createdAt', 'desc'));
+  const q = query(promotionsRef);
   const snapshot = await getDocs(q);
   
-  return snapshot.docs.map(doc => ({
+  const promotions = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Promotion));
+  
+  // Sort manually in JavaScript to avoid index requirement
+  return promotions.sort((a, b) => {
+    const aTime = new Date(a.createdAt || "").getTime();
+    const bTime = new Date(b.createdAt || "").getTime();
+    return bTime - aTime; // Descending order (newest first)
+  });
 }
 
 // Get promotions by country
@@ -48,15 +55,21 @@ export async function getPromotionsByCountry(country: string): Promise<Promotion
     promotionsRef,
     where('country', '==', country),
     where('status', '==', 'approved'),
-    where('isActive', '==', true),
-    orderBy('createdAt', 'desc')
+    where('isActive', '==', true)
   );
   
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({
+  const promotions = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Promotion));
+  
+  // Sort manually in JavaScript to avoid index requirement
+  return promotions.sort((a, b) => {
+    const aTime = new Date(a.createdAt || "").getTime();
+    const bTime = new Date(b.createdAt || "").getTime();
+    return bTime - aTime; // Descending order (newest first)
+  });
 }
 
 // Get promotions by merchant
@@ -64,15 +77,21 @@ export async function getPromotionsByMerchant(merchantId: string): Promise<Promo
   const promotionsRef = collection(db, 'promotions');
   const q = query(
     promotionsRef,
-    where('merchantId', '==', merchantId),
-    orderBy('createdAt', 'desc')
+    where('merchantId', '==', merchantId)
   );
   
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({
+  const promotions = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Promotion));
+  
+  // Sort manually in JavaScript to avoid index requirement
+  return promotions.sort((a, b) => {
+    const aTime = new Date(a.createdAt || "").getTime();
+    const bTime = new Date(b.createdAt || "").getTime();
+    return bTime - aTime; // Descending order (newest first)
+  });
 }
 
 // Get pending promotions (admin review)
@@ -80,15 +99,21 @@ export async function getPendingPromotions(): Promise<Promotion[]> {
   const promotionsRef = collection(db, 'promotions');
   const q = query(
     promotionsRef,
-    where('status', '==', 'pending_approval'),
-    orderBy('createdAt', 'desc')
+    where('status', '==', 'pending_approval')
   );
   
   const snapshot = await getDocs(q);
-  return snapshot.docs.map(doc => ({
+  const promotions = snapshot.docs.map(doc => ({
     id: doc.id,
     ...doc.data()
   } as Promotion));
+  
+  // Sort manually in JavaScript to avoid index requirement
+  return promotions.sort((a, b) => {
+    const aTime = new Date(a.createdAt || "").getTime();
+    const bTime = new Date(b.createdAt || "").getTime();
+    return bTime - aTime; // Descending order (newest first)
+  });
 }
 
 // Get a single promotion by ID
