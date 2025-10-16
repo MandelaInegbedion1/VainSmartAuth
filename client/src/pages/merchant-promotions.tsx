@@ -203,14 +203,14 @@ export default function MerchantPromotions() {
         </div>
         <div className="flex items-center gap-3">
           <Button 
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="!bg-blue-600 hover:!bg-blue-700 !text-white"
             data-testid="button-filter-promotions"
           >
             Filter Promotions
           </Button>
           <Button 
             onClick={() => setShowCreateDialog(true)} 
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="!bg-blue-600 hover:!bg-blue-700 !text-white"
             data-testid="button-create-promotion"
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -231,7 +231,7 @@ export default function MerchantPromotions() {
               </p>
               <Button 
                 onClick={() => setShowCreateDialog(true)}
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white"
               >
                 <Plus className="h-4 w-4 mr-2" />
                 Create Promotion
@@ -446,7 +446,7 @@ export default function MerchantPromotions() {
             <Button
               onClick={handleCreatePromotion}
               disabled={isSubmitting || !formData.title || selectedProducts.length === 0}
-              className="bg-blue-600 hover:bg-blue-700 text-white disabled:bg-gray-400"
+              className="!bg-blue-600 hover:!bg-blue-700 !text-white disabled:!bg-gray-400"
               data-testid="button-submit-promotion"
             >
               {isSubmitting ? "Creating..." : "Create Promotion"}
