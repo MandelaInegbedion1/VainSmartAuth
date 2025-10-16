@@ -181,7 +181,7 @@ export default function MerchantDashboard() {
   // Calculate real stats
   const totalProducts = products.length;
   const totalOrders = orders.length;
-  const activeProducts = products.filter(p => p.status === "active").length;
+  const activeProducts = products.filter(p => p.status === "published").length;
   const totalRevenue = orders.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
   
   // Calculate monthly growth (orders from last 30 days)
@@ -403,7 +403,7 @@ export default function MerchantDashboard() {
                           <h4 className="font-medium">{product.name}</h4>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <span>₦{product.price}</span>
-                            <Badge variant={product.status === "active" ? "default" : "secondary"}>
+                            <Badge variant={product.status === "published" ? "default" : "secondary"}>
                               {product.status}
                             </Badge>
                             <span>•</span>
