@@ -312,7 +312,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
-            <Button variant="outline" size="sm" onClick={() => navigate("/merchant/products")}>
+            <Button size="sm" onClick={() => navigate("/merchant/products")} className="bg-blue-600 text-white hover:bg-blue-700">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Products
             </Button>
@@ -523,10 +523,9 @@ const { categories = [] } = useCategories(); // Use the hook properly
                         />
                         <Button
                           type="button"
-                          variant="outline"
                           onClick={() => fileInputRef.current?.click()}
                           disabled={isUploadingImages}
-                          className="cursor-pointer"
+                          className="bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                         >
                           <Upload className="w-4 h-4 mr-2" />
                           {isUploadingImages ? "Uploading to Firebase..." : "Choose Images"}
@@ -612,9 +611,9 @@ const { categories = [] } = useCategories(); // Use the hook properly
               <div className="flex items-center justify-end gap-4">
                 <Button
                   type="button"
-                  variant="outline"
                   onClick={() => navigate("/merchant/products")}
                   disabled={isLoading}
+                  className="bg-blue-600 text-white hover:bg-blue-700"
                 >
                   Cancel
                 </Button>
@@ -622,10 +621,11 @@ const { categories = [] } = useCategories(); // Use the hook properly
                   type="submit"
                   disabled={isLoading}
                   data-testid="button-save-product"
+                  className="bg-blue-600 text-white hover:bg-blue-700"
                 >
                   {isLoading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2" />
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
                       {isEdit ? "Updating..." : "Creating..."}
                     </>
                   ) : (
