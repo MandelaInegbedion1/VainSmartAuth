@@ -184,10 +184,10 @@ export default function MerchantProducts() {
                   />
                 </div>
                 <Button 
-                  variant={showDeleted ? "default" : "outline"}
                   size="sm"
                   onClick={() => setShowDeleted(!showDeleted)}
                   data-testid="button-toggle-deleted"
+                  className="bg-blue-600 text-white hover:bg-blue-700"
                 >
                   {showDeleted ? "Show Active" : "Show Deleted"} 
                   {deletedProducts.length > 0 && (
