@@ -266,7 +266,7 @@ export default function MerchantWithdrawals() {
                           Request Withdrawal
                         </Button>
                       </DialogTrigger>
-                      <DialogContent>
+                      <DialogContent className="bg-background">
                         <DialogHeader>
                           <DialogTitle>Request Withdrawal</DialogTitle>
                           <DialogDescription>
@@ -310,13 +310,18 @@ export default function MerchantWithdrawals() {
                         </div>
                         
                         <DialogFooter>
-                          <Button variant="outline" onClick={() => setIsDialogOpen(false)}>
+                          <Button 
+                            variant="outline" 
+                            onClick={() => setIsDialogOpen(false)}
+                            data-testid="button-cancel-withdrawal"
+                          >
                             Cancel
                           </Button>
                           <Button 
                             onClick={handleWithdrawalSubmit}
                             disabled={createWithdrawalMutation.isPending}
                             data-testid="button-submit-withdrawal"
+                            className="bg-blue-600 text-white hover:bg-blue-700"
                           >
                             {createWithdrawalMutation.isPending ? "Submitting..." : "Submit Request"}
                           </Button>
