@@ -203,8 +203,7 @@ export default function MerchantPromotions() {
         </div>
         <div className="flex items-center gap-3">
           <Button 
-            variant="outline"
-            className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+            className="bg-blue-600 hover:bg-blue-700 text-white"
             data-testid="button-filter-promotions"
           >
             Filter Promotions
