@@ -323,11 +323,11 @@ export default function MerchantOrders() {
                 )}
 
                 <div className="flex gap-3 mt-6">
-                  <Button variant="outline" size="sm" data-testid={`button-view-order-${order.id}`}>
+                  <Button size="sm" data-testid={`button-view-order-${order.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
                     <Eye className="w-4 h-4 mr-1" />
                     View Full Details
                   </Button>
-                  <Button variant="outline" size="sm" data-testid={`button-contact-customer-${order.id}`}>
+                  <Button size="sm" data-testid={`button-contact-customer-${order.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
                     <CreditCard className="w-4 h-4 mr-1" />
                     Contact Customer
                   </Button>
