@@ -311,9 +311,9 @@ export default function MerchantWithdrawals() {
                         
                         <DialogFooter>
                           <Button 
-                            variant="outline" 
                             onClick={() => setIsDialogOpen(false)}
                             data-testid="button-cancel-withdrawal"
+                            className="bg-blue-600 text-white hover:bg-blue-700"
                           >
                             Cancel
                           </Button>
