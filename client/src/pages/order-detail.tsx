@@ -11,11 +11,7 @@ import { getOrderById } from "@/lib/firestore-products";
 import type { Order } from "@shared/schema";
 
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    minimumFractionDigits: 0,
-  }).format(amount);
+  return `₦${amount.toLocaleString()}`;
 };
 
 const formatDate = (dateString: string) => {
@@ -67,8 +63,11 @@ export default function OrderDetail() {
           return;
         }
 
-        // Verify this order belongs to the current user
-        if (orderData.customerId !== user.uid) {
+        // Verify this order belongs to the current user OR user is a merchant with products in this order
+        const isMerchantOrder = orderData.products?.some(product => product.merchantId === user.uid);
+        const isCustomerOrder = orderData.customerId === user.uid;
+        
+        if (!isCustomerOrder && !isMerchantOrder) {
           toast({
             title: "Access denied",
             description: "You don't have permission to view this order.",
