@@ -210,10 +210,10 @@ export default function MerchantDashboard() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant={merchant.approved ? "default" : "secondary"}>
+              <Badge variant={merchant.approved ? "default" : "secondary"} className="no-default-hover-elevate">
                 {merchant.approved ? "Approved Merchant" : "Pending Approval"}
               </Badge>
-              <Button onClick={() => navigate("/")} variant="outline">
+              <Button onClick={() => navigate("/")} className="bg-blue-600 text-white hover:bg-blue-700">
                 Back to Dashboard
               </Button>
             </div>
@@ -366,7 +366,7 @@ export default function MerchantDashboard() {
                     Recent products you've added to the marketplace
                   </CardDescription>
                 </div>
-                <Button onClick={() => navigate("/merchant/products/new")} className="flex items-center gap-2">
+                <Button onClick={() => navigate("/merchant/products/new")} className="flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700">
                   <Plus className="w-4 h-4" />
                   Add Product
                 </Button>
@@ -402,7 +402,7 @@ export default function MerchantDashboard() {
                         <div>
                           <h4 className="font-medium">{product.name}</h4>
                           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <span>${product.price}</span>
+                            <span>₦{product.price}</span>
                             <Badge variant={product.status === "active" ? "default" : "secondary"}>
                               {product.status}
                             </Badge>
