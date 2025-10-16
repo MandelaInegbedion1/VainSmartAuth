@@ -447,7 +447,7 @@ export default function MerchantDashboard() {
                   ))}
                   {products.length > 5 && (
                     <div className="text-center pt-4">
-                      <Button variant="outline" onClick={() => navigate("/merchant/products")}>
+                      <Button onClick={() => navigate("/merchant/products")} className="bg-blue-600 text-white hover:bg-blue-700">
                         View All Products ({products.length})
                       </Button>
                     </div>
