@@ -202,11 +202,13 @@ export default function MerchantPromotions() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Input
-            placeholder="Search promotions..."
-            className="w-64"
-            data-testid="input-search-promotions"
-          />
+          <Button 
+            variant="outline"
+            className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+            data-testid="button-filter-promotions"
+          >
+            Filter Promotions
+          </Button>
           <Button 
             onClick={() => setShowCreateDialog(true)} 
             className="bg-blue-600 hover:bg-blue-700 text-white"
