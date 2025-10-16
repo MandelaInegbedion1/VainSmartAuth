@@ -201,10 +201,21 @@ export default function MerchantPromotions() {
             Create and manage flash sales for your products
           </p>
         </div>
-        <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-promotion">
-          <Plus className="h-4 w-4 mr-2" />
-          Create Promotion
-        </Button>
+        <div className="flex items-center gap-3">
+          <Input
+            placeholder="Search promotions..."
+            className="w-64"
+            data-testid="input-search-promotions"
+          />
+          <Button 
+            onClick={() => setShowCreateDialog(true)} 
+            className="bg-blue-600 hover:bg-blue-700 text-white"
+            data-testid="button-create-promotion"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Create Promotion
+          </Button>
+        </div>
       </div>
 
       {/* Promotions List */}
@@ -217,7 +228,10 @@ export default function MerchantPromotions() {
               <p className="text-muted-foreground mb-4">
                 Create your first promotion to boost sales with flash discounts
               </p>
-              <Button onClick={() => setShowCreateDialog(true)}>
+              <Button 
+                onClick={() => setShowCreateDialog(true)}
+                className="bg-blue-600 hover:bg-blue-700 text-white"
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 Create Promotion
               </Button>
@@ -431,6 +445,7 @@ export default function MerchantPromotions() {
             <Button
               onClick={handleCreatePromotion}
               disabled={isSubmitting || !formData.title || selectedProducts.length === 0}
+              className="bg-blue-600 hover:bg-blue-700 text-white disabled:bg-gray-400"
               data-testid="button-submit-promotion"
             >
               {isSubmitting ? "Creating..." : "Create Promotion"}
