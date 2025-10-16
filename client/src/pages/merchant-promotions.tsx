@@ -60,7 +60,10 @@ export default function MerchantPromotions() {
     setIsLoading(true);
     try {
       const [merchantPromotions, merchantProducts] = await Promise.all([
-        getPromotionsByMerchant(user.uid),
+        getPromotionsByMerchant(user.uid).catch(err => {
+          console.error("Error loading promotions:", err);
+          return []; // Return empty array if promotions collection doesn't exist or has permission issues
+        }),
         getProductsByMerchant(user.uid),
       ]);
       
@@ -71,7 +74,7 @@ export default function MerchantPromotions() {
       console.error("Error loading data:", error);
       toast({
         title: "Error",
-        description: "Failed to load promotions",
+        description: "Failed to load data",
         variant: "destructive",
       });
     } finally {

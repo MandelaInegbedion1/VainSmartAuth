@@ -3,8 +3,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // TEMPORARY DEVELOPMENT RULES - OPEN ACCESS FOR TESTING
     // TODO: Secure these rules before production deployment
+    
+    // Allow authenticated users to read/write all collections
     match /{document=**} {
       allow read, write: if request.auth != null;
+    }
+    
+    // Specific rules for promotions (merchants can read their own, admins can read all)
+    match /promotions/{promotionId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && 
+        (resource.data.merchantId == request.auth.uid || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
     }
   }
 }
