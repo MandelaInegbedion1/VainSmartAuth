@@ -3,35 +3,38 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Package, ArrowLeft, Calendar, DollarSign, Eye, Truck, MapPin, User, CreditCard } from "lucide-react";
-import { Link } from "wouter";
+import { Package, ArrowLeft, Calendar, Banknote, Eye, Truck, MapPin, User, CreditCard } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { getOrdersByMerchant, updateOrderStatus } from "@/lib/firestore-products";
 import type { Order } from "@shared/schema";
 
-const getStatusVariant = (status: string) => {
-  switch (status) {
-    case "delivered":
-      return "default";
-    case "shipped":
-      return "secondary";
-    case "processing":
-      return "outline";
-    case "cancelled":
-      return "destructive";
-    default:
-      return "outline";
-  }
+const getStatusBadge = (status: string) => {
+  const statusConfig = {
+    delivered: { label: "Delivered", className: "bg-green-600 text-white" },
+    shipped: { label: "Shipped", className: "bg-blue-600 text-white" },
+    processing: { label: "Processing", className: "bg-orange-500 text-white" },
+    confirmed: { label: "Confirmed", className: "bg-indigo-600 text-white" },
+    pending: { label: "Pending", className: "bg-yellow-500 text-white" },
+    cancelled: { label: "Cancelled", className: "bg-red-600 text-white" },
+  };
+
+  const config = statusConfig[status as keyof typeof statusConfig] || { 
+    label: status.charAt(0).toUpperCase() + status.slice(1), 
+    className: "bg-gray-400 text-white" 
+  };
+  
+  return (
+    <span className={`px-2 py-1 rounded-md text-xs font-semibold ${config.className}`}>
+      {config.label}
+    </span>
+  );
 };
 
 // Helper function to format currency
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    minimumFractionDigits: 0,
-  }).format(amount);
+  return `₦${amount.toLocaleString()}`;
 };
 
 // Helper function to format date
@@ -46,6 +49,7 @@ const formatDate = (dateString: string) => {
 export default function MerchantOrders() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [updatingOrder, setUpdatingOrder] = useState<string | null>(null);
@@ -202,18 +206,13 @@ export default function MerchantOrders() {
                   Order #{order.id.slice(-8).toUpperCase()}
                 </CardTitle>
                 <div className="flex items-center gap-2">
-                  <Badge 
-                    variant={getStatusVariant(order.orderStatus)}
-                    data-testid={`badge-order-status-${order.id}`}
-                  >
-                    {order.orderStatus.charAt(0).toUpperCase() + order.orderStatus.slice(1)}
-                  </Badge>
-                  <Badge 
-                    variant={order.paymentStatus === 'paid' ? 'default' : 'secondary'} 
+                  {getStatusBadge(order.orderStatus)}
+                  <span 
+                    className={`px-2 py-1 rounded-md text-xs font-semibold ${order.paymentStatus === 'paid' ? 'bg-green-600 text-white' : 'bg-gray-400 text-white'}`}
                     data-testid={`badge-payment-status-${order.id}`}
                   >
-                    {order.paymentStatus}
-                  </Badge>
+                    {order.paymentStatus === 'paid' ? 'Paid' : order.paymentStatus}
+                  </span>
                 </div>
               </div>
               <div className="flex items-center gap-6 text-sm text-muted-foreground">
@@ -222,7 +221,7 @@ export default function MerchantOrders() {
                   {formatDate(order.createdAt)}
                 </div>
                 <div className="flex items-center gap-1">
-                  <DollarSign className="w-4 h-4" />
+                  <Banknote className="w-4 h-4" />
                   Total: {formatCurrency(order.totalAmount)}
                 </div>
               </div>
@@ -323,11 +322,26 @@ export default function MerchantOrders() {
                 )}
 
                 <div className="flex gap-3 mt-6">
-                  <Button size="sm" data-testid={`button-view-order-${order.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
+                  <Button 
+                    size="sm" 
+                    data-testid={`button-view-order-${order.id}`} 
+                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    onClick={() => navigate(`/orders/${order.id}`)}
+                  >
                     <Eye className="w-4 h-4 mr-1" />
                     View Full Details
                   </Button>
-                  <Button size="sm" data-testid={`button-contact-customer-${order.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
+                  <Button 
+                    size="sm" 
+                    data-testid={`button-contact-customer-${order.id}`} 
+                    className="bg-blue-600 text-white hover:bg-blue-700"
+                    onClick={() => {
+                      const customerEmail = order.email || 'customer@example.com';
+                      const subject = `Regarding Order #${order.id.slice(-8).toUpperCase()}`;
+                      const body = `Hello ${order.shippingAddress.firstName},\n\nRegarding your order #${order.id.slice(-8).toUpperCase()}...\n\nBest regards`;
+                      window.location.href = `mailto:${customerEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                    }}
+                  >
                     <CreditCard className="w-4 h-4 mr-1" />
                     Contact Customer
                   </Button>
