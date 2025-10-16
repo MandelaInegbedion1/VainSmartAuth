@@ -381,16 +381,16 @@ function ProductCard({ product, onEdit, onDelete, onRestore, isDeleted = false }
             </div>
             <div className="flex gap-2">
               {!isDeleted && (
-                <Button size="sm" variant="outline" onClick={onEdit} data-testid={`button-edit-${product.id}`}>
+                <Button size="sm" onClick={onEdit} data-testid={`button-edit-${product.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
                   <Edit className="w-4 h-4" />
                 </Button>
               )}
               {isDeleted && onRestore ? (
-                <Button size="sm" variant="default" onClick={onRestore} data-testid={`button-restore-${product.id}`}>
+                <Button size="sm" onClick={onRestore} data-testid={`button-restore-${product.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
                   Restore
                 </Button>
               ) : (
-                <Button size="sm" variant="outline" onClick={onDelete} data-testid={`button-delete-${product.id}`}>
+                <Button size="sm" onClick={onDelete} data-testid={`button-delete-${product.id}`} className="bg-blue-600 text-white hover:bg-blue-700">
                   <Trash2 className="w-4 h-4" />
                 </Button>
               )}
