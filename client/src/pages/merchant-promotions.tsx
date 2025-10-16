@@ -428,7 +428,6 @@ export default function MerchantPromotions() {
 
           <DialogFooter>
             <Button
-              variant="outline"
               onClick={() => {
                 setShowCreateDialog(false);
                 setFormData({
@@ -440,13 +439,29 @@ export default function MerchantPromotions() {
                 });
                 setSelectedProducts([]);
               }}
+              style={{ backgroundColor: '#2563eb', color: 'white' }}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#1d4ed8'}
+              onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#2563eb'}
             >
               Cancel
             </Button>
             <Button
               onClick={handleCreatePromotion}
               disabled={isSubmitting || !formData.title || selectedProducts.length === 0}
-              className="!bg-blue-600 hover:!bg-blue-700 !text-white disabled:!bg-gray-400"
+              style={{ 
+                backgroundColor: isSubmitting || !formData.title || selectedProducts.length === 0 ? '#9ca3af' : '#2563eb', 
+                color: 'white' 
+              }}
+              onMouseEnter={(e) => {
+                if (!isSubmitting && formData.title && selectedProducts.length > 0) {
+                  e.currentTarget.style.backgroundColor = '#1d4ed8'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isSubmitting && formData.title && selectedProducts.length > 0) {
+                  e.currentTarget.style.backgroundColor = '#2563eb'
+                }
+              }}
               data-testid="button-submit-promotion"
             >
               {isSubmitting ? "Creating..." : "Create Promotion"}
