@@ -54,9 +54,6 @@ export default function OrderDetail() {
       try {
         const orderData = await getOrderById(params.id);
         
-        console.log("🔍 Order data:", orderData);
-        console.log("🔍 Current user UID:", user.uid);
-        
         if (!orderData) {
           toast({
             title: "Order not found",
@@ -66,15 +63,9 @@ export default function OrderDetail() {
           return;
         }
 
-        // Verify this order belongs to the current user OR user is a merchant with products in this order
-        const isMerchantOrder = orderData.products?.some(product => {
-          console.log("🔍 Checking product merchantId:", product.merchantId, "against user UID:", user.uid);
-          return product.merchantId === user.uid;
-        });
+        // Verify this order belongs to the current user OR user is the merchant for this order
+        const isMerchantOrder = orderData.merchantId === user.uid;
         const isCustomerOrder = orderData.customerId === user.uid;
-        
-        console.log("🔍 Is merchant order:", isMerchantOrder);
-        console.log("🔍 Is customer order:", isCustomerOrder);
         
         if (!isCustomerOrder && !isMerchantOrder) {
           toast({
