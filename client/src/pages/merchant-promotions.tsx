@@ -168,15 +168,15 @@ export default function MerchantPromotions() {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", label: string }> = {
-      pending_approval: { variant: "outline", label: "Pending Review" },
-      approved: { variant: "default", label: "Approved" },
+    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", label: string, className?: string }> = {
+      pending_approval: { variant: "outline", label: "Pending Review", className: "border-yellow-500 text-yellow-700 dark:text-yellow-500" },
+      approved: { variant: "default", label: "Approved", className: "bg-green-500 text-white" },
       rejected: { variant: "destructive", label: "Rejected" },
       expired: { variant: "secondary", label: "Expired" },
     };
     
     const config = variants[status] || { variant: "outline" as const, label: status };
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+    return <Badge variant={config.variant} className={config.className}>{config.label}</Badge>;
   };
 
   const formatDate = (dateStr: string) => {

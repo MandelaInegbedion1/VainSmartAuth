@@ -228,9 +228,9 @@ function App() {
           checkExpiredPromotions()
         ]);
         console.log("✅ Successfully checked for expired sales");
-      } catch (error) {
+      } catch (error: any) {
         // Silently handle permission errors - expiry will be filtered client-side
-        if (error.code !== 'permission-denied' && error.code !== 'failed-precondition') {
+        if (error?.code !== 'permission-denied' && error?.code !== 'failed-precondition') {
           console.error("Error checking expired sales:", error);
         }
       }
