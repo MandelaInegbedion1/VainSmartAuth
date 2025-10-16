@@ -258,6 +258,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
         country: "Nigeria", // Default to Nigeria for now
         tags: data.tags ? data.tags.split(",").map(tag => tag.trim()).filter(Boolean) : [],
         isFeatured: data.isFeatured,
+        isFlashSale: false, // Default to not a flash sale
         rating: 0,
         reviewCount: 0,
       };
@@ -569,7 +570,7 @@ const { categories = [] } = useCategories(); // Use the hook properly
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">
-                          <FormLabel className="text-base">
+                          <FormLabel className="text-base text-foreground font-medium">
                             Active Product
                           </FormLabel>
                           <div className="text-sm text-muted-foreground">
