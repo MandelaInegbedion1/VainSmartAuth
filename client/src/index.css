@@ -14,6 +14,22 @@
   border-color: #22c55e;
 }
 
+/* Force blue background on select components */
+.force-blue-select {
+  background-color: #2563eb !important;
+  color: white !important;
+  border-color: #2563eb !important;
+}
+
+.force-blue-select:hover {
+  background-color: #1d4ed8 !important;
+}
+
+.force-blue-select svg {
+  color: white !important;
+  opacity: 1 !important;
+}
+
 /* LIGHT MODE */
 :root {
   --button-outline: rgba(0,0,0, .20);

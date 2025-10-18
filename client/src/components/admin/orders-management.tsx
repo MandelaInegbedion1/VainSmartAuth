@@ -176,10 +176,7 @@ export default function OrdersManagement() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger 
-                className="w-40" 
-                style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
-              >
+              <SelectTrigger className="w-40 force-blue-select">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -246,10 +243,7 @@ export default function OrdersManagement() {
                         value={order.orderStatus} 
                         onValueChange={(value) => handleUpdateOrderStatus(order.id!, value as Order['orderStatus'])}
                       >
-                        <SelectTrigger 
-                          className="w-32"
-                          style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
-                        >
+                        <SelectTrigger className="w-32 force-blue-select">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -357,10 +351,7 @@ export default function OrdersManagement() {
                                 value={order.orderStatus} 
                                 onValueChange={(value) => handleUpdateOrderStatus(order.id!, value as Order['orderStatus'])}
                               >
-                                <SelectTrigger 
-                                  className="flex-1"
-                                  style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
-                                >
+                                <SelectTrigger className="flex-1 force-blue-select">
                                   <SelectValue placeholder="Update order status" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -377,10 +368,7 @@ export default function OrdersManagement() {
                                 value={order.paymentStatus} 
                                 onValueChange={(value) => handleUpdatePaymentStatus(order.id!, value as Order['paymentStatus'])}
                               >
-                                <SelectTrigger 
-                                  className="flex-1"
-                                  style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
-                                >
+                                <SelectTrigger className="flex-1 force-blue-select">
                                   <SelectValue placeholder="Update payment status" />
                                 </SelectTrigger>
                                 <SelectContent>
