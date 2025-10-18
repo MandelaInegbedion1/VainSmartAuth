@@ -175,15 +175,15 @@ export default function PromotionsManagement() {
   };
 
   const getStatusBadge = (status: string) => {
-    const variants: Record<string, { variant: "default" | "secondary" | "destructive" | "outline", label: string }> = {
-      pending_approval: { variant: "outline", label: "Pending" },
-      approved: { variant: "default", label: "Approved" },
-      rejected: { variant: "destructive", label: "Rejected" },
-      expired: { variant: "secondary", label: "Expired" },
+    const labels: Record<string, string> = {
+      pending_approval: "Pending",
+      approved: "Approved",
+      rejected: "Rejected",
+      expired: "Expired",
     };
     
-    const config = variants[status] || { variant: "outline" as const, label: status };
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+    const label = labels[status] || status;
+    return <Badge className="bg-blue-600 text-white">{label}</Badge>;
   };
 
   const formatDate = (dateStr: string) => {
@@ -207,7 +207,7 @@ export default function PromotionsManagement() {
             <CardTitle className="flex items-center gap-2">
               <Tag className="h-5 w-5" />
               Pending Promotions
-              <Badge variant="outline" className="ml-2">
+              <Badge className="ml-2 bg-blue-600 text-white">
                 {pendingPromotions.length}
               </Badge>
             </CardTitle>
@@ -256,6 +256,7 @@ export default function PromotionsManagement() {
                         size="sm"
                         onClick={() => handleApprove(promotion)}
                         disabled={isProcessing}
+                        className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                         data-testid={`button-approve-promotion-${promotion.id}`}
                       >
                         <Check className="h-4 w-4 mr-1" />
@@ -263,12 +264,12 @@ export default function PromotionsManagement() {
                       </Button>
                       <Button
                         size="sm"
-                        variant="destructive"
                         onClick={() => {
                           setSelectedPromotion(promotion);
                           setShowRejectDialog(true);
                         }}
                         disabled={isProcessing}
+                        className="!bg-red-600 !text-white !border-red-600 hover:!bg-red-700"
                         data-testid={`button-reject-promotion-${promotion.id}`}
                       >
                         <X className="h-4 w-4 mr-1" />
@@ -312,7 +313,7 @@ export default function PromotionsManagement() {
                       </div>
                       <div className="flex items-center gap-2">
                         {promotion.isActive && (
-                          <Badge variant="default" className="bg-green-500">
+                          <Badge className="bg-blue-600 text-white">
                             Active
                           </Badge>
                         )}
@@ -353,9 +354,9 @@ export default function PromotionsManagement() {
                         {!promotion.isActive ? (
                           <Button
                             size="sm"
-                            variant="outline"
                             onClick={() => handleActivate(promotion)}
                             disabled={isProcessing}
+                            className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                           >
                             <Play className="h-4 w-4 mr-1" />
                             Activate
@@ -363,9 +364,9 @@ export default function PromotionsManagement() {
                         ) : (
                           <Button
                             size="sm"
-                            variant="outline"
                             onClick={() => handleDeactivate(promotion)}
                             disabled={isProcessing}
+                            className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                           >
                             <Pause className="h-4 w-4 mr-1" />
                             Deactivate
@@ -408,19 +409,19 @@ export default function PromotionsManagement() {
           />
           <DialogFooter>
             <Button
-              variant="outline"
               onClick={() => {
                 setShowRejectDialog(false);
                 setRejectionReason("");
                 setSelectedPromotion(null);
               }}
+              className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
             >
               Cancel
             </Button>
             <Button
-              variant="destructive"
               onClick={handleReject}
               disabled={!rejectionReason.trim() || isProcessing}
+              className="!bg-red-600 !text-white !border-red-600 hover:!bg-red-700"
               data-testid="button-confirm-reject"
             >
               Reject Promotion
