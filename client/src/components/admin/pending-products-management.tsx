@@ -297,7 +297,7 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                 </div>
                 <div>
                   <Label>Status</Label>
-                  <Badge>{selectedProduct.status}</Badge>
+                  <Badge className="bg-blue-600 text-white">{selectedProduct.status}</Badge>
                 </div>
               </div>
               <div>
