@@ -325,19 +325,19 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                               </div>
                               <div className="flex gap-2 justify-end">
                                 <Button
-                                  variant="outline"
                                   onClick={() => {
                                     setSelectedUser(null);
                                     setSuspensionReason("");
                                   }}
+                                  className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                                 >
                                   Cancel
                                 </Button>
                                 <Button
                                   onClick={() => handleSuspendUser(user)}
                                   disabled={isLoading}
-                                  variant="destructive"
                                   data-testid="button-confirm-suspend"
+                                  className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                                 >
                                   {isLoading ? "Suspending..." : "Suspend User"}
                                 </Button>
