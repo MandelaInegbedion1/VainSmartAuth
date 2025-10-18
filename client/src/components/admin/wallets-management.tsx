@@ -239,7 +239,7 @@ export default function WalletsManagement() {
                         <div className="space-y-1">
                           <div className="flex items-center gap-3">
                             <p className="font-medium">Wallet ID: {wallet.id}</p>
-                            <Badge variant={getWalletTypeColor(wallet.walletType) as any}>
+                            <Badge className="bg-blue-600 text-white hover:bg-blue-700">
                               {wallet.walletType}
                             </Badge>
                           </div>
@@ -257,7 +257,7 @@ export default function WalletsManagement() {
                           <DialogTrigger asChild>
                             <Button 
                               size="sm" 
-                              variant="outline"
+                              className="bg-blue-600 text-white hover:bg-blue-700"
                               onClick={() => setSelectedWallet(wallet)}
                             >
                               <Eye className="w-4 h-4 mr-2" />
