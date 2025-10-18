@@ -254,7 +254,7 @@ export default function WithdrawalsManagement() {
               <NairaIcon className="w-5 h-5" />
               Withdrawal Requests
             </span>
-            <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
+            <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700" onClick={() => refetch()} data-testid="button-refresh">
               <RefreshCw className="w-4 h-4 mr-2" />
               Refresh
             </Button>
