@@ -232,7 +232,10 @@ export default function AdminDashboard() {
                         <p className="font-medium">Order #{order.id?.slice(-8)}</p>
                         <p className="text-sm text-muted-foreground">₦{order.totalAmount}</p>
                       </div>
-                      <Badge variant={order.orderStatus === 'delivered' ? 'default' : 'secondary'}>
+                      <Badge 
+                        variant={order.orderStatus === 'delivered' ? 'default' : 'secondary'} 
+                        className={order.orderStatus === 'delivered' ? 'bg-green-600 text-white' : 'bg-blue-600 text-white'}
+                      >
                         {order.orderStatus}
                       </Badge>
                     </div>
