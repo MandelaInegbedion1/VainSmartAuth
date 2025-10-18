@@ -226,7 +226,7 @@ export default function WithdrawalsManagement() {
                   {withdrawalRequests?.length || 0}
                 </p>
               </div>
-              <DollarSign className="w-8 h-8 text-primary" />
+              <NairaIcon className="w-8 h-8 text-primary" />
             </div>
           </CardContent>
         </Card>
@@ -240,7 +240,7 @@ export default function WithdrawalsManagement() {
                   {formatAmount(totalAmount)}
                 </p>
               </div>
-              <DollarSign className="w-8 h-8 text-green-600" />
+              <NairaIcon className="w-8 h-8 text-green-600" />
             </div>
           </CardContent>
         </Card>
