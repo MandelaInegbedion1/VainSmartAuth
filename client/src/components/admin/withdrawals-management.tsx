@@ -10,8 +10,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { DollarSign, Clock, CheckCircle, XCircle, AlertCircle, Eye, Search, Filter, RefreshCw } from "lucide-react";
+import { Clock, CheckCircle, XCircle, AlertCircle, Eye, Search, Filter, RefreshCw } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+
+// Custom Naira Icon Component
+const NairaIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <text x="50%" y="70%" textAnchor="middle" fontSize="16" fontWeight="bold" fill="currentColor" stroke="none">₦</text>
+  </svg>
+);
 
 interface WithdrawalRequest {
   id: string;
@@ -244,7 +251,7 @@ export default function WithdrawalsManagement() {
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <DollarSign className="w-5 h-5" />
+              <NairaIcon className="w-5 h-5" />
               Withdrawal Requests
             </span>
             <Button variant="outline" size="sm" onClick={() => refetch()} data-testid="button-refresh">
@@ -377,7 +384,7 @@ export default function WithdrawalsManagement() {
             </div>
           ) : (
             <div className="text-center py-12">
-              <DollarSign className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+              <NairaIcon className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
               <h3 className="text-lg font-semibold mb-2">No Withdrawal Requests</h3>
               <p className="text-muted-foreground">
                 {searchTerm || statusFilter !== "all" 
