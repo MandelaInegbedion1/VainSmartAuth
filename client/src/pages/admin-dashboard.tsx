@@ -374,12 +374,15 @@ export default function AdminDashboard() {
                     console.error("Logout error:", error);
                   }
                 }} 
-                variant="outline"
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white"
                 data-testid="button-admin-logout"
               >
                 Logout
               </Button>
-              <Button onClick={() => navigate("/")} variant="outline">
+              <Button 
+                onClick={() => navigate("/")} 
+                className="!bg-blue-600 hover:!bg-blue-700 !text-white"
+              >
                 Back to Homepage
               </Button>
             </div>
