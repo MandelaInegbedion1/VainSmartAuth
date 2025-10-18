@@ -143,10 +143,10 @@ export default function DisputesReviewsManagement() {
                       <div className="space-y-1 flex-1">
                         <div className="flex items-center gap-3">
                           <p className="font-medium">{dispute.subject}</p>
-                          <Badge variant={getDisputeStatusColor(dispute.status) as any}>
+                          <Badge className="bg-blue-600 text-white hover:bg-blue-700">
                             {dispute.status}
                           </Badge>
-                          <Badge variant={getPriorityColor(dispute.priority) as any}>
+                          <Badge className="bg-blue-600 text-white hover:bg-blue-700">
                             {dispute.priority} priority
                           </Badge>
                         </div>
@@ -169,7 +169,7 @@ export default function DisputesReviewsManagement() {
                       <div className="flex items-center gap-2 ml-4">
                         <Dialog>
                           <DialogTrigger asChild>
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
                               <Eye className="w-4 h-4 mr-2" />
                               View Details
                             </Button>
