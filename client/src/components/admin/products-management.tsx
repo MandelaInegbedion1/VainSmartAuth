@@ -321,16 +321,16 @@ export default function ProductsManagement() {
                     <div className="space-y-1 flex-1">
                       <div className="flex items-center gap-3">
                         <h4 className="font-medium">{product.name}</h4>
-                        <Badge variant={getStatusColor(product.status) as any}>
+                        <Badge className="bg-blue-600 text-white">
                           {product.status}
                         </Badge>
                         {isDummyProduct(product) && (
-                          <Badge variant="destructive" className="text-xs">
+                          <Badge className="bg-blue-600 text-white text-xs">
                             DUMMY
                           </Badge>
                         )}
                         {product.isFeatured && (
-                          <Badge variant="secondary" className="text-xs">
+                          <Badge className="bg-blue-600 text-white text-xs">
                             FEATURED
                           </Badge>
                         )}
@@ -360,11 +360,11 @@ export default function ProductsManagement() {
                     </div>
 
                     <div className="flex items-center gap-2 ml-4">
-                      <Button size="sm" variant="outline" data-testid={`button-view-${product.id}`}>
+                      <Button size="sm" className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700" data-testid={`button-view-${product.id}`}>
                         <Eye className="w-4 h-4 mr-1" />
                         View
                       </Button>
-                      <Button size="sm" variant="outline" data-testid={`button-edit-${product.id}`}>
+                      <Button size="sm" className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700" data-testid={`button-edit-${product.id}`}>
                         <Edit className="w-4 h-4 mr-1" />
                         Edit
                       </Button>
