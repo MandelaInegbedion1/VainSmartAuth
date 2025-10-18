@@ -1,6 +1,13 @@
 import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
-import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, DollarSign, RefreshCw, ClipboardCheck, Percent } from "lucide-react";
+import { Shield, Users, Store, Home, BarChart3, Package, CreditCard, Wallet, MessageSquare, Star, Tags, ShoppingCart, AlertTriangle, RefreshCw, ClipboardCheck, Percent } from "lucide-react";
+
+// Custom Naira Icon Component
+const NairaIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <text x="50%" y="70%" textAnchor="middle" fontSize="16" fontWeight="bold" fill="currentColor" stroke="none">₦</text>
+  </svg>
+);
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -413,7 +420,7 @@ export default function AdminDashboard() {
                       { path: 'payments', label: 'Payments', icon: CreditCard },
                       { path: 'wallets', label: 'Wallets', icon: Wallet },
                       { path: 'transactions', label: 'Transactions', icon: BarChart3 },
-                      { path: 'withdrawals', label: 'Withdrawals', icon: DollarSign },
+                      { path: 'withdrawals', label: 'Withdrawals', icon: NairaIcon },
                       { path: 'refunds', label: 'Refunds', icon: RefreshCw },
                       { path: 'disputes', label: 'Disputes', icon: AlertTriangle },
                       { path: 'reviews', label: 'Reviews', icon: Star },
