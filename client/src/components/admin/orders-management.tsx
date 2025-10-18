@@ -243,7 +243,7 @@ export default function OrdersManagement() {
                         value={order.orderStatus} 
                         onValueChange={(value) => handleUpdateOrderStatus(order.id!, value as Order['orderStatus'])}
                       >
-                        <SelectTrigger className="w-32 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!fill-white">
+                        <SelectTrigger className="w-32 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!opacity-100">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -260,7 +260,7 @@ export default function OrdersManagement() {
                         <DialogTrigger asChild>
                           <Button 
                             size="sm" 
-                            className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
+                            className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white"
                             onClick={() => setSelectedOrder(order)}
                           >
                             <Eye className="w-4 h-4" />
