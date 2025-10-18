@@ -156,7 +156,7 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                 Review and approve merchant product submissions ({products.length} pending)
               </CardDescription>
             </div>
-            <Button variant="outline" onClick={loadPendingProducts}>
+            <Button onClick={loadPendingProducts} className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700">
               Refresh
             </Button>
           </div>
@@ -211,11 +211,11 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                     <div className="flex flex-col gap-2 flex-shrink-0">
                       <Button
                         size="sm"
-                        variant="outline"
                         onClick={() => {
                           setSelectedProduct(product);
                           setIsViewDialogOpen(true);
                         }}
+                        className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                         data-testid={`button-view-product-${product.id}`}
                       >
                         <Eye className="w-4 h-4 mr-2" />
@@ -223,7 +223,7 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                       </Button>
                       <Button
                         size="sm"
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                         onClick={() => handleApprove(product)}
                         disabled={isProcessing}
                         data-testid={`button-approve-product-${product.id}`}
@@ -233,11 +233,11 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                       </Button>
                       <Button
                         size="sm"
-                        variant="destructive"
                         onClick={() => {
                           setSelectedProduct(product);
                           setIsRejectDialogOpen(true);
                         }}
+                        className="!bg-red-600 !text-white !border-red-600 hover:!bg-red-700"
                         disabled={isProcessing}
                         data-testid={`button-reject-product-${product.id}`}
                       >
@@ -246,12 +246,11 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
                       </Button>
                       <Button
                         size="sm"
-                        variant="outline"
-                        className="border-orange-500 text-orange-600 hover:bg-orange-50"
                         onClick={() => {
                           setSelectedProduct(product);
                           setIsSuspendDialogOpen(true);
                         }}
+                        className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                         disabled={isProcessing}
                         data-testid={`button-suspend-product-${product.id}`}
                       >
@@ -345,13 +344,13 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsRejectDialogOpen(false)}>
+              <Button onClick={() => setIsRejectDialogOpen(false)} className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700">
                 Cancel
               </Button>
               <Button
-                variant="destructive"
                 onClick={handleReject}
                 disabled={!rejectReason.trim() || isProcessing}
+                className="!bg-red-600 !text-white !border-red-600 hover:!bg-red-700"
                 data-testid="button-confirm-reject"
               >
                 Confirm Rejection
@@ -383,13 +382,13 @@ export default function PendingProductsManagement({ onCountChange }: PendingProd
               />
             </div>
             <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setIsSuspendDialogOpen(false)}>
+              <Button onClick={() => setIsSuspendDialogOpen(false)} className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700">
                 Cancel
               </Button>
               <Button
-                className="bg-orange-600 hover:bg-orange-700"
                 onClick={handleSuspend}
                 disabled={!suspendReason.trim() || isProcessing}
+                className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                 data-testid="button-confirm-suspend"
               >
                 Confirm Suspension
