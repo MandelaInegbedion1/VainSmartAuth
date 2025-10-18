@@ -129,15 +129,15 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
               onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
               data-testid="input-search-users"
             />
-            <Button onClick={handleSearch} data-testid="button-search-users">
+            <Button onClick={handleSearch} data-testid="button-search-users" className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700">
               <Search className="w-4 h-4" />
             </Button>
             <Button 
-              variant="outline" 
               onClick={() => {
                 setSearchTerm("");
                 setFilteredUsers(users);
               }}
+              className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
             >
               Clear
             </Button>
