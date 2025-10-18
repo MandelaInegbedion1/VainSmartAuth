@@ -364,7 +364,7 @@ export default function CategoriesManagement() {
                       </div>
                     </div>
                     
-                    <Badge variant={category.isActive ? "default" : "secondary"}>
+                    <Badge className="bg-blue-600 text-white">
                       {category.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </CardContent>
