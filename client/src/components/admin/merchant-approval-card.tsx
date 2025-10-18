@@ -164,8 +164,8 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
                   }
                   window.open(url, "_blank");
                 }}
-                variant="outline"
                 size="sm"
+                className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                 data-testid={`button-verify-id-${merchant.uid}`}
               >
                 <ExternalLink className="w-3 h-3 mr-1" />
@@ -178,8 +178,8 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
                 onClick={() => {
                   window.open("https://search.cac.gov.ng", "_blank");
                 }}
-                variant="outline"
                 size="sm"
+                className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                 data-testid={`button-verify-cac-${merchant.uid}`}
               >
                 <ExternalLink className="w-3 h-3 mr-1" />
@@ -194,7 +194,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
           <Button
             onClick={handleApprove}
             disabled={isLoading}
-            className="flex-1"
+            className="flex-1 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
             data-testid={`button-approve-${merchant.uid}`}
           >
             {isLoading ? (
@@ -207,8 +207,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
           <Button
             onClick={handleReject}
             disabled={isLoading}
-            variant="destructive"
-            className="flex-1"
+            className="flex-1 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
             data-testid={`button-reject-${merchant.uid}`}
           >
             <X className="w-4 h-4 mr-2" />
