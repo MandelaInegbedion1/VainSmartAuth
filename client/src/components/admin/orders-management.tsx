@@ -176,7 +176,7 @@ export default function OrdersManagement() {
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-40 !bg-blue-600 !text-white hover:!bg-blue-700">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
