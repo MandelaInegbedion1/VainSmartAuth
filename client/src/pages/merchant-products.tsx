@@ -191,7 +191,7 @@ export default function MerchantProducts() {
                 >
                   {showDeleted ? "Show Active" : "Show Deleted"} 
                   {deletedProducts.length > 0 && (
-                    <Badge variant={showDeleted ? "secondary" : "destructive"} className="ml-2">
+                    <Badge className="ml-2 bg-white text-blue-600">
                       {deletedProducts.length}
                     </Badge>
                   )}
@@ -321,33 +321,33 @@ function ProductCard({ product, onEdit, onDelete, onRestore, isDeleted = false }
         )}
         <div className="absolute top-2 right-2 flex gap-2">
           {isDeleted ? (
-            <Badge variant="destructive">
+            <Badge className="bg-blue-600 text-white">
               Deleted
             </Badge>
           ) : (
             <>
               {product.status === "pending_approval" && (
-                <Badge className="bg-yellow-500 text-white hover:bg-yellow-600">
+                <Badge className="bg-blue-600 text-white">
                   Pending Approval
                 </Badge>
               )}
               {product.status === "published" && (
-                <Badge className="bg-green-600 text-white hover:bg-green-700">
+                <Badge className="bg-blue-600 text-white">
                   Published
                 </Badge>
               )}
               {product.status === "rejected" && (
-                <Badge variant="destructive">
+                <Badge className="bg-blue-600 text-white">
                   Rejected
                 </Badge>
               )}
               {product.status === "suspended" && (
-                <Badge className="bg-orange-500 text-white hover:bg-orange-600">
+                <Badge className="bg-blue-600 text-white">
                   Suspended
                 </Badge>
               )}
               {product.status === "draft" && (
-                <Badge variant="secondary">
+                <Badge className="bg-blue-600 text-white">
                   Draft
                 </Badge>
               )}
