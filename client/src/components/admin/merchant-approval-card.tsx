@@ -207,7 +207,7 @@ export default function MerchantApprovalCard({ merchant, onUpdate }: MerchantApp
           <Button
             onClick={handleReject}
             disabled={isLoading}
-            className="flex-1 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
+            className="flex-1 !bg-red-600 !text-white !border-red-600 hover:!bg-red-700"
             data-testid={`button-reject-${merchant.uid}`}
           >
             <X className="w-4 h-4 mr-2" />
