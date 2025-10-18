@@ -351,7 +351,7 @@ export default function OrdersManagement() {
                                 value={order.orderStatus} 
                                 onValueChange={(value) => handleUpdateOrderStatus(order.id!, value as Order['orderStatus'])}
                               >
-                                <SelectTrigger className="flex-1">
+                                <SelectTrigger className="flex-1 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!opacity-100">
                                   <SelectValue placeholder="Update order status" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -368,7 +368,7 @@ export default function OrdersManagement() {
                                 value={order.paymentStatus} 
                                 onValueChange={(value) => handleUpdatePaymentStatus(order.id!, value as Order['paymentStatus'])}
                               >
-                                <SelectTrigger className="flex-1">
+                                <SelectTrigger className="flex-1 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!opacity-100">
                                   <SelectValue placeholder="Update payment status" />
                                 </SelectTrigger>
                                 <SelectContent>
