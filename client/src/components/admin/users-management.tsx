@@ -200,14 +200,17 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="font-medium">{user.firstName} {user.lastName}</h3>
-                      <Badge variant={
-                        user.role === "admin" ? "default" : 
-                        user.role === "merchant" ? "secondary" : "outline"
-                      }>
+                      <Badge 
+                        variant={
+                          user.role === "admin" ? "default" : 
+                          user.role === "merchant" ? "secondary" : "outline"
+                        }
+                        className={user.role === "admin" ? "bg-blue-600 text-white" : ""}
+                      >
                         {user.role}
                       </Badge>
                       {(user as any).status === "suspended" && (
-                        <Badge variant="destructive">Suspended</Badge>
+                        <Badge variant="destructive" className="bg-red-600 text-white">Suspended</Badge>
                       )}
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
