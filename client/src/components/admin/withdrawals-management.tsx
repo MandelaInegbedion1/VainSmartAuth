@@ -151,18 +151,18 @@ export default function WithdrawalsManagement() {
 
   const getStatusBadge = (status: string) => {
     const variants = {
-      pending: { variant: "secondary" as const, icon: Clock, text: "Pending", color: "text-yellow-600" },
-      approved: { variant: "default" as const, icon: CheckCircle, text: "Approved", color: "text-green-600" },
-      rejected: { variant: "destructive" as const, icon: XCircle, text: "Rejected", color: "text-red-600" },
-      processing: { variant: "secondary" as const, icon: Clock, text: "Processing", color: "text-blue-600" },
-      completed: { variant: "default" as const, icon: CheckCircle, text: "Completed", color: "text-green-600" },
+      pending: { icon: Clock, text: "Pending", bgColor: "bg-blue-600" },
+      approved: { icon: CheckCircle, text: "Approved", bgColor: "bg-blue-600" },
+      rejected: { icon: XCircle, text: "Rejected", bgColor: "bg-red-600" },
+      processing: { icon: Clock, text: "Processing", bgColor: "bg-blue-600" },
+      completed: { icon: CheckCircle, text: "Completed", bgColor: "bg-blue-600" },
     };
 
     const config = variants[status as keyof typeof variants] || variants.pending;
     const Icon = config.icon;
 
     return (
-      <Badge variant={config.variant} className="flex items-center gap-1">
+      <Badge className={`${config.bgColor} text-white hover:opacity-90 flex items-center gap-1`}>
         <Icon className="w-3 h-3" />
         {config.text}
       </Badge>
