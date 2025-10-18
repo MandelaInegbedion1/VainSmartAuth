@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { suspendUser, reactivateUser, searchUsers } from "@/lib/firestore";
@@ -324,15 +324,17 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                                 />
                               </div>
                               <div className="flex gap-2 justify-end">
-                                <Button
-                                  onClick={() => {
-                                    setSelectedUser(null);
-                                    setSuspensionReason("");
-                                  }}
-                                  className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
-                                >
-                                  Cancel
-                                </Button>
+                                <DialogClose asChild>
+                                  <Button
+                                    onClick={() => {
+                                      setSelectedUser(null);
+                                      setSuspensionReason("");
+                                    }}
+                                    className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
+                                  >
+                                    Cancel
+                                  </Button>
+                                </DialogClose>
                                 <Button
                                   onClick={() => handleSuspendUser(user)}
                                   disabled={isLoading}
