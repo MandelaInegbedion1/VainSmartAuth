@@ -421,7 +421,7 @@ export default function AdminDashboard() {
                         <Link key={item.path} href={`/admin/${item.path}`}>
                           <a className={`flex items-center justify-between gap-3 px-4 py-3 rounded-lg transition-colors hover-elevate ${
                             isActive 
-                              ? 'bg-primary/10 text-primary border-l-2 border-primary' 
+                              ? 'bg-blue-600 text-white' 
                               : 'text-muted-foreground hover:text-foreground hover:bg-accent'
                           }`} data-testid={`nav-${item.path}`}>
                             <div className="flex items-center gap-3">
