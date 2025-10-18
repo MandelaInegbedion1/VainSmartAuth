@@ -201,6 +201,11 @@ function Router() {
           <AdminDashboard />
         </AdminRoute>
       </Route>
+      <Route path="/admin/refunds">
+        <AdminRoute>
+          <AdminDashboard />
+        </AdminRoute>
+      </Route>
       <Route path="/admin/disputes">
         <AdminRoute>
           <AdminDashboard />
