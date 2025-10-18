@@ -228,15 +228,15 @@ export default function DisputesReviewsManagement() {
                               </div>
 
                               <div className="flex gap-2 pt-4 border-t">
-                                <Button variant="outline" className="flex-1">
+                                <Button className="flex-1 bg-blue-600 text-white hover:bg-blue-700">
                                   <CheckCircle className="w-4 h-4 mr-2" />
                                   Resolve
                                 </Button>
-                                <Button variant="outline" className="flex-1">
+                                <Button className="flex-1 bg-blue-600 text-white hover:bg-blue-700">
                                   <AlertTriangle className="w-4 h-4 mr-2" />
                                   Investigate
                                 </Button>
-                                <Button variant="destructive" className="flex-1">
+                                <Button className="flex-1 bg-red-600 text-white hover:bg-red-700">
                                   <X className="w-4 h-4 mr-2" />
                                   Reject
                                 </Button>
