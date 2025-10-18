@@ -230,7 +230,7 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                 <div className="flex items-center gap-2">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" data-testid={`button-view-user-${user.uid}`}>
+                      <Button className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700" size="sm" data-testid={`button-view-user-${user.uid}`}>
                         <Eye className="w-4 h-4 mr-1" />
                         View
                       </Button>
@@ -283,9 +283,8 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                         <Button
                           onClick={() => handleReactivateUser(user)}
                           disabled={isLoading}
-                          variant="outline"
                           size="sm"
-                          className="text-green-600"
+                          className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                           data-testid={`button-reactivate-user-${user.uid}`}
                         >
                           <UserCheck className="w-4 h-4 mr-1" />
@@ -295,9 +294,8 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button
-                              variant="outline"
                               size="sm"
-                              className="text-red-600"
+                              className="!bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700"
                               onClick={() => setSelectedUser(user)}
                               data-testid={`button-suspend-user-${user.uid}`}
                             >
