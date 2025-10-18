@@ -295,7 +295,10 @@ export default function MerchantOrders() {
                         disabled={updatingOrder === order.id}
                         data-testid={`select-order-status-${order.id}`}
                       >
-                        <SelectTrigger className="w-[180px] !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!opacity-100">
+                        <SelectTrigger 
+                          className="w-[180px]"
+                          style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
+                        >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

@@ -365,7 +365,10 @@ export default function WalletsManagement() {
                   />
                 </div>
                 <Select value={transactionTypeFilter} onValueChange={setTransactionTypeFilter}>
-                  <SelectTrigger className="w-48 !bg-blue-600 !text-white !border-blue-600 hover:!bg-blue-700 [&>svg]:!text-white [&>svg]:!opacity-100">
+                  <SelectTrigger 
+                    className="w-48"
+                    style={{ backgroundColor: '#2563eb', color: 'white', borderColor: '#2563eb' }}
+                  >
                     <SelectValue placeholder="Filter by type" />
                   </SelectTrigger>
                   <SelectContent>
