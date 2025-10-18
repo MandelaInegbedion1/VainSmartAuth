@@ -116,23 +116,23 @@ export default function OrdersManagement() {
 
   const getOrderStatusColor = (status: Order['orderStatus']) => {
     switch (status) {
-      case 'pending': return 'secondary';
-      case 'confirmed': return 'default';
-      case 'processing': return 'default';
-      case 'shipped': return 'default';
-      case 'delivered': return 'default';
-      case 'cancelled': return 'destructive';
-      default: return 'secondary';
+      case 'pending': return { variant: 'secondary', className: 'text-foreground' };
+      case 'confirmed': return { variant: 'default', className: 'bg-blue-600 text-white' };
+      case 'processing': return { variant: 'default', className: 'bg-blue-600 text-white' };
+      case 'shipped': return { variant: 'default', className: 'bg-blue-600 text-white' };
+      case 'delivered': return { variant: 'default', className: 'bg-green-600 text-white' };
+      case 'cancelled': return { variant: 'destructive', className: 'text-white' };
+      default: return { variant: 'secondary', className: 'text-foreground' };
     }
   };
 
   const getPaymentStatusColor = (status: Order['paymentStatus']) => {
     switch (status) {
-      case 'pending': return 'secondary';
-      case 'paid': return 'default';
-      case 'failed': return 'destructive';
-      case 'refunded': return 'secondary';
-      default: return 'secondary';
+      case 'pending': return { variant: 'secondary', className: 'text-foreground' };
+      case 'paid': return { variant: 'default', className: 'bg-green-600 text-white' };
+      case 'failed': return { variant: 'destructive', className: 'text-white' };
+      case 'refunded': return { variant: 'secondary', className: 'text-foreground' };
+      default: return { variant: 'secondary', className: 'text-foreground' };
     }
   };
 
@@ -212,11 +212,17 @@ export default function OrdersManagement() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-3">
                         <p className="font-medium">Order #{order.id?.slice(-8)}</p>
-                        <Badge variant={getOrderStatusColor(order.orderStatus) as any} className="flex items-center gap-1">
+                        <Badge 
+                          variant={getOrderStatusColor(order.orderStatus).variant as any} 
+                          className={`flex items-center gap-1 ${getOrderStatusColor(order.orderStatus).className}`}
+                        >
                           {getOrderStatusIcon(order.orderStatus)}
                           {order.orderStatus}
                         </Badge>
-                        <Badge variant={getPaymentStatusColor(order.paymentStatus) as any}>
+                        <Badge 
+                          variant={getPaymentStatusColor(order.paymentStatus).variant as any}
+                          className={getPaymentStatusColor(order.paymentStatus).className}
+                        >
                           {order.paymentStatus}
                         </Badge>
                       </div>
@@ -314,13 +320,19 @@ export default function OrdersManagement() {
                                 </div>
                                 <div className="flex justify-between text-sm">
                                   <span>Payment Status:</span>
-                                  <Badge variant={getPaymentStatusColor(order.paymentStatus) as any}>
+                                  <Badge 
+                                    variant={getPaymentStatusColor(order.paymentStatus).variant as any}
+                                    className={getPaymentStatusColor(order.paymentStatus).className}
+                                  >
                                     {order.paymentStatus}
                                   </Badge>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                   <span>Order Status:</span>
-                                  <Badge variant={getOrderStatusColor(order.orderStatus) as any}>
+                                  <Badge 
+                                    variant={getOrderStatusColor(order.orderStatus).variant as any}
+                                    className={getOrderStatusColor(order.orderStatus).className}
+                                  >
                                     {order.orderStatus}
                                   </Badge>
                                 </div>
