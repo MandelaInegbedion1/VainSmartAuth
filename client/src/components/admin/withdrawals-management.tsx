@@ -1,6 +1,10 @@
+// Import React hooks for state management
 import { useState } from "react";
+// Import authentication hook to get current user
 import { useAuth } from "@/hooks/use-auth";
+// Import React Query hooks for data fetching and mutations
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+// Import UI components from shadcn/ui library
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,98 +13,123 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+// Import toast hook for displaying notifications
 import { useToast } from "@/hooks/use-toast";
+// Import lucide icons for UI elements
 import { Clock, CheckCircle, XCircle, AlertCircle, Eye, Search, Filter, RefreshCw } from "lucide-react";
+// Import API request helper
 import { apiRequest } from "@/lib/queryClient";
 
-// Custom Naira Icon Component
+// Custom Naira Icon Component - SVG-based Nigerian Naira (₦) symbol
 const NairaIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <text x="50%" y="70%" textAnchor="middle" fontSize="16" fontWeight="bold" fill="currentColor" stroke="none">₦</text>
   </svg>
 );
 
+// TypeScript interface defining the structure of a withdrawal request
 interface WithdrawalRequest {
-  id: string;
-  merchantId: string;
-  merchantName: string;
-  merchantEmail: string;
-  amount: number;
-  currency: string;
-  status: "pending" | "approved" | "rejected" | "processing" | "completed";
-  bankDetails: {
-    bankName: string;
-    accountNumber: string;
-    accountName: string;
+  id: string; // Unique identifier for the withdrawal request
+  merchantId: string; // ID of the merchant making the request
+  merchantName: string; // Display name of the merchant
+  merchantEmail: string; // Email address of the merchant
+  amount: number; // Amount requested for withdrawal
+  currency: string; // Currency code (NGN for Nigerian Naira)
+  status: "pending" | "approved" | "rejected" | "processing" | "completed"; // Current status of the request
+  bankDetails: { // Bank account information for the withdrawal
+    bankName: string; // Name of the bank
+    accountNumber: string; // Bank account number
+    accountName: string; // Name on the bank account
   };
-  requestedAt: string;
-  processedAt?: string;
-  rejectionReason?: string;
-  notes?: string;
+  requestedAt: string; // ISO timestamp when request was made
+  processedAt?: string; // Optional: ISO timestamp when request was processed
+  rejectionReason?: string; // Optional: Reason provided if request was rejected
+  notes?: string; // Optional: Additional notes about the request
 }
 
+// Main component for admin withdrawal management
 export default function WithdrawalsManagement() {
+  // Get authenticated user from auth context
   const { user } = useAuth();
+  // Get toast notification function
   const { toast } = useToast();
+  // Get query client for cache invalidation
   const queryClient = useQueryClient();
+  
+  // State: Currently selected withdrawal request for processing
   const [selectedRequest, setSelectedRequest] = useState<WithdrawalRequest | null>(null);
+  // State: Controls visibility of approve/reject dialog
   const [isProcessingDialogOpen, setIsProcessingDialogOpen] = useState(false);
+  // State: Tracks whether admin is approving or rejecting
   const [processingAction, setProcessingAction] = useState<"approve" | "reject" | null>(null);
+  // State: Stores rejection reason when rejecting a request
   const [rejectionReason, setRejectionReason] = useState("");
+  // State: Search term for filtering requests by merchant name, email, or bank
   const [searchTerm, setSearchTerm] = useState("");
+  // State: Filter requests by status (all, pending, approved, rejected, etc.)
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  // Fetch all withdrawal requests (admin view)
+  // React Query: Fetch all withdrawal requests from backend (admin-only endpoint)
   const { data: withdrawalRequests, isLoading, refetch } = useQuery({
-    queryKey: ['admin-withdrawal-requests'],
+    queryKey: ['admin-withdrawal-requests'], // Cache key for this query
     queryFn: async () => {
+      // Get Firebase authentication token
       const token = await user?.getIdToken();
       if (!token) throw new Error('Authentication required');
       
+      // Fetch withdrawal requests from admin endpoint
       const response = await fetch('/api/withdrawal/admin/requests', {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${token}`, // Include auth token in request
         },
       });
       
+      // Handle API errors
       if (!response.ok) {
         throw new Error('Failed to fetch withdrawal requests');
       }
       
+      // Return parsed JSON response
       return response.json();
     },
-    enabled: !!user,
+    enabled: !!user, // Only run query when user is authenticated
   });
 
-  // Process withdrawal request mutation
+  // React Query Mutation: Process withdrawal request (approve or reject)
   const processWithdrawalMutation = useMutation({
+    // Mutation function: Sends approve/reject action to backend
     mutationFn: async (data: { 
-      requestId: string; 
-      action: "approve" | "reject"; 
-      rejectionReason?: string; 
+      requestId: string; // ID of the withdrawal request to process
+      action: "approve" | "reject"; // Action to perform
+      rejectionReason?: string; // Required for reject action
     }) => {
+      // Get Firebase authentication token
       const token = await user?.getIdToken();
       if (!token) throw new Error('Authentication required');
       
+      // Send POST request to admin approve/reject endpoint
       const response = await fetch(`/api/withdrawal/admin/${data.action}`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Authorization': `Bearer ${token}`, // Include auth token
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ 
           requestId: data.requestId, 
-          rejectionReason: data.rejectionReason 
+          rejectionReason: data.rejectionReason // Only used for reject action
         }),
       });
       
+      // Handle API errors
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.error || 'Failed to process request');
       }
       
+      // Return success response
       return response.json();
     },
+    // Success callback: Show toast and refresh data
     onSuccess: (data, variables) => {
       const actionText = variables.action === 'approve' ? 'approved' : 'rejected';
       toast({
@@ -108,12 +137,15 @@ export default function WithdrawalsManagement() {
         description: data?.message || `Withdrawal request has been ${actionText}.`,
         variant: "default",
       });
+      // Invalidate cache to trigger refetch of withdrawal requests
       queryClient.invalidateQueries({ queryKey: ['admin-withdrawal-requests'] });
+      // Reset dialog and form state
       setIsProcessingDialogOpen(false);
       setSelectedRequest(null);
       setProcessingAction(null);
       setRejectionReason("");
     },
+    // Error callback: Show error toast
     onError: (error: any) => {
       toast({
         title: "Action Failed",
@@ -123,15 +155,19 @@ export default function WithdrawalsManagement() {
     },
   });
 
+  // Event Handler: Opens dialog to process (approve/reject) a withdrawal request
   const handleProcessRequest = (request: WithdrawalRequest, action: "approve" | "reject") => {
-    setSelectedRequest(request);
-    setProcessingAction(action);
-    setIsProcessingDialogOpen(true);
+    setSelectedRequest(request); // Store the selected request
+    setProcessingAction(action); // Store the action (approve or reject)
+    setIsProcessingDialogOpen(true); // Show the confirmation dialog
   };
 
+  // Event Handler: Confirms and executes the approve/reject action
   const confirmProcessRequest = () => {
+    // Validation: Ensure request and action are selected
     if (!selectedRequest || !processingAction) return;
 
+    // Validation: Rejection requires a reason
     if (processingAction === "reject" && !rejectionReason.trim()) {
       toast({
         title: "Rejection Reason Required",
@@ -141,6 +177,7 @@ export default function WithdrawalsManagement() {
       return;
     }
 
+    // Execute mutation to process the request
     processWithdrawalMutation.mutate({
       requestId: selectedRequest.id,
       action: processingAction,
@@ -148,15 +185,18 @@ export default function WithdrawalsManagement() {
     });
   };
 
+  // Helper Function: Format amount as Nigerian Naira currency
   const formatAmount = (amount: number) => {
     return new Intl.NumberFormat('en-NG', {
-      style: 'currency',
-      currency: 'NGN',
-      minimumFractionDigits: 0,
+      style: 'currency', // Format as currency
+      currency: 'NGN', // Nigerian Naira
+      minimumFractionDigits: 0, // No decimal places for whole numbers
     }).format(amount);
   };
 
+  // Helper Function: Returns colored badge component based on withdrawal status
   const getStatusBadge = (status: string) => {
+    // Configuration for each status: icon, text, and background color
     const variants = {
       pending: { icon: Clock, text: "Pending", bgColor: "bg-blue-600" },
       approved: { icon: CheckCircle, text: "Approved", bgColor: "bg-blue-600" },
@@ -165,9 +205,11 @@ export default function WithdrawalsManagement() {
       completed: { icon: CheckCircle, text: "Completed", bgColor: "bg-blue-600" },
     };
 
+    // Get configuration for the status, fallback to pending if unknown
     const config = variants[status as keyof typeof variants] || variants.pending;
     const Icon = config.icon;
 
+    // Return Badge component with appropriate styling
     return (
       <Badge className={`${config.bgColor} text-white hover:opacity-90 flex items-center gap-1`}>
         <Icon className="w-3 h-3" />
@@ -176,6 +218,7 @@ export default function WithdrawalsManagement() {
     );
   };
 
+  // Helper Function: Format ISO date string to readable format
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -186,19 +229,24 @@ export default function WithdrawalsManagement() {
     });
   };
 
-  // Filter requests based on search and status
+  // Computed Value: Filter withdrawal requests based on search term and status filter
   const filteredRequests = withdrawalRequests?.filter((request: WithdrawalRequest) => {
+    // Check if request matches search term (merchant name, email, or bank name)
     const matchesSearch = searchTerm === "" || 
       request.merchantName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       request.merchantEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
       request.bankDetails.bankName.toLowerCase().includes(searchTerm.toLowerCase());
     
+    // Check if request matches status filter
     const matchesStatus = statusFilter === "all" || request.status === statusFilter;
     
+    // Return true only if both conditions are met
     return matchesSearch && matchesStatus;
   }) || [];
 
+  // Computed Value: Count of pending withdrawal requests
   const pendingCount = withdrawalRequests?.filter((r: WithdrawalRequest) => r.status === 'pending').length || 0;
+  // Computed Value: Total amount of all filtered withdrawal requests
   const totalAmount = filteredRequests.reduce((sum: number, request: WithdrawalRequest) => sum + request.amount, 0);
 
   return (
