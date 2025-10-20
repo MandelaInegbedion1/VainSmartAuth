@@ -151,20 +151,22 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
 
           {/* Logo and Location Selector */}
           <div className="flex items-center space-x-3">
-            <Link href="/">
-              <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">📦</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xl font-bold text-blue-600">
-                      VainSmart{getCountryDomain()}
-                    </span>
-                  </div>
+            <div 
+              onClick={() => window.location.href = "/"}
+              className="flex items-center space-x-2 cursor-pointer" 
+              data-testid="link-homepage"
+            >
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">📦</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xl font-bold text-blue-600">
+                    VainSmart{getCountryDomain()}
+                  </span>
                 </div>
               </div>
-            </Link>
+            </div>
             
             {/* Location Selector */}
             <LocationSelector />
