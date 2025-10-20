@@ -56,7 +56,7 @@ export default function CategorySidebar({ country }: CategorySidebarProps) {
     <aside className="w-64 bg-white border-r border-gray-200 rounded-md shadow-sm flex flex-col h-full">
       <div className="p-4 border-b border-gray-200 flex-shrink-0">
         <h2 
-          className="font-semibold text-lg text-gray-800 cursor-pointer hover:text-blue-600 transition-colors"
+          className="font-semibold text-lg text-black cursor-pointer"
           onClick={() => navigate("/")}
           data-testid="button-categories-header"
         >
