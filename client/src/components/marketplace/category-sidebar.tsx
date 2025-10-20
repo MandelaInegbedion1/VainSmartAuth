@@ -91,14 +91,14 @@ export default function CategorySidebar({ country }: CategorySidebarProps) {
 
                 {/* Subcategories */}
                 {expandedCategoryId === category.id && (
-                  <div className="ml-6 mt-1 mb-2 bg-gray-50 rounded-md">
+                  <div className="ml-6 mt-1 mb-2 bg-green-600 rounded-md">
                     {category.subcategories && category.subcategories.length > 0 ? (
                       <ul className="py-1">
                         {category.subcategories.map((subcategory, index) => (
                           <li key={index}>
                             <Button
                               variant="ghost"
-                              className="w-full justify-start px-3 py-1.5 h-auto text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 font-normal no-default-hover-elevate"
+                              className="w-full justify-start px-3 py-1.5 h-auto text-sm text-white hover:bg-green-700 font-medium no-default-hover-elevate"
                               onClick={() => handleSubcategoryClick(category.id, category.name, subcategory)}
                               data-testid={`button-subcategory-${subcategory}`}
                             >
