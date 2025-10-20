@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MapPin, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,6 +19,65 @@ import {
 import { Label } from "@/components/ui/label";
 import { useLocation } from "@/hooks/use-location";
 import { getContinents, getRegions, getCountries, getCities } from "@/data/address-data";
+
+// Country to flag emoji mapping
+const COUNTRY_FLAGS: Record<string, string> = {
+  // Africa
+  "Nigeria": "🇳🇬",
+  "Ghana": "🇬🇭",
+  "Kenya": "🇰🇪",
+  "South Africa": "🇿🇦",
+  "Egypt": "🇪🇬",
+  "Tanzania": "🇹🇿",
+  "Uganda": "🇺🇬",
+  "Ethiopia": "🇪🇹",
+  "Morocco": "🇲🇦",
+  "Algeria": "🇩🇿",
+  "Tunisia": "🇹🇳",
+  "Libya": "🇱🇾",
+  "Sudan": "🇸🇩",
+  "Senegal": "🇸🇳",
+  "Mali": "🇲🇱",
+  "Burkina Faso": "🇧🇫",
+  "Ivory Coast": "🇨🇮",
+  "Guinea": "🇬🇳",
+  "Benin": "🇧🇯",
+  "Togo": "🇹🇬",
+  "Sierra Leone": "🇸🇱",
+  "Liberia": "🇱🇷",
+  "Niger": "🇳🇪",
+  "Mauritania": "🇲🇷",
+  "Gambia": "🇬🇲",
+  "Rwanda": "🇷🇼",
+  "Burundi": "🇧🇮",
+  "Somalia": "🇸🇴",
+  "Cameroon": "🇨🇲",
+  "Zimbabwe": "🇿🇼",
+  "Zambia": "🇿🇲",
+  "Malawi": "🇲🇼",
+  "Mozambique": "🇲🇿",
+  "Angola": "🇦🇴",
+  "Namibia": "🇳🇦",
+  "Botswana": "🇧🇼",
+  "Democratic Republic of Congo": "🇨🇩",
+  "Republic of Congo": "🇨🇬",
+  "Central African Republic": "🇨🇫",
+  "Chad": "🇹🇩",
+  "Gabon": "🇬🇦",
+  "Equatorial Guinea": "🇬🇶",
+  "Madagascar": "🇲🇬",
+  "Mauritius": "🇲🇺",
+  "Seychelles": "🇸🇨",
+  "Comoros": "🇰🇲",
+  "Cape Verde": "🇨🇻",
+  "São Tomé and Príncipe": "🇸🇹",
+  "Djibouti": "🇩🇯",
+  "Eritrea": "🇪🇷",
+  "South Sudan": "🇸🇸",
+  "Guinea-Bissau": "🇬🇼",
+  "Lesotho": "🇱🇸",
+  "Eswatini": "🇸🇿",
+};
 
 export default function LocationSelector() {
   const { continent, region, country, city, setLocation } = useLocation();
@@ -53,6 +112,13 @@ export default function LocationSelector() {
     return "Select Location";
   };
 
+  const getCountryFlag = () => {
+    if (country && COUNTRY_FLAGS[country]) {
+      return COUNTRY_FLAGS[country];
+    }
+    return "🌍"; // Default globe emoji when no country selected
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
@@ -62,7 +128,7 @@ export default function LocationSelector() {
           className="flex items-center gap-2"
           data-testid="button-location-selector"
         >
-          <MapPin className="w-4 h-4" />
+          <span className="text-lg">{getCountryFlag()}</span>
           <span className="hidden md:inline">{getLocationLabel()}</span>
           <ChevronDown className="w-4 h-4" />
         </Button>
