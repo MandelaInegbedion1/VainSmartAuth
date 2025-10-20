@@ -5,7 +5,6 @@ import { useLocation } from "wouter";
 import type { Category } from "@shared/schema";
 import { ChevronDown, ChevronRight, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface CategorySidebarProps {
   country: string;
@@ -54,8 +53,8 @@ export default function CategorySidebar({ country }: CategorySidebarProps) {
   };
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 rounded-md shadow-sm">
-      <div className="p-4 border-b border-gray-200">
+    <aside className="w-64 bg-white border-r border-gray-200 rounded-md shadow-sm flex flex-col h-full">
+      <div className="p-4 border-b border-gray-200 flex-shrink-0">
         <h2 
           className="font-semibold text-lg text-gray-800 cursor-pointer hover:text-blue-600 transition-colors"
           onClick={() => navigate("/")}
@@ -65,7 +64,7 @@ export default function CategorySidebar({ country }: CategorySidebarProps) {
         </h2>
       </div>
       
-      <ScrollArea className="h-[calc(100vh-200px)]">
+      <div className="flex-1 overflow-y-auto">
         <div className="p-2">
           {categories.length === 0 ? (
             <div className="p-4 text-center text-gray-500 text-sm">
@@ -122,7 +121,7 @@ export default function CategorySidebar({ country }: CategorySidebarProps) {
             ))
           )}
         </div>
-      </ScrollArea>
+      </div>
     </aside>
   );
 }
