@@ -14,7 +14,7 @@ import { Switch } from "@/components/ui/switch";
 // Import toast hook for displaying notifications
 import { useToast } from "@/hooks/use-toast";
 // Import Firestore functions for category CRUD operations
-import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry, replaceAllCategories } from "@/lib/firestore-products";
+import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry, replaceAllCategories, addSampleSubcategories } from "@/lib/firestore-products";
 // Import TypeScript type definition for category
 import type { Category } from "@shared/schema";
 
@@ -30,6 +30,8 @@ export default function CategoriesManagement() {
   const [isReplacing, setIsReplacing] = useState(false);
   // State: Loading indicator for replacing categories globally
   const [isReplacingAll, setIsReplacingAll] = useState(false);
+  // State: Loading indicator for adding sample subcategories
+  const [isAddingSubcategories, setIsAddingSubcategories] = useState(false);
   // State: Currently selected category for editing or deleting
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
   // State: Controls visibility of edit category dialog
@@ -250,6 +252,33 @@ export default function CategoriesManagement() {
     }
   };
 
+  const handleAddSubcategories = async () => {
+    if (!confirm("This will add sample subcategories to 6 categories (Phones, Fashion, Electronics, Food, Sports, Entertainment) for Nigeria. Continue?")) {
+      return;
+    }
+
+    setIsAddingSubcategories(true);
+    try {
+      await addSampleSubcategories("Nigeria");
+      
+      toast({
+        title: "Subcategories Added Successfully!",
+        description: "Sample subcategories have been added to 6 categories. Check the sidebar to see them!",
+      });
+
+      await loadCategories();
+    } catch (error) {
+      console.error("Error adding subcategories:", error);
+      toast({
+        title: "Error",
+        description: "Failed to add subcategories. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsAddingSubcategories(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <Card>
@@ -277,6 +306,16 @@ export default function CategoriesManagement() {
           </div>
           
           <div className="flex gap-2">
+            <Button 
+              onClick={handleAddSubcategories} 
+              disabled={isAddingSubcategories}
+              data-testid="button-add-subcategories"
+              className="bg-purple-600 text-white hover:bg-purple-700"
+            >
+              <Plus className={`w-4 h-4 mr-2 ${isAddingSubcategories ? 'animate-spin' : ''}`} />
+              {isAddingSubcategories ? "Adding..." : "Add Subcategories"}
+            </Button>
+
             <Button 
               variant="outline" 
               onClick={handleReplaceAllCategories} 

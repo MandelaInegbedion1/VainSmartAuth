@@ -393,6 +393,8 @@ export const updateCategory = async (categoryId: string, updates: {
   name?: string;
   description?: string;
   isActive?: boolean;
+  icon?: string;
+  subcategories?: string[];
 }): Promise<void> => {
   console.log('🔄 Updating category:', categoryId, updates);
   
@@ -406,6 +408,78 @@ export const updateCategory = async (categoryId: string, updates: {
     console.log('✅ Category updated successfully');
   } catch (error) {
     console.error('❌ Error updating category:', error);
+    throw error;
+  }
+};
+
+// Add sample subcategories to demonstrate the expandable sidebar feature
+export const addSampleSubcategories = async (country: string): Promise<void> => {
+  console.log(`🎯 Adding sample subcategories for ${country}...`);
+  
+  try {
+    const categoriesRef = collection(db, CATEGORIES_COLLECTION);
+    const q = query(categoriesRef, where("country", "==", country));
+    const snapshot = await getDocs(q);
+    
+    const batch = writeBatch(db);
+    let updateCount = 0;
+    
+    snapshot.docs.forEach((docSnapshot) => {
+      const category = docSnapshot.data();
+      const categoryName = category.name;
+      let subcategories: string[] = [];
+      let icon = "";
+      
+      // Define subcategories based on category
+      switch(categoryName) {
+        case "Phones/Mobile services":
+          subcategories = ["Smartphones", "Feature Phones", "Tablets", "Smartwatches", "Phone Accessories", "Repairs & Services"];
+          icon = "📱";
+          break;
+        case "Fashion/Clothing":
+          subcategories = ["Men's Clothing", "Women's Clothing", "Kids' Clothing", "Shoes", "Bags", "Accessories", "Jewelry"];
+          icon = "👗";
+          break;
+        case "Electronic products":
+          subcategories = ["Laptops", "Desktops", "Cameras", "Audio Equipment", "Gaming Consoles", "Smart Home Devices"];
+          icon = "💻";
+          break;
+        case "Food & Restaurants":
+          subcategories = ["Fast Food", "Fine Dining", "Cafes", "Bakeries", "Groceries", "Organic Food"];
+          icon = "🍔";
+          break;
+        case "Sports":
+          subcategories = ["Fitness Equipment", "Sportswear", "Outdoor Gear", "Team Sports", "Water Sports"];
+          icon = "⚽";
+          break;
+        case "Entertainment":
+          subcategories = ["Movies & TV", "Music", "Gaming", "Books & Magazines", "Events & Tickets"];
+          icon = "🎬";
+          break;
+        default:
+          // Don't update categories without defined subcategories
+          return;
+      }
+      
+      if (subcategories.length > 0) {
+        batch.update(docSnapshot.ref, {
+          subcategories,
+          icon,
+          updatedAt: new Date().toISOString()
+        });
+        updateCount++;
+        console.log(`📝 Adding ${subcategories.length} subcategories to ${categoryName}`);
+      }
+    });
+    
+    if (updateCount > 0) {
+      await batch.commit();
+      console.log(`✅ Successfully added subcategories to ${updateCount} categories`);
+    } else {
+      console.log(`ℹ️ No categories updated`);
+    }
+  } catch (error) {
+    console.error('❌ Error adding sample subcategories:', error);
     throw error;
   }
 };
