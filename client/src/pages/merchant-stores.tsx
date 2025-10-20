@@ -14,15 +14,27 @@ import type { Merchant, Product } from "@shared/schema";
 export default function MerchantStores() {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { data: merchants, isLoading } = useQuery({
+  const { data: merchants, isLoading, error } = useQuery({
     queryKey: ['merchants', 'approved'],
-    queryFn: getAllApprovedMerchants,
+    queryFn: async () => {
+      console.log("🏪 Fetching approved merchants...");
+      const result = await getAllApprovedMerchants();
+      console.log("📊 Merchants fetched:", result);
+      return result;
+    },
   });
 
   const filteredMerchants = merchants?.filter((merchant: Merchant & { uid: string }) => 
     merchant.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
     merchant.businessType.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  console.log("🔍 Merchant Stores Debug:", { 
+    isLoading, 
+    merchantsCount: merchants?.length, 
+    filteredCount: filteredMerchants?.length,
+    error 
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
