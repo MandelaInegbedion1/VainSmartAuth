@@ -303,17 +303,29 @@ export const getAllApprovedMerchants = async (): Promise<(Merchant & { uid: stri
     console.log("🔍 Loading approved merchants...");
     const q = query(
       collection(db, MERCHANTS_COLLECTION),
-      where("approved", "==", true),
       orderBy("createdAt", "desc")
     );
     const querySnapshot = await getDocs(q);
     
-    // Filter out suspended merchants in memory (since we can't use compound where with orderBy on different field)
+    // Filter for approved and non-suspended merchants in memory
     const merchants = querySnapshot.docs
       .map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })))
-      .filter(merchant => merchant.status !== "suspended");
+      .filter(merchant => {
+        // Check if approved is true or undefined (some merchants might not have this field)
+        const isApproved = merchant.approved === true;
+        const isNotSuspended = merchant.status !== "suspended";
+        
+        console.log(`Merchant ${merchant.businessName}:`, { 
+          approved: merchant.approved, 
+          status: merchant.status,
+          isApproved,
+          isNotSuspended 
+        });
+        
+        return isApproved && isNotSuspended;
+      });
     
-    console.log("📊 Approved merchants loaded:", merchants.length);
+    console.log("📊 Approved merchants loaded:", merchants.length, merchants);
     return merchants;
   } catch (error) {
     console.log('❌ Error loading approved merchants:', error);
