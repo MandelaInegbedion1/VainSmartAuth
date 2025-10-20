@@ -29,7 +29,6 @@ export default function Profile() {
   const { toast } = useToast();
 
   // Address dropdown state
-  const [selectedContinent, setSelectedContinent] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("");
 
@@ -54,7 +53,6 @@ export default function Profile() {
     if (userProfile) {
       const { uid, fullName, role, status, createdAt, updatedAt, suspendedAt, suspensionReason, reactivatedAt, reactivationReason, ...profileData } = userProfile;
       form.reset(profileData);
-      setSelectedContinent(profileData.address.continent);
       setSelectedRegion(profileData.address.region);
       setSelectedCountry(profileData.address.country);
     }
@@ -88,7 +86,6 @@ export default function Profile() {
     if (userProfile) {
       const { uid, fullName, role, status, createdAt, updatedAt, suspendedAt, suspensionReason, reactivatedAt, reactivationReason, ...profileData } = userProfile;
       form.reset(profileData);
-      setSelectedContinent(profileData.address.continent);
       setSelectedRegion(profileData.address.region);
       setSelectedCountry(profileData.address.country);
     }
@@ -298,45 +295,6 @@ export default function Profile() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
-                  name="address.continent"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Continent</FormLabel>
-                      <Select 
-                        onValueChange={(value) => {
-                          if (isEditing) {
-                            field.onChange(value);
-                            setSelectedContinent(value);
-                            setSelectedRegion("");
-                            setSelectedCountry("");
-                            form.setValue("address.region", "");
-                            form.setValue("address.country", "");
-                            form.setValue("address.city", "");
-                          }
-                        }} 
-                        value={field.value}
-                        disabled={!isEditing}
-                      >
-                        <FormControl>
-                          <SelectTrigger data-testid="select-continent">
-                            <SelectValue placeholder="Select continent" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {getContinents().map((continent) => (
-                            <SelectItem key={continent.value} value={continent.value}>
-                              {continent.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="address.region"
                   render={({ field }) => (
                     <FormItem>
@@ -352,7 +310,7 @@ export default function Profile() {
                           }
                         }} 
                         value={field.value}
-                        disabled={!isEditing || !selectedContinent}
+                        disabled={!isEditing}
                       >
                         <FormControl>
                           <SelectTrigger data-testid="select-region">
@@ -360,7 +318,7 @@ export default function Profile() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {getRegions(selectedContinent).map((region) => (
+                          {getRegions(userProfile?.address?.continent || "Africa").map((region) => (
                             <SelectItem key={region.value} value={region.value}>
                               {region.label}
                             </SelectItem>
@@ -395,7 +353,7 @@ export default function Profile() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {getCountries(selectedContinent, selectedRegion).map((country) => (
+                          {getCountries(userProfile?.address?.continent || "Africa", selectedRegion).map((country) => (
                             <SelectItem key={country.value} value={country.value}>
                               {country.label}
                             </SelectItem>
@@ -424,7 +382,7 @@ export default function Profile() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {getCities(selectedContinent, selectedRegion, selectedCountry).map((city) => (
+                          {getCities(userProfile?.address?.continent || "Africa", selectedRegion, selectedCountry).map((city) => (
                             <SelectItem key={city.value} value={city.value}>
                               {city.label}
                             </SelectItem>

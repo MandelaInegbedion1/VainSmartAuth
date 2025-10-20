@@ -23,21 +23,21 @@ import { getContinents, getRegions, getCountries, getCities } from "@/data/addre
 export default function LocationSelector() {
   const { continent, region, country, city, setLocation } = useLocation();
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedContinent, setSelectedContinent] = useState(continent);
   const [selectedRegion, setSelectedRegion] = useState(region);
   const [selectedCountry, setSelectedCountry] = useState(country);
   const [selectedCity, setSelectedCity] = useState(city);
+  // Default to Africa continent
+  const defaultContinent = continent || "Africa";
 
   useEffect(() => {
-    setSelectedContinent(continent);
     setSelectedRegion(region);
     setSelectedCountry(country);
     setSelectedCity(city);
-  }, [continent, region, country, city]);
+  }, [region, country, city]);
 
   const handleApply = () => {
     setLocation({
-      continent: selectedContinent,
+      continent: defaultContinent,
       region: selectedRegion,
       country: selectedCountry,
       city: selectedCity,
@@ -77,30 +77,6 @@ export default function LocationSelector() {
 
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <Label htmlFor="continent">Continent</Label>
-            <Select
-              value={selectedContinent}
-              onValueChange={(value) => {
-                setSelectedContinent(value);
-                setSelectedRegion("");
-                setSelectedCountry("");
-                setSelectedCity("");
-              }}
-            >
-              <SelectTrigger id="continent" data-testid="select-location-continent">
-                <SelectValue placeholder="Select continent" />
-              </SelectTrigger>
-              <SelectContent>
-                {getContinents().map((cont) => (
-                  <SelectItem key={cont.value} value={cont.value}>
-                    {cont.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
             <Label htmlFor="region">Region</Label>
             <Select
               value={selectedRegion}
@@ -109,13 +85,12 @@ export default function LocationSelector() {
                 setSelectedCountry("");
                 setSelectedCity("");
               }}
-              disabled={!selectedContinent}
             >
               <SelectTrigger id="region" data-testid="select-location-region">
                 <SelectValue placeholder="Select region" />
               </SelectTrigger>
               <SelectContent>
-                {getRegions(selectedContinent).map((reg) => (
+                {getRegions(defaultContinent).map((reg) => (
                   <SelectItem key={reg.value} value={reg.value}>
                     {reg.label}
                   </SelectItem>
@@ -138,7 +113,7 @@ export default function LocationSelector() {
                 <SelectValue placeholder="Select country" />
               </SelectTrigger>
               <SelectContent>
-                {getCountries(selectedContinent, selectedRegion).map((ctry) => (
+                {getCountries(defaultContinent, selectedRegion).map((ctry) => (
                   <SelectItem key={ctry.value} value={ctry.value}>
                     {ctry.label}
                   </SelectItem>
@@ -158,7 +133,7 @@ export default function LocationSelector() {
                 <SelectValue placeholder="Select city" />
               </SelectTrigger>
               <SelectContent>
-                {getCities(selectedContinent, selectedRegion, selectedCountry).map((cty) => (
+                {getCities(defaultContinent, selectedRegion, selectedCountry).map((cty) => (
                   <SelectItem key={cty.value} value={cty.value}>
                     {cty.label}
                   </SelectItem>
