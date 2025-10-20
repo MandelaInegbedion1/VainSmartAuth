@@ -162,7 +162,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                 </div>
                 <div className="flex flex-col">
                   <span className="text-xl font-bold text-blue-600">
-                    VainSmart{getCountryDomain()}
+                    VainSmart
                   </span>
                 </div>
               </div>
