@@ -170,8 +170,8 @@ export default function LocationSelector() {
 
         <div className="flex justify-end gap-2">
           <Button
-            variant="outline"
             onClick={() => setIsOpen(false)}
+            className="bg-red-600 hover:bg-red-700 text-white"
             data-testid="button-cancel-location"
           >
             Cancel
