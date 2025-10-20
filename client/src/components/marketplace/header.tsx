@@ -20,7 +20,48 @@ import { signOutUser } from "@/lib/auth";
 import { getMerchantByUid } from "@/lib/firestore";
 import LocationSelector from "@/components/marketplace/location-selector";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation as useUserLocation } from "@/hooks/use-location";
 import type { Merchant } from "@shared/schema";
+
+// Country to domain extension mapping
+const COUNTRY_DOMAINS: Record<string, string> = {
+  "Nigeria": ".ng",
+  "Ghana": ".gh",
+  "Kenya": ".ke",
+  "South Africa": ".za",
+  "Egypt": ".eg",
+  "Tanzania": ".tz",
+  "Uganda": ".ug",
+  "Ethiopia": ".et",
+  "Morocco": ".ma",
+  "Algeria": ".dz",
+  "Tunisia": ".tn",
+  "Libya": ".ly",
+  "Sudan": ".sd",
+  "Senegal": ".sn",
+  "Mali": ".ml",
+  "Burkina Faso": ".bf",
+  "Ivory Coast": ".ci",
+  "Guinea": ".gn",
+  "Benin": ".bj",
+  "Togo": ".tg",
+  "Sierra Leone": ".sl",
+  "Liberia": ".lr",
+  "Niger": ".ne",
+  "Mauritania": ".mr",
+  "Gambia": ".gm",
+  "Rwanda": ".rw",
+  "Burundi": ".bi",
+  "Somalia": ".so",
+  "Cameroon": ".cm",
+  "Zimbabwe": ".zw",
+  "Zambia": ".zm",
+  "Malawi": ".mw",
+  "Mozambique": ".mz",
+  "Angola": ".ao",
+  "Namibia": ".na",
+  "Botswana": ".bw",
+};
 
 interface HeaderProps {
   searchQuery: string;
@@ -36,6 +77,15 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
   const { wishlistCount } = useWishlist();
   const [merchantStatus, setMerchantStatus] = useState<Merchant | null>(null);
   const { toast } = useToast();
+  const { country } = useUserLocation();
+  
+  // Get country-specific domain extension
+  const getCountryDomain = () => {
+    if (country && COUNTRY_DOMAINS[country]) {
+      return COUNTRY_DOMAINS[country];
+    }
+    return "";
+  };
 
   useEffect(() => {
     const checkMerchantStatus = async () => {
@@ -108,7 +158,9 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
                     <span className="text-white font-bold text-lg">📦</span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xl font-bold text-blue-600">VainSmart</span>
+                    <span className="text-xl font-bold text-blue-600">
+                      VainSmart{getCountryDomain()}
+                    </span>
                   </div>
                 </div>
               </div>
