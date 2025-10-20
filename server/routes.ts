@@ -342,6 +342,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Add subcategories to Nigeria categories
+  app.post("/api/admin/add-subcategories", async (req, res) => {
+    try {
+      const admin = require('firebase-admin');
+      const db = admin.firestore();
+      
+      const categoriesRef = db.collection('categories');
+      const q = categoriesRef.where('country', '==', 'Nigeria');
+      const snapshot = await q.get();
+      
+      const batch = db.batch();
+      let count = 0;
+      
+      snapshot.docs.forEach((doc: any) => {
+        const category = doc.data();
+        const categoryName = category.name;
+        let subcategories: string[] = [];
+        let icon = "";
+        
+        switch(categoryName) {
+          case "Phones/Mobile services":
+            subcategories = ["Smartphones", "Feature Phones", "Tablets", "Smartwatches", "Phone Accessories", "Repairs & Services"];
+            icon = "📱";
+            break;
+          case "Fashion/Clothing":
+            subcategories = ["Men's Clothing", "Women's Clothing", "Kids' Clothing", "Shoes", "Bags", "Accessories", "Jewelry"];
+            icon = "👗";
+            break;
+          case "Electronic products":
+            subcategories = ["Laptops", "Desktops", "Cameras", "Audio Equipment", "Gaming Consoles", "Smart Home Devices"];
+            icon = "💻";
+            break;
+          case "Food & Restaurants":
+            subcategories = ["Fast Food", "Fine Dining", "Cafes", "Bakeries", "Groceries", "Organic Food"];
+            icon = "🍔";
+            break;
+          case "Sports":
+            subcategories = ["Fitness Equipment", "Sportswear", "Outdoor Gear", "Team Sports", "Water Sports"];
+            icon = "⚽";
+            break;
+          case "Entertainment":
+            subcategories = ["Movies & TV", "Music", "Gaming", "Books & Magazines", "Events & Tickets"];
+            icon = "🎬";
+            break;
+        }
+        
+        if (subcategories.length > 0) {
+          batch.update(doc.ref, {
+            subcategories,
+            icon,
+            updatedAt: new Date().toISOString()
+          });
+          count++;
+          console.log(`✅ Adding ${subcategories.length} subcategories to ${categoryName}`);
+        }
+      });
+      
+      if (count > 0) {
+        await batch.commit();
+        console.log(`✅ Successfully added subcategories to ${count} categories!`);
+        res.json({ success: true, count, message: `Added subcategories to ${count} categories` });
+      } else {
+        res.json({ success: true, count: 0, message: 'No categories updated' });
+      }
+    } catch (error: any) {
+      console.error('❌ Error adding subcategories:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // put application routes here
   // prefix all routes with /api
 
