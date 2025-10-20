@@ -188,8 +188,7 @@ function MerchantStoreCard({ merchant }: MerchantStoreCardProps) {
 
             {/* Visit Store Button */}
             <Button 
-              className="w-full mt-2" 
-              variant="outline"
+              className="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white" 
               data-testid={`button-visit-store-${merchant.uid}`}
             >
               Visit Store
