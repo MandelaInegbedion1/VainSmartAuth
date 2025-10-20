@@ -8,7 +8,6 @@ import Header from "@/components/marketplace/header";
 import Sidebar from "@/components/marketplace/sidebar";
 import HeroBanner from "@/components/marketplace/hero-banner";
 import FlashSalesSection from "@/components/marketplace/flash-sales-section";
-import BrowseCategories from "@/components/marketplace/browse-categories";
 import ProductGrid from "@/components/marketplace/product-grid";
 import Footer from "@/components/marketplace/footer";
 // Import custom hook for fetching categories
@@ -98,11 +97,6 @@ export default function Homepage() {
           {/* Flash Sales Section - Show when no search or category filter */}
           {!searchQuery.trim() && selectedCategory === "all" && (
             <FlashSalesSection />
-          )}
-
-          {/* Browse by Category Section - Show when no search or category filter */}
-          {!searchQuery.trim() && selectedCategory === "all" && (
-            <BrowseCategories />
           )}
 
           {/* Products Section */}
