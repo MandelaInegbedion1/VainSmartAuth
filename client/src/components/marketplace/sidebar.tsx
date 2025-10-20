@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useCategories } from "@/hooks/use-categories";
 import { useLocation } from "wouter";
@@ -69,7 +68,7 @@ export default function Sidebar({
           </Button>
         </div>
 
-        <ScrollArea className="h-full">
+        <div className="h-full overflow-y-auto overflow-x-visible">
           <div className="p-2">
             <div className="space-y-0">
               {/* All Categories */}
@@ -120,6 +119,11 @@ export default function Sidebar({
 
                 const hasSubcategories = category.subcategories && category.subcategories.length > 0;
                 
+                // Debug log
+                if (hasSubcategories) {
+                  console.log(`✅ Category "${category.name}" has ${category.subcategories?.length} subcategories:`, category.subcategories);
+                }
+                
                 return (
                   <div key={category.id} className="relative group">
                     {/* Category Button */}
@@ -163,7 +167,7 @@ export default function Sidebar({
               })}
             </div>
           </div>
-        </ScrollArea>
+        </div>
       </aside>
     </>
   );
