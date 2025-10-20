@@ -87,19 +87,24 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             <Menu className="h-5 w-5" />
           </Button>
 
-          {/* Logo */}
-          <Link href="/">
-            <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">📦</span>
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-xl font-bold text-blue-600">VainSmart</span>
+          {/* Logo and Location Selector */}
+          <div className="flex items-center space-x-3">
+            <Link href="/">
+              <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
+                <div className="flex items-center space-x-2">
+                  <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
+                    <span className="text-white font-bold text-lg">📦</span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-xl font-bold text-blue-600">VainSmart</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Link>
+            </Link>
+            
+            {/* Location Selector */}
+            <LocationSelector />
+          </div>
 
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex-1 max-w-md mx-4">
@@ -126,9 +131,6 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
 
           {/* Right side icons */}
           <div className="flex items-center space-x-2">
-            {/* Location Selector - Only for logged-in users */}
-            {user && <LocationSelector />}
-            
             {/* User Account */}
             {user ? (
               <DropdownMenu>
