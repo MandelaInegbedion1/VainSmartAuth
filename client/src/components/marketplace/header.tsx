@@ -19,6 +19,7 @@ import { useWishlist } from "@/hooks/use-wishlist";
 import { signOutUser } from "@/lib/auth";
 import { getMerchantByUid } from "@/lib/firestore";
 import LocationSelector from "@/components/marketplace/location-selector";
+import { useToast } from "@/hooks/use-toast";
 import type { Merchant } from "@shared/schema";
 
 interface HeaderProps {
@@ -34,6 +35,7 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
   const { cartCount } = useCart();
   const { wishlistCount } = useWishlist();
   const [merchantStatus, setMerchantStatus] = useState<Merchant | null>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     const checkMerchantStatus = async () => {
@@ -66,9 +68,19 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
   const handleSignOut = async () => {
     try {
       await signOutUser();
+      toast({
+        title: "Signed out successfully",
+        description: "You have been logged out. See you again soon!",
+        variant: "default",
+      });
       navigate("/");
     } catch (error) {
       console.error("Error signing out:", error);
+      toast({
+        title: "Sign out failed",
+        description: "There was an error signing you out. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
