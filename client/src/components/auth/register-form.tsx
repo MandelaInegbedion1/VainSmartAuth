@@ -37,8 +37,8 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  // Address dropdown state
-  const [selectedContinent, setSelectedContinent] = useState("");
+  // Address dropdown state - defaults to Africa continent
+  const defaultContinent = "Africa";
   const [selectedRegion, setSelectedRegion] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("");
 
@@ -51,7 +51,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
       phone: "",
       dob: "",
       address: {
-        continent: "",
+        continent: "Africa",
         region: "",
         country: "",
         city: "",
@@ -218,42 +218,6 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
             
             <FormField
               control={form.control}
-              name="address.continent"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Continent</FormLabel>
-                  <Select 
-                    onValueChange={(value) => {
-                      field.onChange(value);
-                      setSelectedContinent(value);
-                      setSelectedRegion("");
-                      setSelectedCountry("");
-                      form.setValue("address.region", "");
-                      form.setValue("address.country", "");
-                      form.setValue("address.city", "");
-                    }} 
-                    value={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger data-testid="select-continent">
-                        <SelectValue placeholder="Select continent" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {getContinents().map((continent) => (
-                        <SelectItem key={continent.value} value={continent.value}>
-                          {continent.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="address.region"
               render={({ field }) => (
                 <FormItem>
@@ -267,7 +231,6 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       form.setValue("address.city", "");
                     }} 
                     value={field.value}
-                    disabled={!selectedContinent}
                   >
                     <FormControl>
                       <SelectTrigger data-testid="select-region">
@@ -275,7 +238,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {getRegions(selectedContinent).map((region) => (
+                      {getRegions(defaultContinent).map((region) => (
                         <SelectItem key={region.value} value={region.value}>
                           {region.label}
                         </SelectItem>
@@ -308,7 +271,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {getCountries(selectedContinent, selectedRegion).map((country) => (
+                      {getCountries(defaultContinent, selectedRegion).map((country) => (
                         <SelectItem key={country.value} value={country.value}>
                           {country.label}
                         </SelectItem>
@@ -337,7 +300,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {getCities(selectedContinent, selectedRegion, selectedCountry).map((city) => (
+                      {getCities(defaultContinent, selectedRegion, selectedCountry).map((city) => (
                         <SelectItem key={city.value} value={city.value}>
                           {city.label}
                         </SelectItem>
