@@ -8,6 +8,15 @@ Preferred communication style: Simple, everyday language.
 
 # Recent Changes
 
+**October 20, 2025**: Dynamic Category Sidebar with Expandable Subcategories
+- **Schema Enhancement**: Added `subcategories` array and `icon` fields to category schema
+- **Expandable Categories**: Implemented accordion-style sidebar where categories can expand to reveal subcategories
+- **Subcategory Navigation**: Created dedicated `/subcategory/:name` route for browsing products by subcategory
+- **SubcategoryProducts Page**: New page displaying filtered products with breadcrumb navigation
+- **Real-time Updates**: Subcategories auto-load from Firestore and update live when admins modify categories
+- **Mobile-Friendly**: Chevron indicators (right/down) show expansion state, with smooth animations
+- **Seamless Integration**: Updated existing sidebar component to support subcategory navigation without breaking current functionality
+
 **October 15, 2025**: Product Approval Workflow (Jumia-style Moderation)
 - **Status System**: Implemented 5-state product lifecycle (pending_approval → published/rejected/suspended/draft)
 - **Admin Review Panel**: Created dedicated "Pending Products" section in Admin Dashboard with:
