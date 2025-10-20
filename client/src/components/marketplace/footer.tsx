@@ -1,9 +1,11 @@
 import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
 import { FaFacebook, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const { userProfile } = useAuth();
 
   return (
     <footer className="bg-slate-800 text-white mt-12">
@@ -95,15 +97,17 @@ export default function Footer() {
                   Become a Merchant
                 </Link>
               </li>
-              <li>
-                <Link 
-                  href="/admin" 
-                  className="text-gray-300 hover:text-white"
-                  data-testid="link-admin-login"
-                >
-                  Admin Login
-                </Link>
-              </li>
+              {userProfile?.role === "admin" && (
+                <li>
+                  <Link 
+                    href="/admin" 
+                    className="text-gray-300 hover:text-white"
+                    data-testid="link-admin-login"
+                  >
+                    Admin Login
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 
