@@ -19,7 +19,6 @@ import { useWishlist } from "@/hooks/use-wishlist";
 import { signOutUser } from "@/lib/auth";
 import { getMerchantByUid } from "@/lib/firestore";
 import LocationSelector from "@/components/marketplace/location-selector";
-import CountrySelector from "@/components/marketplace/country-selector";
 import type { Merchant } from "@shared/schema";
 
 interface HeaderProps {
@@ -88,24 +87,19 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
             <Menu className="h-5 w-5" />
           </Button>
 
-          {/* Logo and Country Selector */}
-          <div className="flex items-center gap-3">
-            <Link href="/">
-              <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
-                    <span className="text-white font-bold text-lg">📦</span>
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xl font-bold text-blue-600">VainSmart</span>
-                  </div>
+          {/* Logo */}
+          <Link href="/">
+            <div className="flex items-center space-x-2 cursor-pointer" data-testid="link-homepage">
+              <div className="flex items-center space-x-2">
+                <div className="w-8 h-8 bg-blue-600 rounded-md flex items-center justify-center">
+                  <span className="text-white font-bold text-lg">📦</span>
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xl font-bold text-blue-600">VainSmart</span>
                 </div>
               </div>
-            </Link>
-            
-            {/* Country Selector with Flag and Domain */}
-            <CountrySelector />
-          </div>
+            </div>
+          </Link>
 
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex-1 max-w-md mx-4">
