@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package, CheckCircle, Clock, Wallet } from "lucide-react";
+import { Search, ShoppingCart, Heart, User, LogOut, Settings, Menu, Package, CheckCircle, Clock, Wallet, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -197,6 +197,19 @@ export default function Header({ searchQuery, setSearchQuery, onSearch, onToggle
 
           {/* Right side icons */}
           <div className="flex items-center space-x-2">
+            {/* vStores Button */}
+            <Button 
+              variant="ghost" 
+              className="flex items-center space-x-1 text-black" 
+              asChild 
+              data-testid="button-vstores"
+            >
+              <Link href="/vstores">
+                <Store className="h-5 w-5 text-black" />
+                <span className="text-sm text-black">vStores</span>
+              </Link>
+            </Button>
+
             {/* User Account */}
             {user ? (
               <DropdownMenu>

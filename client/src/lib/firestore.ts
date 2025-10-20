@@ -297,6 +297,28 @@ export const getAllMerchants = async (): Promise<(Merchant & { uid: string })[]>
   }
 };
 
+// Get all approved merchants
+export const getAllApprovedMerchants = async (): Promise<(Merchant & { uid: string })[]> => {
+  try {
+    console.log("🔍 Loading approved merchants...");
+    const q = query(
+      collection(db, MERCHANTS_COLLECTION),
+      where("approved", "==", true),
+      where("status", "==", "active"),
+      orderBy("createdAt", "desc")
+    );
+    const querySnapshot = await getDocs(q);
+    
+    const merchants = querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })));
+    
+    console.log("📊 Approved merchants loaded:", merchants.length);
+    return merchants;
+  } catch (error) {
+    console.log('❌ Error loading approved merchants:', error);
+    return [];
+  }
+};
+
 // Get all users for admin management
 export const getAllUsers = async (): Promise<UserProfile[]> => {
   try {
