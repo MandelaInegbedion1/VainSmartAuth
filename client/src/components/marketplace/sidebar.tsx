@@ -3,7 +3,6 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useCategories } from "@/hooks/use-categories";
 import { useLocation } from "wouter";
-import { useState } from "react";
 import { 
   X, 
   Grid3X3, 
@@ -19,9 +18,7 @@ import {
   Sparkles, 
   MonitorSmartphone, 
   HardHat,
-  Package,
-  ChevronDown,
-  ChevronRight
+  Package
 } from "lucide-react";
 
 interface SidebarProps {
@@ -41,11 +38,6 @@ export default function Sidebar({
 }: SidebarProps) {
   const { categories, isLoading, userCountry, isSeeding, isUsingFallback, replaceCategories } = useCategories();
   const [, navigate] = useLocation();
-  const [expandedCategoryId, setExpandedCategoryId] = useState<string | null>(null);
-
-  const toggleCategory = (categoryId: string) => {
-    setExpandedCategoryId(prev => prev === categoryId ? null : categoryId);
-  };
 
   const handleSubcategoryClick = (categoryId: string, categoryName: string, subcategory: string) => {
     console.log(`🔍 Navigating to subcategory: ${subcategory} in ${categoryName}`);
@@ -127,62 +119,43 @@ export default function Sidebar({
                 };
 
                 const hasSubcategories = category.subcategories && category.subcategories.length > 0;
-                const isExpanded = expandedCategoryId === category.id;
                 
                 return (
-                  <div key={category.id} className="mb-1">
-                    {/* Category Header */}
-                    <div className="flex items-center">
-                      <Button
-                        variant="ghost"
-                        className="flex-1 justify-start py-2 px-3 hover:bg-gray-100 text-black"
-                        onClick={() => {
-                          onCategoryChange(category.id);
-                          if (!hasSubcategories) {
-                            onClose(); // Close mobile sidebar if no subcategories
-                          }
-                        }}
-                        data-testid={`category-${category.name.toLowerCase().replace(/\s+/g, '-')}`}
-                      >
-                        {getCategoryIcon(category.name)}
-                        {category.name}
-                      </Button>
-                      
-                      {/* Expand/Collapse Button for Subcategories */}
-                      {hasSubcategories && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 mr-2"
-                          onClick={() => toggleCategory(category.id)}
-                          data-testid={`button-toggle-${category.id}`}
-                        >
-                          {isExpanded ? (
-                            <ChevronDown className="h-4 w-4 text-gray-500" />
-                          ) : (
-                            <ChevronRight className="h-4 w-4 text-gray-500" />
-                          )}
-                        </Button>
-                      )}
-                    </div>
+                  <div key={category.id} className="relative group">
+                    {/* Category Button */}
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start py-2 px-3 hover:bg-gray-100 text-black"
+                      onClick={() => {
+                        onCategoryChange(category.id);
+                        onClose(); // Close mobile sidebar
+                      }}
+                      data-testid={`category-${category.name.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {getCategoryIcon(category.name)}
+                      {category.name}
+                    </Button>
 
-                    {/* Subcategories */}
-                    {hasSubcategories && isExpanded && (
-                      <div className="ml-6 mt-1 mb-2 bg-gray-50 rounded-md">
-                        <ul className="py-1">
-                          {category.subcategories!.map((subcategory, index) => (
-                            <li key={index}>
-                              <Button
-                                variant="ghost"
-                                className="w-full justify-start px-3 py-1.5 h-auto text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 font-normal no-default-hover-elevate"
+                    {/* Hover Flyout for Subcategories */}
+                    {hasSubcategories && (
+                      <div className="absolute left-full top-0 ml-1 w-56 bg-white border border-gray-200 rounded-md shadow-lg z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                        <div className="py-2">
+                          <div className="px-3 py-1.5 text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                            {category.name}
+                          </div>
+                          <div className="mt-1">
+                            {category.subcategories!.map((subcategory, index) => (
+                              <button
+                                key={index}
+                                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition-colors"
                                 onClick={() => handleSubcategoryClick(category.id, category.name, subcategory)}
                                 data-testid={`button-subcategory-${subcategory}`}
                               >
                                 {subcategory}
-                              </Button>
-                            </li>
-                          ))}
-                        </ul>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
