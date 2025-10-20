@@ -1,5 +1,8 @@
+// Import React hooks for state and lifecycle management
 import { useState, useEffect } from "react";
+// Import lucide icons for UI elements
 import { Plus, Edit, Trash, Tag, RefreshCw, Globe } from "lucide-react";
+// Import UI components from shadcn/ui library
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,42 +11,59 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+// Import toast hook for displaying notifications
 import { useToast } from "@/hooks/use-toast";
+// Import Firestore functions for category CRUD operations
 import { getAllCategories, createCategory, updateCategory, deleteCategory, replaceCategoriesForCountry, replaceAllCategories } from "@/lib/firestore-products";
+// Import TypeScript type definition for category
 import type { Category } from "@shared/schema";
 
+// Main component for admin category management
 export default function CategoriesManagement() {
+  // State: List of all categories from database
   const [categories, setCategories] = useState<Category[]>([]);
+  // State: Loading indicator for fetching categories
   const [isLoading, setIsLoading] = useState(true);
+  // State: Loading indicator for creating a new category
   const [isCreating, setIsCreating] = useState(false);
+  // State: Loading indicator for replacing categories for a country
   const [isReplacing, setIsReplacing] = useState(false);
+  // State: Loading indicator for replacing categories globally
   const [isReplacingAll, setIsReplacingAll] = useState(false);
+  // State: Currently selected category for editing or deleting
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null);
+  // State: Controls visibility of edit category dialog
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  // State: Controls visibility of create category dialog
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  // Get toast notification function
   const { toast } = useToast();
 
-  // Form states
+  // Form State: Data for creating a new category
   const [newCategory, setNewCategory] = useState({
-    name: "",
-    country: "Nigeria",
-    description: "",
-    isActive: true
+    name: "", // Category name (e.g., "Electronics")
+    country: "Nigeria", // Country where category applies
+    description: "", // Category description
+    isActive: true // Whether category is currently active
   });
 
+  // Form State: Data for editing an existing category
   const [editCategory, setEditCategory] = useState({
-    name: "",
-    description: "",
-    isActive: true
+    name: "", // Updated category name
+    description: "", // Updated description
+    isActive: true // Updated active status
   });
 
+  // useEffect Hook: Load categories from database on component mount
   useEffect(() => {
     loadCategories();
   }, []);
 
+  // Helper Function: Fetch all categories from Firestore
   const loadCategories = async () => {
     setIsLoading(true);
     try {
+      // Fetch all categories from database
       const allCategories = await getAllCategories();
       setCategories(allCategories);
     } catch (error) {
@@ -58,7 +78,9 @@ export default function CategoriesManagement() {
     }
   };
 
+  // Event Handler: Create a new category in the database
   const handleCreateCategory = async () => {
+    // Validation: Category name is required
     if (!newCategory.name.trim()) {
       toast({
         title: "Error",
@@ -70,6 +92,7 @@ export default function CategoriesManagement() {
 
     setIsCreating(true);
     try {
+      // Create new category in Firestore
       await createCategory({
         name: newCategory.name.trim(),
         country: newCategory.country,
@@ -82,7 +105,7 @@ export default function CategoriesManagement() {
         description: `Category "${newCategory.name}" has been created successfully.`,
       });
 
-      // Reset form
+      // Reset form to default values
       setNewCategory({
         name: "",
         country: "Nigeria",
@@ -90,6 +113,7 @@ export default function CategoriesManagement() {
         isActive: true
       });
       setIsCreateDialogOpen(false);
+      // Refresh category list to include new category
       await loadCategories();
     } catch (error) {
       console.error("Error creating category:", error);
@@ -103,12 +127,15 @@ export default function CategoriesManagement() {
     }
   };
 
+  // Event Handler: Update an existing category
   const handleEditCategory = async () => {
+    // Validation: Ensure category is selected and name is provided
     if (!selectedCategory || !editCategory.name.trim()) {
       return;
     }
 
     try {
+      // Update category in Firestore
       await updateCategory(selectedCategory.id, {
         name: editCategory.name.trim(),
         description: editCategory.description.trim(),
@@ -120,8 +147,10 @@ export default function CategoriesManagement() {
         description: `Category "${editCategory.name}" has been updated successfully.`,
       });
 
+      // Close dialog and reset state
       setIsEditDialogOpen(false);
       setSelectedCategory(null);
+      // Refresh category list to show updated data
       await loadCategories();
     } catch (error) {
       console.error("Error updating category:", error);

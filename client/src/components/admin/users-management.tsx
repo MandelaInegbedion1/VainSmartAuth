@@ -1,41 +1,58 @@
+// Import React hooks for state management
 import { useState } from "react";
+// Import lucide icons for UI elements
 import { User, Mail, Phone, MapPin, UserX, UserCheck, Search, Eye } from "lucide-react";
+// Import UI components from shadcn/ui library
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+// Import toast hook for displaying notifications
 import { useToast } from "@/hooks/use-toast";
+// Import Firestore functions for user management operations
 import { suspendUser, reactivateUser, searchUsers } from "@/lib/firestore";
+// Import TypeScript type definition for user profile
 import type { UserProfile } from "@shared/schema";
 
+// TypeScript interface defining the props for UsersManagement component
 interface UsersManagementProps {
-  users: UserProfile[];
-  onUpdate: () => void;
-  currentAdminUid: string;
+  users: UserProfile[]; // Array of all users to display
+  onUpdate: () => void; // Callback function to refresh data after changes
+  currentAdminUid: string; // UID of the currently logged-in admin
 }
 
+// Main component for admin user management
 export default function UsersManagement({ users, onUpdate, currentAdminUid }: UsersManagementProps) {
+  // State: Search term for filtering users
   const [searchTerm, setSearchTerm] = useState("");
+  // State: Filtered list of users based on search
   const [filteredUsers, setFilteredUsers] = useState(users);
+  // State: Currently selected user for actions (suspend/reactivate)
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  // State: Reason provided when suspending a user
   const [suspensionReason, setSuspensionReason] = useState("");
+  // State: Loading indicator for async operations
   const [isLoading, setIsLoading] = useState(false);
+  // Get toast notification function
   const { toast } = useToast();
 
+  // Event Handler: Search users by name, email, or phone
   const handleSearch = async () => {
+    // If search term is empty, show all users
     if (!searchTerm.trim()) {
       setFilteredUsers(users);
       return;
     }
 
     try {
+      // Try server-side search using Firestore query
       const results = await searchUsers(searchTerm);
       setFilteredUsers(results);
     } catch (error) {
       console.error("Error searching users:", error);
-      // Fallback to client-side search
+      // Fallback to client-side search if server search fails
       const clientResults = users.filter(user => 
         user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
         user.phone.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -45,7 +62,9 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
     }
   };
 
+  // Event Handler: Suspend a user account with a reason
   const handleSuspendUser = async (user: UserProfile) => {
+    // Validation: Suspension reason is required
     if (!suspensionReason.trim()) {
       toast({
         title: "Error",
@@ -57,13 +76,16 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
 
     setIsLoading(true);
     try {
+      // Call Firestore function to suspend user
       await suspendUser(user.uid, currentAdminUid, suspensionReason);
       toast({
         title: "User suspended",
         description: `${user.firstName} ${user.lastName} has been suspended.`,
       });
+      // Reset form state
       setSuspensionReason("");
       setSelectedUser(null);
+      // Trigger parent component refresh
       onUpdate();
     } catch (error) {
       console.error("Error suspending user:", error);
@@ -77,14 +99,17 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
     }
   };
 
+  // Event Handler: Reactivate a suspended user account
   const handleReactivateUser = async (user: UserProfile) => {
     setIsLoading(true);
     try {
+      // Call Firestore function to reactivate user
       await reactivateUser(user.uid, currentAdminUid);
       toast({
         title: "User reactivated",
         description: `${user.firstName} ${user.lastName} has been reactivated.`,
       });
+      // Trigger parent component refresh
       onUpdate();
     } catch (error) {
       console.error("Error reactivating user:", error);
@@ -98,6 +123,7 @@ export default function UsersManagement({ users, onUpdate, currentAdminUid }: Us
     }
   };
 
+  // Computed Values: Filter users by role and status for display stats
   const customers = filteredUsers.filter(user => user.role === "customer");
   const merchants = filteredUsers.filter(user => user.role === "merchant");
   const admins = filteredUsers.filter(user => user.role === "admin");

@@ -1,43 +1,63 @@
+// Import React hooks for state management
 import { useState } from "react";
+// Import lucide icons for UI elements
 import { Store, Building, Eye, Ban, Clock, CheckCircle, XCircle, Package, DollarSign } from "lucide-react";
+// Import UI components from shadcn/ui library
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+// Import toast hook for displaying notifications
 import { useToast } from "@/hooks/use-toast";
+// Import Firestore functions for merchant management operations
 import { suspendMerchant, reactivateMerchant } from "@/lib/firestore";
+// Import function to fetch merchant's products
 import { getProductsByMerchant } from "@/lib/firestore-products";
+// Import merchant approval card component
 import MerchantApprovalCard from "@/components/admin/merchant-approval-card";
+// Import TypeScript type definitions
 import type { Merchant, Product } from "@shared/schema";
 
+// TypeScript interface defining the props for MerchantsManagement component
 interface MerchantsManagementProps {
-  merchants: (Merchant & { uid: string })[];
-  pendingMerchants: (Merchant & { uid: string })[];
-  onUpdate: () => void;
-  currentAdminUid: string;
+  merchants: (Merchant & { uid: string })[]; // Array of all merchants (approved, rejected, suspended)
+  pendingMerchants: (Merchant & { uid: string })[]; // Array of merchants awaiting approval
+  onUpdate: () => void; // Callback function to refresh data after changes
+  currentAdminUid: string; // UID of the currently logged-in admin
 }
 
+// Main component for admin merchant management
 export default function MerchantsManagement({ 
   merchants, 
   pendingMerchants, 
   onUpdate, 
   currentAdminUid 
 }: MerchantsManagementProps) {
+  // State: Currently selected merchant for viewing details or actions
   const [selectedMerchant, setSelectedMerchant] = useState<(Merchant & { uid: string }) | null>(null);
+  // State: List of products belonging to the selected merchant
   const [merchantProducts, setMerchantProducts] = useState<Product[]>([]);
+  // State: Reason provided when suspending a merchant
   const [suspensionReason, setSuspensionReason] = useState("");
+  // State: Loading indicator for suspend/reactivate operations
   const [isLoading, setIsLoading] = useState(false);
+  // State: Loading indicator for fetching merchant products
   const [loadingProducts, setLoadingProducts] = useState(false);
+  // State: Controls visibility of merchant details dialog
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
+  // Get toast notification function
   const { toast } = useToast();
 
-  const approvedMerchants = merchants.filter(m => m.approved);
-  const rejectedMerchants = merchants.filter(m => m.approved === false && m.rejectionReason);
-  const suspendedMerchants = merchants.filter(m => m.status === "suspended");
+  // Computed Values: Filter merchants by approval status
+  const approvedMerchants = merchants.filter(m => m.approved); // Merchants approved and active
+  const rejectedMerchants = merchants.filter(m => m.approved === false && m.rejectionReason); // Merchants rejected with reason
+  const suspendedMerchants = merchants.filter(m => m.status === "suspended"); // Merchants currently suspended
 
+  // Event Handler: Suspend a merchant account with a reason
   const handleSuspendMerchant = async (merchant: Merchant & { uid: string }) => {
+    // Validation: Suspension reason is required
     if (!suspensionReason.trim()) {
       toast({
         title: "Error",
@@ -49,13 +69,16 @@ export default function MerchantsManagement({
 
     setIsLoading(true);
     try {
+      // Call Firestore function to suspend merchant
       await suspendMerchant(merchant.uid, currentAdminUid, suspensionReason);
       toast({
         title: "Merchant suspended",
         description: `${merchant.businessName} has been suspended.`,
       });
+      // Reset form state
       setSuspensionReason("");
       setSelectedMerchant(null);
+      // Trigger parent component refresh
       onUpdate();
     } catch (error) {
       console.error("Error suspending merchant:", error);
@@ -69,15 +92,18 @@ export default function MerchantsManagement({
     }
   };
 
+  // Event Handler: Reactivate a suspended merchant account
   const handleReactivateMerchant = async (merchant: Merchant & { uid: string }) => {
     setIsLoading(true);
     try {
+      // Call Firestore function to reactivate merchant
       await reactivateMerchant(merchant.uid, currentAdminUid);
       toast({
         title: "Merchant reactivated",
         description: `${merchant.businessName} has been reactivated.`,
       });
       setSelectedMerchant(null);
+      // Trigger parent component refresh
       onUpdate();
     } catch (error) {
       console.error("Error reactivating merchant:", error);
@@ -91,9 +117,11 @@ export default function MerchantsManagement({
     }
   };
 
+  // Helper Function: Load all products for a specific merchant
   const loadMerchantProducts = async (merchantId: string) => {
     setLoadingProducts(true);
     try {
+      // Fetch products from Firestore for the merchant
       const products = await getProductsByMerchant(merchantId);
       setMerchantProducts(products);
     } catch (error) {
