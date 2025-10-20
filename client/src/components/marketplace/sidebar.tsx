@@ -163,11 +163,11 @@ export default function Sidebar({
 
                     {/* Subcategories Dropdown */}
                     {hasSubcategories && isExpanded && (
-                      <div className="ml-6 bg-gray-50 rounded-md mt-1 mb-2">
+                      <div className="ml-6 bg-blue-50 rounded-md mt-1 mb-2 py-1">
                         {category.subcategories!.map((subcategory, index) => (
                           <button
                             key={index}
-                            className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-blue-100 hover:text-blue-700 transition-colors"
+                            className="w-full text-left px-3 py-2 text-sm font-medium text-gray-900 hover:bg-blue-600 hover:text-white transition-colors rounded"
                             onClick={() => handleSubcategoryClick(category.id, category.name, subcategory)}
                             data-testid={`button-subcategory-${subcategory}`}
                           >
