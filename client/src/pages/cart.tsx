@@ -1,33 +1,51 @@
+// Import React hooks for state management
 import { useState } from "react";
+// Import wouter for client-side routing
 import { useLocation } from "wouter";
+// Import lucide icons for UI elements
 import { ShoppingBag, Plus, Minus, Trash2, ArrowLeft, CreditCard } from "lucide-react";
+// Import UI components from shadcn/ui library
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+// Import custom hooks for cart management, authentication, and notifications
 import { useCart } from "@/hooks/use-cart";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
+// Main component for shopping cart page - displays and manages user's cart items
 export default function Cart() {
+  // Hook: Get navigation function for routing
   const [, navigate] = useLocation();
+  // Hook: Get authenticated user and loading state
   const { user, loading: authLoading } = useAuth();
+  // Hook: Get cart data and functions (items, count, add/remove/update)
   const { cartItems, cartCount, removeFromCart, updateQuantity, loading: cartLoading } = useCart();
+  // Hook: Get toast notification function
   const { toast } = useToast();
+  // State: Track which cart items are currently being updated (for loading states)
   const [updatingItems, setUpdatingItems] = useState<Set<string>>(new Set());
 
-  // Calculate totals
+  // Computed Value: Calculate subtotal from all cart items
   const subtotal = cartItems.reduce((total, item) => total + (item.quantity * (item.product?.price || 0)), 0);
+  // Computed Value: Calculate shipping cost (free over ₦1000)
   const shipping = subtotal > 1000 ? 0 : 100; // Free shipping over ₦1000
+  // Computed Value: Calculate order total (subtotal + shipping)
   const total = subtotal + shipping;
 
+  // Event Handler: Update quantity of a cart item
   const handleUpdateQuantity = async (cartItemId: string, newQuantity: number) => {
+    // Validation: Quantity must be at least 1
     if (newQuantity < 1) return;
     
+    // Mark this item as updating (for loading state)
     setUpdatingItems(prev => new Set(Array.from(prev).concat(cartItemId)));
     try {
+      // Call cart hook to update quantity in Firestore
       await updateQuantity(cartItemId, newQuantity);
     } finally {
+      // Remove from updating set after operation completes
       setUpdatingItems(prev => {
         const newSet = new Set(prev);
         newSet.delete(cartItemId);
@@ -36,8 +54,10 @@ export default function Cart() {
     }
   };
 
+  // Event Handler: Remove an item from the cart
   const handleRemoveItem = async (cartItemId: string) => {
     try {
+      // Call cart hook to remove item from Firestore
       await removeFromCart(cartItemId);
     } catch (error) {
       toast({
@@ -48,7 +68,9 @@ export default function Cart() {
     }
   };
 
+  // Event Handler: Navigate to checkout page
   const handleCheckout = () => {
+    // Validation: Cart must not be empty
     if (cartItems.length === 0) {
       toast({
         title: "Cart is empty",
@@ -58,7 +80,7 @@ export default function Cart() {
       return;
     }
     
-    // Navigate to checkout page (to be implemented)
+    // Navigate to checkout page to complete purchase
     navigate("/checkout");
   };
 
