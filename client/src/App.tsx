@@ -43,6 +43,7 @@ import AdminLogin from "@/pages/admin-login";
 import AdminSetup from "@/pages/admin-setup";
 import MerchantStores from "@/pages/merchant-stores";
 import MerchantStoreDetail from "@/pages/merchant-store-detail";
+import SubcategoryProducts from "@/pages/subcategory-products";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -95,6 +96,7 @@ function Router() {
       <Route path="/size-guide" component={SizeGuide} />
       <Route path="/category/:category" component={Category} />
       <Route path="/product/:id" component={ProductDetail} />
+      <Route path="/subcategory/:name" component={SubcategoryProducts} />
       <Route path="/vstores" component={MerchantStores} />
       <Route path="/merchant/:merchantId/store" component={MerchantStoreDetail} />
       <Route path="/electronics" component={Category} />
