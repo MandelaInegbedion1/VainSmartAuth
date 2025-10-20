@@ -364,12 +364,7 @@ export default function ProductDetail() {
                   variant="default" 
                   className="w-full bg-blue-500 hover:bg-blue-600 text-white" 
                   onClick={() => {
-                    toast({
-                      title: "View Store",
-                      description: `Visit ${merchant.businessName}'s store - Coming Soon!`,
-                      variant: "default",
-                    });
-                    navigate("/");
+                    navigate(`/merchant/${product.merchantId}/store`);
                   }}
                   data-testid="button-view-merchant"
                 >
