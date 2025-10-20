@@ -304,12 +304,14 @@ export const getAllApprovedMerchants = async (): Promise<(Merchant & { uid: stri
     const q = query(
       collection(db, MERCHANTS_COLLECTION),
       where("approved", "==", true),
-      where("status", "==", "active"),
       orderBy("createdAt", "desc")
     );
     const querySnapshot = await getDocs(q);
     
-    const merchants = querySnapshot.docs.map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })));
+    // Filter out suspended merchants in memory (since we can't use compound where with orderBy on different field)
+    const merchants = querySnapshot.docs
+      .map(doc => ({ uid: doc.id, ...doc.data() } as (Merchant & { uid: string })))
+      .filter(merchant => merchant.status !== "suspended");
     
     console.log("📊 Approved merchants loaded:", merchants.length);
     return merchants;
