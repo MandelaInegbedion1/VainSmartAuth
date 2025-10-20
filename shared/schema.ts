@@ -243,6 +243,8 @@ export const categorySchema = z.object({
   country: z.string().min(1, "Country is required"),
   description: z.string().optional(),
   imageUrl: z.string().url().optional(),
+  icon: z.string().optional(), // Emoji icon for category
+  subcategories: z.array(z.string()).default([]), // List of subcategory names
   isActive: z.boolean().default(true),
   createdAt: z.string(), // ISO date string
   updatedAt: z.string().optional(), // ISO date string
