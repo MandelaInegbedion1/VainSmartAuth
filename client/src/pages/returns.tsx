@@ -273,7 +273,7 @@ export default function Returns() {
               </div>
               <h4 className="font-semibold mb-1">Live Chat</h4>
               <p className="text-sm text-muted-foreground mb-3">Get instant help</p>
-              <Button variant="outline" size="sm">Start Chat</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Start Chat</Button>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mx-auto mb-3">
@@ -281,7 +281,7 @@ export default function Returns() {
               </div>
               <h4 className="font-semibold mb-1">Email Support</h4>
               <p className="text-sm text-muted-foreground mb-3">support@vainsmart.com</p>
-              <Button variant="outline" size="sm">Send Email</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Send Email</Button>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mx-auto mb-3">
@@ -289,7 +289,7 @@ export default function Returns() {
               </div>
               <h4 className="font-semibold mb-1">Phone Support</h4>
               <p className="text-sm text-muted-foreground mb-3">+234 800 123 4567</p>
-              <Button variant="outline" size="sm">Call Now</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Call Now</Button>
             </div>
           </div>
         </CardContent>
