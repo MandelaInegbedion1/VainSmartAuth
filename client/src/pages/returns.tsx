@@ -122,11 +122,11 @@ export default function Returns() {
                 <h3 className="font-semibold text-lg">Start a Return</h3>
                 <p className="text-muted-foreground text-sm">Return items from a recent order</p>
               </div>
-              <Button>
-                <Link href="/orders" className="flex items-center gap-2">
+              <Link href="/orders">
+                <Button className="bg-blue-600 text-white hover:bg-blue-700">
                   Go to Orders
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
@@ -141,11 +141,11 @@ export default function Returns() {
                 <h3 className="font-semibold text-lg">Check Return Status</h3>
                 <p className="text-muted-foreground text-sm">Track your return progress</p>
               </div>
-              <Button variant="outline">
-                <Link href="/track-order" className="flex items-center gap-2">
+              <Link href="/track-order">
+                <Button className="bg-blue-600 text-white hover:bg-blue-700">
                   Track Return
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             </div>
           </CardContent>
         </Card>
