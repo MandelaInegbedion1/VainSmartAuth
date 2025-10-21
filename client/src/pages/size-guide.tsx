@@ -357,14 +357,14 @@ export default function SizeGuide() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-col sm:flex-row gap-4">
-            <Button className="flex-1" data-testid="button-contact-support">
+            <Button className="flex-1 bg-blue-600 text-white hover:bg-blue-700" data-testid="button-contact-support">
               Contact Size Expert
             </Button>
-            <Button variant="outline" className="flex-1" asChild data-testid="button-returns-policy">
-              <Link href="/returns">
+            <Link href="/returns" className="flex-1">
+              <Button className="w-full bg-blue-600 text-white hover:bg-blue-700" data-testid="button-returns-policy">
                 View Returns Policy
-              </Link>
-            </Button>
+              </Button>
+            </Link>
           </div>
           <p className="text-center text-sm text-muted-foreground mt-4">
             Free exchanges available within 30 days of purchase
