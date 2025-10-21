@@ -34,11 +34,21 @@ export default function Category() {
     if (pathParts[0] === 'category' && pathParts[1]) {
       return decodeURIComponent(pathParts[1]); // /category/Electronic%20products -> Electronic products
     }
+    if (pathParts[0] === 'category') {
+      // If just /category without a name, redirect to home
+      return null;
+    }
     if (pathParts[0]) {
       return decodeURIComponent(pathParts[0]); // /Electronic%20products -> Electronic products
     }
     return 'all';
   }, [location]);
+  
+  // Redirect to home if no category specified
+  if (categorySlug === null) {
+    setLocation('/');
+    return null;
+  }
   
   const categoryName = categoryMap[categorySlug] || categorySlug || "Products";
   
@@ -124,7 +134,7 @@ export default function Category() {
 
             {/* Product Grid */}
             <ProductGrid
-              selectedCategory={selectedCategory}
+              category={categoryName}
               searchQuery={searchQuery}
             />
           </section>
