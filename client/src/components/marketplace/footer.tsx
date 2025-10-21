@@ -37,22 +37,22 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/category" className="text-gray-300 hover:text-white">
+                <Link href="/category/Electronic%20products" className="text-gray-300 hover:text-white">
                   Electronic products
                 </Link>
               </li>
               <li>
-                <Link href="/category" className="text-gray-300 hover:text-white">
+                <Link href="/category/Fashion%2FClothing" className="text-gray-300 hover:text-white">
                   Fashion/Clothing
                 </Link>
               </li>
               <li>
-                <Link href="/category" className="text-gray-300 hover:text-white">
+                <Link href="/category/Food%20%26%20Restaurants" className="text-gray-300 hover:text-white">
                   Food & Restaurants
                 </Link>
               </li>
               <li>
-                <Link href="/category" className="text-gray-300 hover:text-white">
+                <Link href="/category/Properties%2FRent" className="text-gray-300 hover:text-white">
                   Properties/Rent
                 </Link>
               </li>
