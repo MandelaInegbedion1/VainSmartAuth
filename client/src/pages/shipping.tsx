@@ -11,25 +11,25 @@ export default function Shipping() {
       name: "Standard Shipping",
       icon: <Truck className="w-5 h-5" />,
       delivery: "3-7 business days",
-      cost: "From $5.00",
+      cost: "From ₦5,000",
       description: "Reliable delivery for everyday orders",
       features: [
         "Tracking included",
-        "Insurance up to $100",
+        "Insurance up to ₦100,000",
         "Delivery confirmation",
-        "Free for orders over $100"
+        "Free for orders over ₦100,000"
       ]
     },
     {
       name: "Express Shipping", 
       icon: <Clock className="w-5 h-5" />,
       delivery: "1-3 business days",
-      cost: "From $15.00",
+      cost: "From ₦15,000",
       description: "Fast delivery for urgent orders",
       features: [
         "Priority handling",
         "Real-time tracking",
-        "Insurance up to $500",
+        "Insurance up to ₦500,000",
         "SMS notifications"
       ]
     },
@@ -37,7 +37,7 @@ export default function Shipping() {
       name: "Next Day Delivery",
       icon: <CheckCircle className="w-5 h-5" />,
       delivery: "Next business day",
-      cost: "From $25.00", 
+      cost: "From ₦25,000", 
       description: "Get your order tomorrow (major cities only)",
       features: [
         "Order by 2 PM cutoff",
@@ -52,24 +52,24 @@ export default function Shipping() {
     {
       zone: "Zone 1 - Major Cities",
       locations: ["Lagos, Abuja, Kano (Nigeria)", "Accra, Kumasi (Ghana)", "Nairobi, Mombasa (Kenya)", "Johannesburg, Cape Town (South Africa)"],
-      standard: "$5.00",
-      express: "$15.00",
-      nextDay: "$25.00",
+      standard: "₦5,000",
+      express: "₦15,000",
+      nextDay: "₦25,000",
       timeframe: "1-3 days"
     },
     {
       zone: "Zone 2 - Regional Cities",
       locations: ["Port Harcourt, Ibadan (Nigeria)", "Tema, Tamale (Ghana)", "Kisumu, Eldoret (Kenya)", "Durban, Pretoria (South Africa)"],
-      standard: "$8.00",
-      express: "$20.00", 
+      standard: "₦8,000",
+      express: "₦20,000", 
       nextDay: "N/A",
       timeframe: "2-5 days"
     },
     {
       zone: "Zone 3 - Rural Areas",
       locations: ["Smaller towns and rural areas in all supported countries"],
-      standard: "$12.00",
-      express: "$30.00",
+      standard: "₦12,000",
+      express: "₦30,000",
       nextDay: "N/A",
       timeframe: "5-10 days"
     }
@@ -122,7 +122,7 @@ export default function Shipping() {
             </div>
             <div>
               <h3 className="font-semibold text-lg">Free Standard Shipping</h3>
-              <p className="text-muted-foreground">On orders over $100 to all major cities</p>
+              <p className="text-muted-foreground">On orders over ₦100,000 to all major cities</p>
             </div>
           </div>
         </CardContent>
@@ -227,7 +227,7 @@ export default function Shipping() {
               <div>
                 <h4 className="font-semibold mb-2">Delivery Requirements</h4>
                 <ul className="space-y-1 text-sm text-muted-foreground">
-                  <li>• Signature required for orders over $200</li>
+                  <li>• Signature required for orders over ₦200,000</li>
                   <li>• Valid phone number needed for delivery</li>
                   <li>• Someone must be present to receive package</li>
                   <li>• Alternative pickup locations available</li>
@@ -289,7 +289,7 @@ export default function Shipping() {
               </div>
               <h4 className="font-semibold mb-1">Live Chat</h4>
               <p className="text-sm text-muted-foreground mb-3">Get instant shipping help</p>
-              <Button variant="outline" size="sm">Start Chat</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Start Chat</Button>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mx-auto mb-3">
@@ -297,7 +297,7 @@ export default function Shipping() {
               </div>
               <h4 className="font-semibold mb-1">Email Support</h4>
               <p className="text-sm text-muted-foreground mb-3">shipping@vainsmart.com</p>
-              <Button variant="outline" size="sm">Send Email</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Send Email</Button>
             </div>
             <div className="text-center">
               <div className="flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 mx-auto mb-3">
@@ -305,7 +305,7 @@ export default function Shipping() {
               </div>
               <h4 className="font-semibold mb-1">Phone Support</h4>
               <p className="text-sm text-muted-foreground mb-3">+234 800 123 4567</p>
-              <Button variant="outline" size="sm">Call Now</Button>
+              <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">Call Now</Button>
             </div>
           </div>
         </CardContent>
