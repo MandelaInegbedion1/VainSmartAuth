@@ -8,18 +8,21 @@ import Sidebar from "@/components/marketplace/sidebar";
 import ProductGrid from "@/components/marketplace/product-grid";
 import Footer from "@/components/marketplace/footer";
 
-// Map URL paths to category names
+// Map URL paths to category names (updated for new categories)
 const categoryMap: Record<string, string> = {
-  "electronics": "Electronics",
-  "fashion": "Fashion", 
-  "home-garden": "Home & Garden",
-  "automotive": "Automotive",
-  "sports": "Sports",
-  "books": "Books",
-  "beauty": "Beauty",
-  "food": "Food",
-  "health": "Health",
-  "services": "Services"
+  "Publishing": "Publishing",
+  "Phones/Mobile services": "Phones/Mobile services",
+  "Pets & Animal": "Pets & Animal",
+  "Properties/Rent": "Properties/Rent",
+  "Sports": "Sports",
+  "Fashion/Clothing": "Fashion/Clothing",
+  "General Services": "General Services",
+  "Science & Technology": "Science & Technology",
+  "Food & Restaurants": "Food & Restaurants",
+  "Entertainment": "Entertainment",
+  "Electronic products": "Electronic products",
+  "Building/construction": "Building/construction",
+  "Miscellaneous": "Miscellaneous"
 };
 
 export default function Category() {
@@ -29,10 +32,10 @@ export default function Category() {
   const categorySlug = useMemo(() => {
     const pathParts = location.split('/').filter(Boolean);
     if (pathParts[0] === 'category' && pathParts[1]) {
-      return pathParts[1]; // /category/electronics -> electronics
+      return decodeURIComponent(pathParts[1]); // /category/Electronic%20products -> Electronic products
     }
     if (pathParts[0]) {
-      return pathParts[0]; // /electronics -> electronics
+      return decodeURIComponent(pathParts[0]); // /Electronic%20products -> Electronic products
     }
     return 'all';
   }, [location]);
@@ -51,9 +54,10 @@ export default function Category() {
 
   const handleCategoryChange = (category: string) => {
     // Category change from sidebar - navigate to new category page using SPA navigation
-    const categorySlug = Object.keys(categoryMap).find(key => categoryMap[key] === category);
-    if (categorySlug) {
-      setLocation(`/${categorySlug}`);
+    if (category === "all") {
+      setLocation(`/`);
+    } else {
+      setLocation(`/category/${encodeURIComponent(category)}`);
     }
   };
 

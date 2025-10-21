@@ -42,11 +42,12 @@ export default function Sidebar({
   const [, navigate] = useLocation();
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
-  const handleCategoryClick = (categoryId: string, hasSubcategories: boolean) => {
+  const handleCategoryClick = (categoryId: string, categoryName: string, hasSubcategories: boolean) => {
     if (hasSubcategories) {
       setExpandedCategory(expandedCategory === categoryId ? null : categoryId);
     } else {
-      onCategoryChange(categoryId);
+      // Navigate to category page
+      navigate(`/category/${encodeURIComponent(categoryName)}`);
       onClose();
     }
   };
@@ -144,7 +145,7 @@ export default function Sidebar({
                       <Button
                         variant="ghost"
                         className="flex-1 justify-start py-2 px-3 hover:bg-gray-100 text-black"
-                        onClick={() => handleCategoryClick(category.id, hasSubcategories)}
+                        onClick={() => handleCategoryClick(category.id, category.name, hasSubcategories)}
                         data-testid={`category-${category.name.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         {getCategoryIcon(category.name)}
