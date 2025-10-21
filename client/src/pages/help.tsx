@@ -148,7 +148,7 @@ export default function Help() {
             <MessageCircle className="w-12 h-12 mx-auto mb-4 text-primary" />
             <h3 className="font-semibold text-lg mb-2">Live Chat</h3>
             <p className="text-muted-foreground text-sm mb-4">Chat with our support team</p>
-            <Button variant="outline" size="sm">
+            <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
               Start Chat
             </Button>
           </CardContent>
@@ -159,7 +159,7 @@ export default function Help() {
             <Mail className="w-12 h-12 mx-auto mb-4 text-primary" />
             <h3 className="font-semibold text-lg mb-2">Email Support</h3>
             <p className="text-muted-foreground text-sm mb-4">support@vainsmart.com</p>
-            <Button variant="outline" size="sm">
+            <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
               Send Email
             </Button>
           </CardContent>
@@ -170,7 +170,7 @@ export default function Help() {
             <Phone className="w-12 h-12 mx-auto mb-4 text-primary" />
             <h3 className="font-semibold text-lg mb-2">Phone Support</h3>
             <p className="text-muted-foreground text-sm mb-4">+234 800 123 4567</p>
-            <Button variant="outline" size="sm">
+            <Button size="sm" className="bg-blue-600 text-white hover:bg-blue-700">
               Call Now
             </Button>
           </CardContent>
